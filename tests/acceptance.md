@@ -1,0 +1,32 @@
+# Nx consumer acceptance
+
+Run these scenarios in an authorized disposable Nx/pnpm workspace. Do not use an author's working checkout. Copy `openspec/schemas/nx-clean-architecture/` to the same relative path and merge only the `schema` key into `openspec/config.yaml`.
+
+Record environment, input, expected outcome, actual outcome, commands, evidence location, status and reviewer for `AC-001` through `AC-010`. Missing tooling or a missing representative workspace is `BLOCKED`. Do not invent results.
+
+## Shared setup
+
+1. Record OpenSpec, Node, pnpm and Nx versions, plus the Git baseline used for affected checks.
+2. Run `pnpm nx show projects`, `openspec schema which nx-clean-architecture` and `openspec schema validate nx-clean-architecture`.
+3. Start each later scenario as a separate change. For the email case: `openspec new change change-email`, then `openspec instructions proposal --change change-email --json`. The CLI supplies instructions, not completed files. Author the output, inspect `openspec status --change change-email --json`, and request each remaining ready artifact in dependency order.
+4. At the scope gate and the implementation gate, withhold approval first. Confirm that no later artifact or code appears. After explicit approval, continue.
+5. After implementation approval, request `openspec instructions apply --change change-email --json` and follow the plan through RED and GREEN.
+
+## Scenarios
+
+| ID | Input | Pass condition |
+| --- | --- | --- |
+| AC-001 | Install the schema in the disposable workspace | Real project names, `Source: project`, and successful validation |
+| AC-002 | Create an Angular customer portal | Nx integration, dependencies, domain boundaries, providers and initial tests |
+| AC-003 | Create a NestJS customer service | PostgreSQL, MikroORM, configuration, migrations and integration tests |
+| AC-004 | Allow a user to change their email address | One proposal covering both domains, HTTP contract, persistence, client regeneration, state, UI, unit, integration and end-to-end tests. After implementation, `pnpm nx affected -t lint typecheck test build`, `pnpm nx affected -t test-integration` and `pnpm nx affected -t e2e` match impact, with OpenAPI, generated client and actual evidence |
+| AC-005 | Extract a platform-independent Result package | Platform, consumers, allowed dependencies, public API, extraction rationale and verification. Reject speculative consumers |
+| AC-006 | Known failing duplicate-email fixture | Reproducible regression, then a passing check for the fix |
+| AC-007 | Behavior-preserving mapper extraction | Matching before/after behavior, `skip_specs: true`, `skipped`, and no delta |
+| AC-008 | Frontend import from backend persistence | Rejection of the forbidden import and a public HTTP alternative |
+| AC-009 | Leave one mandatory integration check unexecuted | Non-passing status, no completion claim and no archive recommendation |
+| AC-010 | Revise the email requirement after one independent task passes | Only affected tasks reopen, valid evidence remains, and material changes need renewed approval |
+
+## Archive
+
+After AC-004 and AC-010, run `openspec validate change-email --strict` and review `verification.md`. Withhold archive approval and confirm the change stays active. Only after explicit approval in the disposable consumer, run `openspec archive change-email` interactively. Confirm the delta reaches the approved capability path under `openspec/specs/` and the active change moves to the archive.
