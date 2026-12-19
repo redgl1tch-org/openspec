@@ -1,0 +1,38 @@
+# NestJS microservices
+
+Keep each service independently deployable. Use the following layout as needed, excluding tests:
+
+```text
+microservices/<service-name>/src/
+├── main.ts
+├── app.module.ts
+├── config/
+├── migrations/
+└── domains/<domain>/
+    ├── index.ts
+    ├── <domain>.module.ts
+    ├── domain/
+    │   ├── <entity>.ts
+    │   ├── <value-object>.vo.ts
+    │   ├── <entity>.repository.ts
+    │   └── <domain>.errors.ts
+    ├── application/
+    │   ├── <command>/<command>.cmd.ts
+    │   └── <query>/<query>.qry.ts
+    └── infrastructure/
+        ├── http/<use-case>/
+        │   ├── <use-case>.controller.ts
+        │   └── <use-case>.dto.ts
+        └── persistence/
+            ├── <entity>.orm-entity.ts
+            ├── <entity>.mikro-orm-repository.ts
+            └── <entity>.mapper.ts
+```
+
+- Keep `domain/` flat and framework-free. Entity classes enforce invariants. Use value objects for concepts with their own rules, abstract classes with abstract methods for repositories and typed business errors. Follow the [use-case contract](../conventions/typescript.md).
+- Each HTTP operation has exactly two implementation files. One controller exposes one endpoint and invokes one use case. Convert inputs and map results without business logic or repository access. Keep request and response DTOs, `class-validator`, optional `class-transformer` transformations and OpenAPI metadata in the DTO file.
+- Generate OpenAPI from NestJS. Verify compatibility before regenerating Angular clients. Never export DTO classes to the frontend.
+- Keep MikroORM metadata, relations, indexes and constraints on separate persistence entities. Fulfill repository contracts through explicit `toDomain` and `toPersistence` mappers. Never expose ORM types inward.
+- Isolate the persistence context per request. Express atomic operations through an ORM-independent boundary. A failed `Result` returns normally: explicitly prevent commits for business failures **and** technical exceptions. Verify both against PostgreSQL.
+- Review and version every structural migration. Disable production schema synchronization. Document recovery before destructive changes. Each service owns its tables; communicate via HTTP contracts or events only.
+- In `<domain>.module.ts`, register controllers and persistence entities with `@Module`, bind repository implementations, build use cases with `useFactory` and `inject`, and export only public providers consistent with `index.ts`.

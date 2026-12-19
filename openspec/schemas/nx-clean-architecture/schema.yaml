@@ -10,7 +10,15 @@ artifacts:
     requires: []
     instruction: |
       Select one change type for one objective, even when several projects participate.
+      Read only the matching guide under openspec/schemas/nx-clean-architecture/:
+      - bootstrap: references/change-types/bootstrap.md
+      - feature: references/change-types/feature.md
+      - bugfix: references/change-types/bugfix.md
+      - refactor: references/change-types/refactor.md
+      If a required guide is missing, report its path and pause affected work.
       Inspect the workspace, tool versions and existing behavior before proposing changes.
+      Write in English. Resolve routine choices using existing conventions. For a material
+      ambiguity, explain why it matters, recommend an answer and wait for one decision.
       Use `openspec list --specs` and read relevant specifications in full.
       Keep existing capability paths; use kebab-case for new path segments.
       Flag breaking changes with BREAKING. Keep implementation choices out of this document.
@@ -23,6 +31,8 @@ artifacts:
     description: Identify direct changes and downstream consumers
     requires: [proposal]
     instruction: |
+      From openspec/schemas/nx-clean-architecture/ read references/architecture/monorepo.md
+      and references/conventions/dependencies.md. Report missing paths and pause affected work.
       Inspect the Nx graph and actual code. Separate projects that need edits from
       verification-only consumers. Include HTTP and event consumers even if Nx has no edge.
       Identify contract and data risks. Resolve material ambiguities one question at a time.
@@ -50,6 +60,13 @@ artifacts:
     instruction: |
       Confirm human scope approval even when specs were skipped. Inspect existing
       implementations. Cover every impacted project, including verification-only consumers.
+      Select and record relevant paths relative to openspec/schemas/nx-clean-architecture/:
+      - Angular: references/architecture/frontend.md
+      - NestJS: references/architecture/microservices.md
+      - Libraries and generated clients: references/architecture/packages.md
+      - TypeScript code: references/conventions/typescript.md and references/conventions/naming.md
+      - Failure paths: references/conventions/error-handling.md
+      Read each selected guide. Report missing paths and pause affected work.
       For an architectural conflict, explain the impact and propose the smallest compatible
       change. Record alternatives and deviations. Omit irrelevant sections.
 
@@ -59,6 +76,10 @@ artifacts:
     description: Plan checks before coding and capture actual outcomes during execution
     requires: [specs, design]
     instruction: |
+      Read references/testing/tdd.md and references/testing/quality-gates.md under
+      openspec/schemas/nx-clean-architecture/. Add references/testing/frontend.md for
+      Angular and references/testing/backend.md for NestJS. Record selected paths.
+      If a required file is missing, report the path and pause affected work.
       Trace each check to a scenario or preserved behavior. Include success, failure
       and boundary cases. Confirm project targets exist. Record expected outcomes
       separately from actual results. Start at PENDING and never invent evidence.
@@ -69,6 +90,8 @@ artifacts:
     description: Order test-first work by project and feature
     requires: [design, verification]
     instruction: |
+      Read openspec/schemas/nx-clean-architecture/references/testing/tdd.md.
+      If unavailable, report its path and pause affected work.
       Group numbered checkboxes by project and feature. Give each a stable ID,
       requirement or technical justification, prerequisites and a check for completion.
       Plan RED, GREEN and REFACTOR per behavior. Include documentation, affected consumers,
@@ -81,6 +104,11 @@ apply:
   instruction: |
     Confirm human implementation approval; file existence is not consent.
     Read the artifacts, select the next unblocked task and inspect existing code.
+    Load only the guides selected in design.md and verification.md for this task,
+    relative to openspec/schemas/nx-clean-architecture/. Report missing paths and pause
+    affected work. Use RED, GREEN and REFACTOR for each behavior change.
+    Do not expand scope, introduce unnecessary dependencies or copy existing violations.
+    Explain architectural deviations in design.md and propose a minimal compatible fix.
     Reuse contracts and preserve unrelated changes. Record actual results in verification.md
     before checking a task in tasks.md. Continue without requesting per-file approval.
     On a scope change, update affected artifacts, reopen invalidated work and retain valid
