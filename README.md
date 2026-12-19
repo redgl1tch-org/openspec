@@ -1,10 +1,30 @@
 # nx-clean-architecture
 
-Portable OpenSpec schema for one business change across an Nx and pnpm workspace.
+Portable OpenSpec schemas for consumer repositories. The current catalog contains `nx-clean-architecture`, a schema for one business change across an Nx and pnpm workspace.
 
 Verified CLI baseline: OpenSpec 2.4.1. Schema commands are experimental on that version.
 
-## Quick path
+## Install
+
+From the consumer repository root, on macOS or Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/redgl1tch-org/openspec/main/install.sh | bash
+```
+
+The installer:
+
+1. Installs or updates the latest OpenSpec CLI.
+2. Asks which custom schema to install.
+3. If the schema is `nx-clean-architecture` and the current directory is not an Nx workspace, runs `pnpx create-nx-workspace@latest` and continues in the created workspace.
+4. Runs `openspec init --tools none --no-animation` so OpenSpec does not write skills.
+5. Runs `npx skills add Fission-AI/OpenSpec` so skills.sh can ask which tools to configure. Skills stay in the project.
+6. Copies the selected schema, sets `schema:` in `openspec/config.yaml`, and keeps any other existing keys.
+7. Validates the installed schema.
+
+Non-interactive overrides: `OPENSPEC_SCHEMA`, `OPENSPEC_SCHEMAS_REF`, `OPENSPEC_YES=1`.
+
+## Manual path
 
 1. Copy `openspec/schemas/nx-clean-architecture/` into the consumer at the same relative path.
 2. Set `schema: nx-clean-architecture` in `openspec/config.yaml`. Keep any other existing keys.

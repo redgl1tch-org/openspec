@@ -1,0 +1,198 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
+const installer = join(repo, 'install.sh');
+
+function tempDir(t, prefix) {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+function writeNxRoot(root) {
+  writeFileSync(join(root, 'nx.json'), '{}\n');
+  writeFileSync(join(root, 'package.json'), '{"name":"consumer","nx":{}}\n');
+}
+
+function stubBin(dir, name, source) {
+  const path = join(dir, name);
+  writeFileSync(path, source);
+  chmodSync(path, 0o755);
+  return path;
+}
+
+function fakeTools(t) {
+  const bin = tempDir(t, 'openspec-install-bin-');
+  const log = join(bin, 'commands.log');
+  writeFileSync(log, '');
+
+  stubBin(bin, 'npx', `#!/usr/bin/env bash
+set -euo pipefail
+printf 'npx %s\\n' "$*" >> "${log}"
+if [[ "\${1:-}" == "skills" && "\${2:-}" == "add" ]]; then
+  mkdir -p .agents/skills/openspec-propose
+  printf 'name: openspec-propose\\n' > .agents/skills/openspec-propose/SKILL.md
+  exit 0
+fi
+echo "unexpected npx invocation: $*" >&2
+exit 1
+`);
+
+  stubBin(bin, 'pnpx', `#!/usr/bin/env bash
+set -euo pipefail
+printf 'pnpx %s\\n' "$*" >> "${log}"
+if [[ "\${1:-}" == "create-nx-workspace@latest" ]]; then
+  mkdir -p created-workspace
+  printf '{}\\n' > created-workspace/nx.json
+  printf '{"name":"created-workspace","nx":{}}\\n' > created-workspace/package.json
+  exit 0
+fi
+echo "unexpected pnpx invocation: $*" >&2
+exit 1
+`);
+
+  return { bin, log };
+}
+
+function runInstall(cwd, env, args = []) {
+  return spawnSync('bash', [installer, ...args], {
+    cwd,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      ...env,
+      OPENSPEC_TELEMETRY: '0',
+    },
+  });
+}
+
+function installEnv(bin, extra = {}) {
+  return {
+    PATH: `${bin}:${process.env.PATH}`,
+    OPENSPEC_SCHEMAS_SOURCE: repo,
+    OPENSPEC_SKIP_CLI_UPDATE: '1',
+    OPENSPEC_YES: '1',
+    ...extra,
+  };
+}
+
+test('non-interactive install without OPENSPEC_SCHEMA fails and asks for the schema', t => {
+  const root = tempDir(t, 'openspec-install-noschema-');
+  writeNxRoot(root);
+  const { bin } = fakeTools(t);
+  const result = runInstall(root, installEnv(bin));
+  assert.notEqual(result.status, 0);
+  assert.match(`${result.stderr}\n${result.stdout}`, /OPENSPEC_SCHEMA|schema/i);
+  assert.equal(existsSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml')), false);
+});
+
+test('nx-clean-architecture installs into an existing Nx workspace and keeps other config keys', t => {
+  const root = tempDir(t, 'openspec-install-nx-');
+  writeNxRoot(root);
+  mkdirSync(join(root, 'openspec'), { recursive: true });
+  writeFileSync(join(root, 'openspec/config.yaml'), 'schema: spec-driven\ncontext: keep-me\n');
+  mkdirSync(join(root, 'openspec/specs'), { recursive: true });
+  writeFileSync(join(root, 'openspec/specs/.gitkeep'), '');
+  const { bin, log } = fakeTools(t);
+
+  const result = runInstall(root, installEnv(bin, { OPENSPEC_SCHEMA: 'nx-clean-architecture' }));
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+
+  const schema = join(root, 'openspec/schemas/nx-clean-architecture');
+  assert.equal(existsSync(join(schema, 'schema.yaml')), true);
+  assert.equal(existsSync(join(schema, 'templates/proposal.md')), true);
+  assert.equal(existsSync(join(schema, 'references/architecture/monorepo.md')), true);
+  assert.equal(existsSync(join(root, 'tests')), false);
+  assert.equal(existsSync(join(root, 'examples')), false);
+
+  const config = readFileSync(join(root, 'openspec/config.yaml'), 'utf8');
+  assert.match(config, /^schema: nx-clean-architecture$/m);
+  assert.match(config, /^context: keep-me$/m);
+  assert.equal(existsSync(join(root, 'openspec/specs/.gitkeep')), true);
+  assert.equal(existsSync(join(root, '.agents/skills/openspec-propose/SKILL.md')), true);
+
+  const commands = readFileSync(log, 'utf8');
+  assert.match(commands, /npx skills add Fission-AI\/OpenSpec/);
+  assert.doesNotMatch(commands, /pnpx create-nx-workspace/);
+  assert.match(result.stdout, /nx-clean-architecture/);
+});
+
+test('nx-clean-architecture creates an Nx workspace when the current directory is not Nx', t => {
+  const root = tempDir(t, 'openspec-install-create-');
+  const { bin, log } = fakeTools(t);
+  const result = runInstall(root, installEnv(bin, { OPENSPEC_SCHEMA: 'nx-clean-architecture' }));
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+
+  const created = join(root, 'created-workspace');
+  assert.equal(existsSync(join(created, 'nx.json')), true);
+  assert.equal(existsSync(join(created, 'openspec/schemas/nx-clean-architecture/schema.yaml')), true);
+  assert.match(readFileSync(join(created, 'openspec/config.yaml'), 'utf8'), /^schema: nx-clean-architecture$/m);
+  assert.equal(existsSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml')), false);
+  assert.match(readFileSync(log, 'utf8'), /pnpx create-nx-workspace@latest/);
+});
+
+test('a non-Nx schema skips the Nx workspace check and create-nx-workspace', t => {
+  const root = tempDir(t, 'openspec-install-plain-');
+  const source = tempDir(t, 'openspec-install-source-');
+  const schemaDir = join(source, 'openspec/schemas/plain-workflow');
+  mkdirSync(join(schemaDir, 'templates'), { recursive: true });
+  writeFileSync(join(schemaDir, 'schema.yaml'), `name: plain-workflow
+version: 1
+description: Minimal schema for installer tests
+artifacts:
+  - id: proposal
+    generates: proposal.md
+    template: proposal.md
+    description: Define intent
+    requires: []
+apply:
+  requires: [proposal]
+  tracks: proposal.md
+`);
+  writeFileSync(join(schemaDir, 'templates/proposal.md'), '# Proposal\n');
+
+  const { bin, log } = fakeTools(t);
+  const result = runInstall(root, installEnv(bin, {
+    OPENSPEC_SCHEMA: 'plain-workflow',
+    OPENSPEC_SCHEMAS_SOURCE: source,
+  }));
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.equal(existsSync(join(root, 'nx.json')), false);
+  assert.equal(existsSync(join(root, 'openspec/schemas/plain-workflow/schema.yaml')), true);
+  assert.match(readFileSync(join(root, 'openspec/config.yaml'), 'utf8'), /^schema: plain-workflow$/m);
+  assert.doesNotMatch(readFileSync(log, 'utf8'), /pnpx create-nx-workspace/);
+});
+
+test('re-running the installer refreshes the schema and keeps existing specs', t => {
+  const root = tempDir(t, 'openspec-install-rerun-');
+  writeNxRoot(root);
+  const { bin } = fakeTools(t);
+  const env = installEnv(bin, { OPENSPEC_SCHEMA: 'nx-clean-architecture' });
+
+  const first = runInstall(root, env);
+  assert.equal(first.status, 0, first.stderr || first.stdout);
+  writeFileSync(join(root, 'openspec/specs/keep.md'), 'keep\n');
+  writeFileSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml'), 'stale\n');
+
+  const second = runInstall(root, env);
+  assert.equal(second.status, 0, second.stderr || second.stdout);
+  assert.equal(readFileSync(join(root, 'openspec/specs/keep.md'), 'utf8'), 'keep\n');
+  assert.match(
+    readFileSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml'), 'utf8'),
+    /^name: nx-clean-architecture$/m,
+  );
+});
