@@ -1,0 +1,9 @@
+# Test-first changes
+
+1. RED: exercise the requested behavior through a public interface. Confirm the intended assertion fails, not test setup. Record the observation.
+2. GREEN: implement the minimum change and run the same test. Check outputs, persisted state and side effects.
+3. REFACTOR: improve the design while keeping the suite green. Record actual results under the same verification ID.
+
+Use Vitest for colocated `*.spec.ts` unit tests. Keep `*.integration.spec.ts` and `*.e2e.spec.ts` out of unit selection. Cover each rule, boundary, transition and failure independently. Use in-memory repositories for use cases; no framework or database for inner layers. Avoid unnecessary mocks, order dependencies and production data.
+
+Explain exceptions for passive docs, configuration without testable behavior, generated code and pure refactors with adequate passing characterization tests. Verify generated output for reproducibility and contracts. Never weaken tests to obtain a pass.
