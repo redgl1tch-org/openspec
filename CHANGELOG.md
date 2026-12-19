@@ -1,0 +1,15 @@
+# Changelog
+
+Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `1`.
+
+## Unreleased
+
+- Add the `nx-clean-architecture` schema, six templates and sixteen guidance references.
+- Test OpenSpec 2.4.1, including `skip_specs: true` reported as `skipped`.
+- Record acceptance results in `docs/validation/nx-clean-architecture.md`. The ten scenarios passed. v1 is not tagged or published.
+
+## Reviewing an upstream fork
+
+1. Fork the current `spec-driven` schema under a temporary name.
+2. Compare artifact IDs, templates and instructions with this folder.
+3. Adopt an upstream change only after the six-artifact graph, `skip_specs` path and reference routes still hold.
