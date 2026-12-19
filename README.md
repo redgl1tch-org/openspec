@@ -12,7 +12,7 @@ From the consumer repository root, on macOS or Linux:
 curl -fsSL https://raw.githubusercontent.com/redgl1tch-org/openspec/main/install.sh | bash
 ```
 
-The installer:
+The installer uses [Gum](https://github.com/charmbracelet/gum) for prompts and status. If `gum` is missing, it installs the latest release into `~/.local/bin`.
 
 1. Installs or updates the latest OpenSpec CLI.
 2. Asks which custom schema to install.

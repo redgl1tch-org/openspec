@@ -5,6 +5,7 @@ SCHEMAS_REPO="${OPENSPEC_SCHEMAS_REPO:-https://github.com/redgl1tch-org/openspec
 SCHEMAS_REF="${OPENSPEC_SCHEMAS_REF:-main}"
 NX_SCHEMA="nx-clean-architecture"
 WORKDIR=""
+GUM_WORKDIR=""
 SCHEMA_ROOT=""
 SELECTED_SCHEMA=""
 TTY_IN=""
@@ -13,20 +14,39 @@ cleanup() {
   if [[ -n "${WORKDIR}" && -d "${WORKDIR}" ]]; then
     rm -rf "${WORKDIR}"
   fi
+  if [[ -n "${GUM_WORKDIR}" && -d "${GUM_WORKDIR}" ]]; then
+    rm -rf "${GUM_WORKDIR}"
+  fi
 }
 trap cleanup EXIT
 
+have() {
+  command -v "$1" >/dev/null 2>&1
+}
+
+use_gum() {
+  have gum
+}
+
+use_gum_ui() {
+  use_gum && [[ -n "${TTY_IN}" ]]
+}
+
 log() {
-  printf '%s\n' "$*"
+  if use_gum; then
+    gum log --level info "$*"
+  else
+    printf '%s\n' "$*"
+  fi
 }
 
 die() {
-  printf 'install.sh: %s\n' "$*" >&2
+  if use_gum; then
+    gum style --foreground 196 "install.sh: $*" >&2
+  else
+    printf 'install.sh: %s\n' "$*" >&2
+  fi
   exit 1
-}
-
-have() {
-  command -v "$1" >/dev/null 2>&1
 }
 
 setup_tty() {
@@ -51,6 +71,10 @@ confirm() {
   if [[ "${OPENSPEC_YES:-}" == "1" ]]; then
     return 0
   fi
+  if use_gum_ui; then
+    gum confirm "${message}"
+    return
+  fi
   local reply
   reply="$(prompt "${message} [y/N] ")"
   [[ "${reply}" == "y" || "${reply}" == "Y" || "${reply}" == "yes" ]]
@@ -69,23 +93,82 @@ ensure_path() {
   export PATH
 }
 
+run_step() {
+  local title="$1"
+  shift
+  if use_gum_ui; then
+    gum spin --spinner dot --title "${title}" --show-error -- "$@"
+  else
+    log "${title}"
+    "$@"
+  fi
+}
+
+gum_os_arch() {
+  local os arch
+  case "$(uname -s)" in
+    Darwin) os="Darwin" ;;
+    Linux) os="Linux" ;;
+    *) die "Gum install supports macOS and Linux" ;;
+  esac
+  case "$(uname -m)" in
+    arm64|aarch64) arch="arm64" ;;
+    x86_64|amd64) arch="x86_64" ;;
+    *) die "Unsupported architecture for Gum: $(uname -m)" ;;
+  esac
+  printf '%s %s\n' "${os}" "${arch}"
+}
+
+latest_gum_version() {
+  local latest
+  latest="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/charmbracelet/gum/releases/latest)"
+  latest="${latest##*/}"
+  latest="${latest#v}"
+  [[ -n "${latest}" ]] || die "Could not resolve the latest Gum version"
+  printf '%s\n' "${latest}"
+}
+
+install_gum() {
+  ensure_path
+  if have gum; then
+    return
+  fi
+  if [[ "${OPENSPEC_SKIP_GUM_INSTALL:-}" == "1" ]]; then
+    return
+  fi
+
+  local os arch version archive binary
+  read -r os arch < <(gum_os_arch)
+  version="$(latest_gum_version)"
+  GUM_WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/openspec-gum.XXXXXX")"
+  archive="${GUM_WORKDIR}/gum.tar.gz"
+  log "Installing Gum ${version}..."
+  curl -fsSL "https://github.com/charmbracelet/gum/releases/download/v${version}/gum_${version}_${os}_${arch}.tar.gz" -o "${archive}"
+  tar -xzf "${archive}" -C "${GUM_WORKDIR}"
+  binary="$(find "${GUM_WORKDIR}" -type f -name gum | head -n 1)"
+  [[ -n "${binary}" ]] || die "Downloaded Gum archive does not contain a gum binary"
+  mkdir -p "${HOME}/.local/bin"
+  cp "${binary}" "${HOME}/.local/bin/gum"
+  chmod +x "${HOME}/.local/bin/gum"
+  ensure_path
+  have gum || die "gum is not on PATH after installation"
+}
+
 install_openspec_cli() {
   ensure_path
   if have openspec; then
     if [[ "${OPENSPEC_SKIP_CLI_UPDATE:-}" != "1" ]]; then
-      log "Updating OpenSpec CLI to the latest version..."
       if openspec version 2>/dev/null | grep -qi standalone; then
-        openspec install
+        run_step "Updating OpenSpec CLI..." openspec install
       elif have npm; then
-        npm install -g @fission-ai/openspec@latest
+        run_step "Updating OpenSpec CLI..." npm install -g @fission-ai/openspec@latest
       else
-        curl -fsSL https://openspec.dev/cli/install.sh | sh
+        run_step "Updating OpenSpec CLI..." bash -c 'curl -fsSL https://openspec.dev/cli/install.sh | sh'
       fi
       ensure_path
     fi
   else
-    log "Installing the latest OpenSpec CLI..."
-    curl -fsSL https://openspec.dev/cli/install.sh | sh
+    run_step "Installing the latest OpenSpec CLI..." bash -c 'curl -fsSL https://openspec.dev/cli/install.sh | sh'
     ensure_path
   fi
   have openspec || die "openspec is not on PATH after installation"
@@ -100,10 +183,8 @@ fetch_schemas() {
   fi
 
   WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/openspec-schemas.XXXXXX")"
-  local archive="${WORKDIR}/schemas.tar.gz"
-  log "Downloading custom schemas from ${SCHEMAS_REPO} (${SCHEMAS_REF})..."
-  curl -fsSL "${SCHEMAS_REPO}/archive/${SCHEMAS_REF}.tar.gz" -o "${archive}"
-  tar -xzf "${archive}" -C "${WORKDIR}"
+  export WORKDIR SCHEMAS_REPO SCHEMAS_REF
+  run_step "Downloading custom schemas..." bash -c 'curl -fsSL "${SCHEMAS_REPO}/archive/${SCHEMAS_REF}.tar.gz" -o "${WORKDIR}/schemas.tar.gz" && tar -xzf "${WORKDIR}/schemas.tar.gz" -C "${WORKDIR}"'
   SCHEMA_ROOT="$(find "${WORKDIR}" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
   [[ -n "${SCHEMA_ROOT}" && -d "${SCHEMA_ROOT}/openspec/schemas" ]] || die "Downloaded archive does not contain openspec/schemas"
 }
@@ -130,6 +211,8 @@ select_schema() {
     SELECTED_SCHEMA="${OPENSPEC_SCHEMA}"
   elif [[ -z "${TTY_IN}" ]]; then
     die "Set OPENSPEC_SCHEMA to the custom schema to install. Available: ${schemas[*]}"
+  elif use_gum_ui; then
+    SELECTED_SCHEMA="$(printf '%s\n' "${schemas[@]}" | gum choose --header "Select a custom schema")"
   else
     log "Available custom schemas:"
     local i=1
@@ -195,7 +278,7 @@ ensure_nx_workspace() {
 
 init_openspec() {
   if [[ ! -d openspec ]]; then
-    openspec init --tools none --no-animation
+    run_step "Initializing OpenSpec..." openspec init --tools none --no-animation
   fi
   [[ -d openspec ]] || die "openspec init did not create openspec/"
 }
@@ -222,7 +305,7 @@ copy_schema() {
     confirm "Schema ${SELECTED_SCHEMA} already exists. Replace it?" || die "Schema replacement cancelled"
     rm -rf "${target}"
   fi
-  cp -R "${source}" "${target}"
+  run_step "Installing schema ${SELECTED_SCHEMA}..." cp -R "${source}" "${target}"
 }
 
 set_schema_config() {
@@ -259,12 +342,20 @@ set_schema_config() {
 verify_install() {
   openspec schema which "${SELECTED_SCHEMA}"
   openspec schema validate "${SELECTED_SCHEMA}"
-  log ""
-  log "OpenSpec install complete"
-  log "  CLI: $(openspec --version)"
-  log "  Schema: ${SELECTED_SCHEMA}"
-  log "  Root: $(pwd)"
-  log "Next: openspec new change <name>"
+  local summary
+  summary="$(cat <<EOF
+OpenSpec install complete
+  CLI: $(openspec --version)
+  Schema: ${SELECTED_SCHEMA}
+  Root: $(pwd)
+Next: openspec new change <name>
+EOF
+)"
+  if use_gum; then
+    gum style --border rounded --padding "1 2" "${summary}"
+  else
+    printf '\n%s\n' "${summary}"
+  fi
 }
 
 main() {
@@ -274,6 +365,7 @@ main() {
   esac
 
   setup_tty
+  install_gum
   install_openspec_cli
   fetch_schemas
   select_schema

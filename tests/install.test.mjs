@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -65,7 +65,52 @@ echo "unexpected pnpx invocation: $*" >&2
 exit 1
 `);
 
+  stubBin(bin, 'gum', `#!/usr/bin/env bash
+set -euo pipefail
+printf 'gum %s\\n' "$*" >> "${log}"
+cmd="\${1:-}"
+shift || true
+case "\$cmd" in
+  style|log)
+    while [[ "\${1:-}" == -* ]]; do
+      if [[ "\$1" == --level || "\$1" == --foreground || "\$1" == --border || "\$1" == --padding || "\$1" == --margin ]]; then
+        shift 2 || true
+      else
+        shift
+      fi
+    done
+    printf '%s\\n' "\$*"
+    ;;
+  confirm)
+    exit 0
+    ;;
+  choose)
+    if [[ "\$#" -gt 0 ]]; then
+      printf '%s\\n' "\$1"
+    else
+      IFS= read -r first || true
+      printf '%s\\n' "\$first"
+    fi
+    ;;
+  spin)
+    while [[ "\$#" -gt 0 && "\$1" != "--" ]]; do
+      shift
+    done
+    [[ "\${1:-}" == "--" ]] && shift
+    exec "\$@"
+    ;;
+  *)
+    exit 0
+    ;;
+esac
+`);
+
   return { bin, log };
+}
+
+function pathWithoutGum(bin) {
+  const parts = `${bin}${delimiter}${process.env.PATH ?? ''}`.split(delimiter);
+  return parts.filter(dir => dir && !existsSync(join(dir, 'gum'))).join(delimiter);
 }
 
 function runInstall(cwd, env, args = []) {
@@ -85,6 +130,7 @@ function installEnv(bin, extra = {}) {
     PATH: `${bin}:${process.env.PATH}`,
     OPENSPEC_SCHEMAS_SOURCE: repo,
     OPENSPEC_SKIP_CLI_UPDATE: '1',
+    OPENSPEC_SKIP_GUM_INSTALL: '1',
     OPENSPEC_YES: '1',
     ...extra,
   };
@@ -127,6 +173,7 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
 
   const commands = readFileSync(log, 'utf8');
   assert.match(commands, /npx skills add Fission-AI\/OpenSpec/);
+  assert.match(commands, /^gum /m);
   assert.doesNotMatch(commands, /pnpx create-nx-workspace/);
   assert.match(result.stdout, /nx-clean-architecture/);
 });
@@ -175,6 +222,20 @@ apply:
   assert.equal(existsSync(join(root, 'openspec/schemas/plain-workflow/schema.yaml')), true);
   assert.match(readFileSync(join(root, 'openspec/config.yaml'), 'utf8'), /^schema: plain-workflow$/m);
   assert.doesNotMatch(readFileSync(log, 'utf8'), /pnpx create-nx-workspace/);
+});
+
+test('non-interactive install succeeds when gum is missing and gum install is skipped', t => {
+  const root = tempDir(t, 'openspec-install-nogum-');
+  writeNxRoot(root);
+  const { bin } = fakeTools(t);
+  rmSync(join(bin, 'gum'));
+  const result = runInstall(root, installEnv(bin, {
+    PATH: pathWithoutGum(bin),
+    OPENSPEC_SCHEMA: 'nx-clean-architecture',
+  }));
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.equal(existsSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml')), true);
+  assert.match(readFileSync(join(root, 'openspec/config.yaml'), 'utf8'), /^schema: nx-clean-architecture$/m);
 });
 
 test('re-running the installer refreshes the schema and keeps existing specs', t => {
