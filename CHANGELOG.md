@@ -6,6 +6,7 @@ Release versions are semantic. The schema YAML `version` is an independent integ
 
 - Add `install.sh` to install the latest OpenSpec CLI, project skills from skills.sh, and a selected custom schema. `nx-clean-architecture` creates an Nx workspace with `pnpx create-nx-workspace@latest` when the current directory is not already Nx.
 - Use Gum for installer prompts and status, and install Gum automatically when it is missing.
+- Enter the newly created Nx workspace even when sibling directories already contain `nx.json`.
 - Add the `nx-clean-architecture` schema, six templates and sixteen guidance references.
 - Test OpenSpec 2.4.1, including `skip_specs: true` reported as `skipped`.
 - Record acceptance results in `docs/validation/nx-clean-architecture.md`. The ten scenarios passed. v1 is not tagged or published.

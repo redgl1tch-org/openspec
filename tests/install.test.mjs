@@ -192,6 +192,23 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
   assert.match(readFileSync(log, 'utf8'), /pnpx create-nx-workspace@latest/);
 });
 
+test('creates and enters a new Nx workspace even when sibling Nx workspaces already exist', t => {
+  const root = tempDir(t, 'openspec-install-siblings-');
+  mkdirSync(join(root, 'existing-nx'));
+  writeNxRoot(join(root, 'existing-nx'));
+  mkdirSync(join(root, 'another-nx'));
+  writeNxRoot(join(root, 'another-nx'));
+  const { bin, log } = fakeTools(t);
+  const result = runInstall(root, installEnv(bin, { OPENSPEC_SCHEMA: 'nx-clean-architecture' }));
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+
+  const created = join(root, 'created-workspace');
+  assert.equal(existsSync(join(created, 'openspec/schemas/nx-clean-architecture/schema.yaml')), true);
+  assert.equal(existsSync(join(root, 'existing-nx/openspec')), false);
+  assert.equal(existsSync(join(root, 'another-nx/openspec')), false);
+  assert.match(readFileSync(log, 'utf8'), /pnpx create-nx-workspace@latest/);
+});
+
 test('a non-Nx schema skips the Nx workspace check and create-nx-workspace', t => {
   const root = tempDir(t, 'openspec-install-plain-');
   const source = tempDir(t, 'openspec-install-source-');

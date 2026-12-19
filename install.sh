@@ -238,17 +238,28 @@ select_schema() {
   [[ -f "${SCHEMA_ROOT}/openspec/schemas/${SELECTED_SCHEMA}/schema.yaml" ]] || die "Schema '${SELECTED_SCHEMA}' is missing schema.yaml"
 }
 
+list_nx_children() {
+  local dir
+  for dir in *; do
+    [[ -d "${dir}" && -f "${dir}/nx.json" ]] || continue
+    printf '%s\n' "${dir}"
+  done
+}
+
 enter_created_workspace() {
+  local before="$1"
   if is_nx_workspace; then
     return
   fi
 
   local dir
   local matches=()
-  for dir in *; do
-    [[ -d "${dir}" && -f "${dir}/nx.json" ]] || continue
-    matches+=("${dir}")
-  done
+  while IFS= read -r dir; do
+    [[ -n "${dir}" ]] || continue
+    if ! printf '%s\n' "${before}" | grep -Fxq "${dir}"; then
+      matches+=("${dir}")
+    fi
+  done < <(list_nx_children)
 
   if [[ "${#matches[@]}" -eq 1 ]]; then
     cd "${matches[0]}"
@@ -267,12 +278,14 @@ ensure_nx_workspace() {
 
   have pnpx || die "pnpx is required to create an Nx workspace"
   log "This directory is not an Nx workspace. Creating one with pnpx create-nx-workspace@latest..."
+  local existing_nx
+  existing_nx="$(list_nx_children)"
   if [[ -n "${TTY_IN}" ]]; then
     pnpx create-nx-workspace@latest < "${TTY_IN}"
   else
     pnpx create-nx-workspace@latest
   fi
-  enter_created_workspace
+  enter_created_workspace "${existing_nx}"
   is_nx_workspace || die "Nx workspace was not created"
 }
 
