@@ -7,7 +7,7 @@ All ten acceptance scenarios have recorded successful outcomes. Structural check
 | Item | Observed |
 | --- | --- |
 | Date | 2026-12-19 |
-| Distribution | `/Users/rjlopez/dev/tool-kid/openspec-worktrees/nx-clean-architecture` at `683df1b` plus uncommitted Task 3 fixtures |
+| Distribution | `/Users/rjlopez/dev/tool-kid/openspec-worktrees/nx-clean-architecture` on `feat/nx-clean-architecture-03-examples`; Task 3 fixtures at `b0998e5`, acceptance record at `05b8a3b` |
 | Disposable consumer | `/tmp/nx-schema-ac.TpEOUR/consumer` |
 | Consumer baseline | `99277e64db797e5a73916f2609e96cca75ecc589` |
 | OpenSpec | 2.4.1 |
@@ -53,4 +53,4 @@ Each remaining scenario paused for scope approval, then implementation approval,
 
 ## Release decision
 
-Do not tag, publish or deploy. AC-001 through AC-010 are `PASSED`. Fresh `node --test` reported 5 passed, 0 failed. `openspec schema validate nx-clean-architecture --json` remained valid with no issues. Recorded caveats: the executing agent performed the clean-copy rehearsal; some new tests passed on first run because the behavior already existed; T3–T5 remain uncommitted on `feat/nx-clean-architecture-03-examples`.
+Do not tag, publish or deploy. AC-001 through AC-010 are `PASSED`. Fresh `node --test` reported 5 passed, 0 failed. `openspec schema validate nx-clean-architecture --json` remained valid with no issues. Recorded caveats: the executing agent performed the clean-copy rehearsal; some new tests passed on first run because the behavior already existed. v1 remains untagged on `feat/nx-clean-architecture-03-examples`.
