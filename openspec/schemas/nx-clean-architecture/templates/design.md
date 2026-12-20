@@ -1,43 +1,43 @@
 # Design
 
 ## Context
-<!-- Existing behavior, implementation patterns and selected schema-relative references. -->
+<!-- Existing behavior, implementation patterns and selected schema-relative references. Always write this section. -->
 
 ## Architecture
-<!-- Explain boundaries, allowed dependencies and composition roots. When Angular UI is in scope, record the decided design system, packages/frontend/ui, and that applications import that library. -->
+<!-- Explain boundaries, allowed dependencies and composition roots. Always write this section. When Angular UI is in scope, record the decided design system, packages/frontend/ui, and that applications import that library. Angular domains compose with provide-<domain>.ts. -->
 
 ## Affected Components
-<!-- Map each impacted project to its layers, changes or verification-only obligations. -->
+<!-- Map each impacted project to its layers, changes or verification-only obligations. Always write this section. -->
 
 ## Domain Model
-<!-- Entities, value objects, invariants and repository contracts. -->
+<!-- Entities, value objects, invariants and repository contracts. Omit this section when it does not apply. -->
 
 ## Use Cases
-<!-- Commands and queries with typed inputs, outputs and business errors. -->
+<!-- Commands and queries with typed inputs, outputs and business errors. Omit this section when it does not apply. -->
 
 ## Data Flow
-<!-- Follow an action through its boundaries to the observable result. -->
+<!-- Follow an action through its boundaries to the observable result. Omit this section when it does not apply. -->
 
 ## API Design
-<!-- Endpoints, DTOs, events, compatibility and generated clients. -->
+<!-- Endpoints, DTOs, event payloads, versions, broker, compatibility and generated clients. Omit this section when it does not apply. -->
 
 ## Persistence Design
-<!-- Entities, mappers, transaction limits and rollback behavior. -->
+<!-- Entities, mappers, transaction limits and rollback behavior. Omit this section when it does not apply. -->
 
 ## Design System
-<!-- When Angular UI is in scope: reuse or decide packages/frontend/design-system, consume it from packages/frontend/ui, and keep application UI on that library. -->
+<!-- When Angular UI is in scope: reuse or decide packages/frontend/design-system, consume it from packages/frontend/ui, and keep application UI on that library. Omit this section when it does not apply. -->
 
 ## State Management
-<!-- Facade actions, read-only state and presentation responsibilities. -->
+<!-- Facade actions, read-only state and presentation responsibilities. Omit this section when it does not apply. -->
 
 ## Error Handling
-<!-- Map expected failures separately from unexpected exceptions. -->
+<!-- Map expected failures separately from unexpected exceptions. Omit this section when it does not apply. -->
 
 ## Decisions
-<!-- ADR-001: decision, rationale, rejected alternatives and consequences. -->
+<!-- ADR-001: decision, rationale, rejected alternatives and consequences. Always write this section. -->
 
 ## Risks and Trade-offs
-<!-- Explain mitigations and justify any deviation from the architecture. -->
+<!-- Explain mitigations and justify any deviation from the architecture. Always write this section. -->
 
 ## Migration Strategy
-<!-- Order changes, preserve compatibility and specify recovery. -->
+<!-- Order changes, preserve compatibility and specify recovery. Omit this section when it does not apply. -->

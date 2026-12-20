@@ -1,9 +1,10 @@
 # Changelog
 
-Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `3`.
+Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `4`.
 
 ## Unreleased
 
+- Align `nx-clean-architecture` guidance with schema revision `4`. Unit tests follow each project's Nx `test` target. Angular domains compose with `provide-<domain>.ts`. Design-system libraries stay at `packages/frontend/design-system` and `packages/frontend/ui`. `references/architecture/events.md` reuses an existing broker and defaults to Redis with the NestJS microservices transporter when a change needs events and the workspace has none. Design keeps a required core and omits sections that do not apply to the change type.
 - Harden `nx-clean-architecture` approval gates with schema revision `3`. `scope-approval.md` blocks specs and design until it exists. `implementation-approval.md` blocks apply until it exists. Instructions require a human approver and forbid agent self-approval. Archive review stays on `operations.archive` and the `review-verification` lifecycle action.
 - Align `nx-clean-architecture` with OpenSpec 2.4.1: schema revision `2`, short stack reminder in instructions, full stack in `context`, `references/` resolved through `openspec schema which`, and proposal/specs/tasks instructions that follow `openspec validate --strict`. Consumer config and the new preset carry `rules`, `operations` and a `review-verification` archive lifecycle action. `install.sh` still copies the schema folder and now merges that config without replacing existing keys.
 - Require a decided `packages/frontend/design-system` and a consuming `packages/frontend/ui` library before creating or extending Angular UI. Decide the design system with the `design-system` skill and use `ui-ux-pro-max` for frontend interface tasks. Install both skills with `nx-clean-architecture`.

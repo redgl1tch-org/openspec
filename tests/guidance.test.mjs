@@ -6,11 +6,11 @@ import { consumer, schema } from './consumer.mjs';
 
 const routes = {
   proposal: ['change-types/bootstrap', 'change-types/feature', 'change-types/bugfix', 'change-types/refactor'],
-  impact: ['architecture/monorepo', 'architecture/packages', 'architecture/design-system', 'conventions/dependencies'],
+  impact: ['architecture/monorepo', 'architecture/packages', 'architecture/design-system', 'architecture/events', 'conventions/dependencies'],
   'scope-approval': [],
   specs: [],
   design: ['architecture/frontend', 'architecture/design-system', 'architecture/microservices', 'architecture/packages',
-    'conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
+    'architecture/events', 'conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
   verification: ['testing/frontend', 'testing/backend', 'testing/tdd', 'testing/quality-gates'],
   tasks: ['testing/tdd'],
   'implementation-approval': [],
@@ -84,6 +84,21 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(prompts.impact, /packages\/frontend\/design-system/);
   assert.match(prompts.impact, /packages\/frontend\/ui/);
   assert.match(prompts.design, /design-system/);
+  assert.match(prompts.impact, /references\/architecture\/events\.md/);
+  assert.match(prompts.design, /references\/architecture\/events\.md/);
+  assert.match(prompts.design, /Omit sections that do not apply/);
+  const tdd = readFileSync(join(root, schema, 'references/testing/tdd.md'), 'utf8');
+  const backend = readFileSync(join(root, schema, 'references/testing/backend.md'), 'utf8');
+  const frontend = readFileSync(join(root, schema, 'references/architecture/frontend.md'), 'utf8');
+  const events = readFileSync(join(root, schema, 'references/architecture/events.md'), 'utf8');
+  assert.match(tdd, /unit runner of that project's Nx `?test`? target/i);
+  assert.doesNotMatch(tdd, /Use Vitest for colocated `\*\.spec\.ts` unit tests/);
+  assert.match(backend, /Nx `?test`? target/);
+  assert.match(backend, /decorator metadata/);
+  assert.match(frontend, /provide-<domain>\.ts/);
+  assert.doesNotMatch(frontend, /<domain>\.module\.ts/);
+  assert.match(events, /Redis/);
+  assert.match(events, /NestJS microservices/);
   assert.match(prompts.tasks, /ui-ux-pro-max/);
   assert.match(prompts.tasks, /packages\/frontend\/ui/);
   assert.match(apply.instruction, /packages\/frontend\/design-system/);

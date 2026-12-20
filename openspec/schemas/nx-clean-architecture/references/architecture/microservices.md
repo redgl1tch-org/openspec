@@ -34,5 +34,5 @@ microservices/<service-name>/src/
 - Generate OpenAPI from NestJS. Verify compatibility before regenerating Angular clients. Never export DTO classes to the frontend.
 - Keep MikroORM metadata, relations, indexes and constraints on separate persistence entities. Fulfill repository contracts through explicit `toDomain` and `toPersistence` mappers. Never expose ORM types inward.
 - Isolate the persistence context per request. Express atomic operations through an ORM-independent boundary. A failed `Result` returns normally: explicitly prevent commits for business failures **and** technical exceptions. Verify both against PostgreSQL.
-- Review and version every structural migration. Disable production schema synchronization. Document recovery before destructive changes. Each service owns its tables; communicate via HTTP contracts or events only.
+- Review and version every structural migration. Disable production schema synchronization. Document recovery before destructive changes. Each service owns its tables; communicate via HTTP contracts or events only. Follow [events.md](events.md).
 - In `<domain>.module.ts`, register controllers and persistence entities with `@Module`, bind repository implementations, build use cases with `useFactory` and `inject`, and export only public providers consistent with `index.ts`.

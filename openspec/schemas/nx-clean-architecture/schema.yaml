@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 3
+version: 4
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -50,12 +50,14 @@ artifacts:
       Resolve this schema directory with `openspec schema which nx-clean-architecture --json`
       and read references relative to its `path`:
       references/architecture/monorepo.md, references/architecture/packages.md,
-      references/architecture/design-system.md and references/conventions/dependencies.md.
+      references/architecture/design-system.md, references/architecture/events.md
+      and references/conventions/dependencies.md.
       Report missing paths and pause affected work.
       Use the nx-clean-architecture stack from project context. Do not ask which
       framework, ORM or database to use.
       Inspect the Nx graph and actual code. Separate projects that need edits from
       verification-only consumers. Include HTTP and event consumers even if Nx has no edge.
+      When this change publishes or consumes events, read references/architecture/events.md.
       Cite workspace evidence for each project: it exists or it does not. Reuse an
       existing Result package and an existing generated client. Propose a new Result
       package only when this change adds use-case contracts and no reusable Result
@@ -132,6 +134,7 @@ artifacts:
       - Design system and UI library: references/architecture/design-system.md
       - Backend services: references/architecture/microservices.md
       - Libraries and generated clients: references/architecture/packages.md
+      - Events: references/architecture/events.md
       - TypeScript code: references/conventions/typescript.md and references/conventions/naming.md
       - Failure paths: references/conventions/error-handling.md
       Read each selected guide. Report missing paths and pause affected work.
@@ -140,6 +143,12 @@ artifacts:
       library. If a required skill is missing, report its install command and pause.
       For an architectural conflict, explain the impact and propose the smallest compatible
       change. Record alternatives and deviations. Omit irrelevant sections.
+      Always write Context, Architecture, Affected Components, Decisions, and Risks and Trade-offs.
+      Write Domain Model, Use Cases, Data Flow, API Design, Persistence Design, Design System,
+      State Management, Error Handling and Migration Strategy only when that change needs them.
+      Bootstrap records layout, tags and targets. Feature covers the applicable flow across touched
+      projects. Bugfix covers cause, public boundary and regression. Refactor covers preserved
+      behavior and the internal change. Omit sections that do not apply. Do not invent empty sections.
 
   - id: verification
     generates: verification.md

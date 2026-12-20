@@ -4,7 +4,7 @@ This folder is the installable unit. Tests, examples and repository notes are no
 
 This schema is Angular applications, NestJS microservices, MikroORM, PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients generated from OpenAPI. Do not ask which framework or database to use. Reuse existing Result packages and generated clients. A TypeScript-only Nx workspace still uses this stack; missing plugins or projects are work to plan.
 
-Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist. Decide the design system with the `design-system` skill. Frontend interface tasks use `ui-ux-pro-max` with `--stack angular`. If a required skill is missing, report the install command and pause.
+Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist. Decide the design system with the `design-system` skill. Frontend interface tasks use `ui-ux-pro-max` with `--stack angular`. If a required skill is missing, report the install command and pause. Angular domains compose with `provide-<domain>.ts`. Nest unit tests follow the project's Nx `test` target. Events follow `references/architecture/events.md`. Redis is the default broker only when a change needs events and the workspace has none.
 
 ## Resolve guidance
 

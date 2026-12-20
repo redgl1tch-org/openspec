@@ -26,6 +26,6 @@ For impact analysis, inspect `nx.json`, pnpm workspace globs, project configurat
 
 Pin Node and pnpm. Commit the lockfile, install with `pnpm install --frozen-lockfile` for verification and inherit strict TypeScript, ESLint and Prettier settings.
 
-Use `pnpm nx show projects` and `pnpm nx show project <name> --json` to confirm roots, targets and tags. Inspect the project graph and check consumers outside static imports, especially generated clients and events.
+Use `pnpm nx show projects` and `pnpm nx show project <name> --json` to confirm roots, targets and tags. Inspect the project graph and check consumers outside static imports, especially generated clients and events. Follow [events.md](events.md) for event consumers.
 
 Each project declares a platform (`platform:frontend`, `platform:backend`, `platform:shared`), a type (`type:app`, `type:microservice`, `type:library`) and a business scope (`scope:<business-context>` or `scope:shared`). Apply the [dependency rules](../conventions/dependencies.md).
