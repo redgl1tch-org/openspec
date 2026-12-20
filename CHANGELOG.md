@@ -4,6 +4,8 @@ Release versions are semantic. The schema YAML `version` is an independent integ
 
 ## Unreleased
 
+- Revalidate the ten `nx-clean-architecture` acceptance scenarios on Nx 24.1.1 against schema revision 5. Recorded result: 10 passed, 0 failed, 0 blocked.
+- Make `bin/check-change.mjs --for archive` read verification result statuses, so restored evidence can mention a former `BLOCKED` check. Document Playwright config repair, Nest Vitest decorator metadata, OpenAPI workspace-package resolution, and wrapper `--yes` for non-TTY spec updates.
 - Add schema revision `5` checker and archive wrapper. `bin/check-change.mjs` rejects empty or self-approved `scope-approval.md` and `implementation-approval.md`. `bin/archive-change.mjs` runs that check with `--for archive` and refuses verification results still `PENDING`, `BLOCKED` or `FAILED`. Native `openspec archive --yes` still bypasses the wrapper.
 - Align `nx-clean-architecture` guidance with schema revision `4`. Unit tests follow each project's Nx `test` target. Angular domains compose with `provide-<domain>.ts`. Design-system libraries stay at `packages/frontend/design-system` and `packages/frontend/ui`. `references/architecture/events.md` reuses an existing broker and defaults to Redis with the NestJS microservices transporter when a change needs events and the workspace has none. Design keeps a required core and omits sections that do not apply to the change type.
 - Harden `nx-clean-architecture` approval gates with schema revision `3`. `scope-approval.md` blocks specs and design until it exists. `implementation-approval.md` blocks apply until it exists. Instructions require a human approver and forbid agent self-approval. Archive review stays on `operations.archive` and the `review-verification` lifecycle action.
@@ -15,7 +17,6 @@ Release versions are semantic. The schema YAML `version` is an independent integ
 - Enter the newly created Nx workspace even when sibling directories already contain `nx.json`.
 - Add the `nx-clean-architecture` schema, six templates and sixteen guidance references.
 - Test OpenSpec 2.4.1, including `skip_specs: true` reported as `skipped`.
-- Record acceptance results in `docs/validation/nx-clean-architecture.md`. The ten scenarios passed. v1 is not tagged or published.
 
 ## Reviewing an upstream fork
 

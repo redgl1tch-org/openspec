@@ -86,3 +86,87 @@ test('archive wrapper refuses an incomplete change', t => {
   assert.notEqual(result.status, 0);
   assert.equal(existsSync(join(root, 'openspec/changes/gate-archive')), true);
 });
+
+function filledApprovals(put) {
+  put('proposal.md', '# Proposal\n');
+  put('impact.md', '# Impact\n');
+  put('scope-approval.md', `# Scope Approval
+
+## Decision
+approved
+
+## Approved by
+Example reviewer
+
+## Scope
+Email update for the current customer.
+
+## Date
+2026-12-19
+
+## Renewal
+`);
+  put('implementation-approval.md', `# Implementation Approval
+
+## Decision
+approved
+
+## Approved by
+Example reviewer
+
+## Plan
+Record the email checks.
+
+## Date
+2026-12-19
+
+## Renewal
+`);
+}
+
+test('archive check ignores BLOCKED words outside result statuses', t => {
+  const { root, put } = consumer(t, 'gate-narrative');
+  filledApprovals(put);
+  put('verification.md', `# Verification
+
+## Verification Plan
+Leave integration unexecuted and record BLOCKED.
+
+## Verification Results
+
+### VER-001 result
+- Status: PASSED
+- Executed: restored integration
+- Observed: the earlier BLOCKED close was restored. PENDING work is finished.
+- Deviations: none
+
+### Final outcome
+All mandatory checks PASSED.
+`);
+  const result = runNode(root, join(root, schema, check), ['--change', 'gate-narrative', '--for', 'archive']);
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+});
+
+test('archive check still fails a BLOCKED result status', t => {
+  const { root, put } = consumer(t, 'gate-status');
+  filledApprovals(put);
+  put('verification.md', `# Verification
+
+## Verification Plan
+Run integration.
+
+## Verification Results
+
+### VER-001 result
+- Status: BLOCKED
+- Executed: not run
+- Observed: Docker was unavailable.
+- Deviations: integration target exists
+
+### Final outcome
+Completion is not claimed.
+`);
+  const result = runNode(root, join(root, schema, check), ['--change', 'gate-status', '--for', 'archive']);
+  assert.notEqual(result.status, 0);
+  assert.match(`${result.stderr}${result.stdout}`, /BLOCKED/);
+});

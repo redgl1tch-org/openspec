@@ -37,6 +37,16 @@ function section(text, heading) {
   return (match?.[1] ?? '').replace(/<!--[\s\S]*?-->/g, '').trim();
 }
 
+function verificationResults(text) {
+  const start = text.search(/^## Verification Results\s*$/m);
+  if (start === -1) return '';
+  const from = text.indexOf('\n', start);
+  if (from === -1) return '';
+  const rest = text.slice(from + 1);
+  const next = rest.search(/^## /m);
+  return (next === -1 ? rest : rest.slice(0, next)).replace(/<!--[\s\S]*?-->/g, '').trim();
+}
+
 function checkApproval(file, summaryHeading, required) {
   const path = join(dir, file);
   if (!existsSync(path)) {
@@ -64,8 +74,21 @@ function checkVerification() {
     return;
   }
   const text = readFileSync(path, 'utf8');
-  const pending = [...text.matchAll(/\b(PENDING|BLOCKED|FAILED)\b/g)];
-  if (pending.length) {
-    issues.push(`verification.md: ${pending.map(match => match[1]).join(', ')}`);
+  const results = verificationResults(text);
+  if (!results) {
+    issues.push('verification.md: Verification Results missing');
+    return;
+  }
+  const statuses = [
+    ...results.matchAll(/^- Status:\s*(PENDING|PASSED|FAILED|BLOCKED|NOT_APPLICABLE)\b/gm),
+    ...results.matchAll(/^- VER-\d+:\s*(PENDING|PASSED|FAILED|BLOCKED|NOT_APPLICABLE)\b/gm),
+  ].map(match => match[1]);
+  if (!statuses.length) {
+    issues.push('verification.md: no result statuses');
+    return;
+  }
+  const blocking = statuses.filter(status => status === 'PENDING' || status === 'BLOCKED' || status === 'FAILED');
+  if (blocking.length) {
+    issues.push(`verification.md: ${blocking.join(', ')}`);
   }
 }

@@ -47,3 +47,4 @@ Keep consumer-specific paths, service names and extra constraints in `openspec/c
 | Specs, design or apply stay `blocked` | Write `scope-approval.md` after proposal and impact, and `implementation-approval.md` after tasks. Withhold those files until a human explicitly approves |
 | Apply starts with an empty approval file | Run `node <schema-path>/bin/check-change.mjs --change <id>` and repair Decision, Approved by, summary and Date |
 | Archive wrapper refuses the change | Fill both approval files and record PASSED or justified NOT_APPLICABLE in verification.md |
+| Archive wrapper asks to confirm spec updates | In a non-TTY, rerun `node <schema-path>/bin/archive-change.mjs --change <id> --yes`. Do not use native `openspec archive --yes` as the close path |

@@ -1,24 +1,24 @@
 # Nx consumer acceptance
 
-Run these scenarios in an authorized disposable Nx/pnpm workspace. Do not use an author's working checkout. Copy `openspec/schemas/nx-clean-architecture/` to the same relative path and merge `examples/config.yaml` into `openspec/config.yaml`, keeping any other existing keys.
+Run these scenarios in an authorized disposable Nx/pnpm workspace. Do not use an author's working checkout. Create the workspace with `pnpx create-nx-workspace@24.1.1 --preset=apps --pm=pnpm --nxCloud=skip --interactive=false`. The workspace must contain no Angular application and no Nest service. Copy `openspec/schemas/nx-clean-architecture/` to the same relative path and merge `examples/config.yaml` into `openspec/config.yaml`, keeping any other existing keys.
 
-Record environment, input, expected outcome, actual outcome, commands, evidence location, status and reviewer for `AC-001` through `AC-010`. Missing tooling or a missing representative workspace is `BLOCKED`. Do not invent results.
+Record environment, input, expected outcome, actual outcome, commands, evidence location, status and reviewer for `AC-001` through `AC-010`. Missing tooling or a missing representative workspace is `BLOCKED`. Do not invent results. Docker must be running before any Testcontainers check.
 
 ## Shared setup
 
-1. Record OpenSpec, Node, pnpm and Nx versions, plus the Git baseline used for affected checks.
+1. Record OpenSpec, Node, pnpm, Nx, Docker and the Git baseline used for affected checks.
 2. Run `pnpm nx show projects`, `openspec schema which nx-clean-architecture` and `openspec schema validate nx-clean-architecture`.
 3. Start each later scenario as a separate change. For the email case: `openspec new change change-email`, then `openspec instructions proposal --change change-email --json`. The CLI supplies instructions, not completed files. Author the output, inspect `openspec status --change change-email --json`, and request each remaining ready artifact in dependency order: proposal, impact, scope-approval, specs, design, verification, tasks, implementation-approval.
 4. At the scope gate, withhold approval first. Confirm `openspec status --change change-email --json` reports `specs` and `design` as `blocked`, and that no later artifact or code appears. After explicit human approval, write `scope-approval.md` and continue. At the implementation gate, withhold approval first. Confirm apply is `blocked` even if `tasks.md` already has checkboxes, and that no code appears. After explicit human approval, write `implementation-approval.md` and continue.
-5. After `implementation-approval.md` exists, request `openspec instructions apply --change change-email --json` and follow the plan through RED and GREEN.
+5. After `implementation-approval.md` exists, run `node <schema-path>/bin/check-change.mjs --change change-email`. If that check fails, repair the approval files. Then request `openspec instructions apply --change change-email --json` and follow the plan through RED and GREEN.
 
 ## Scenarios
 
 | ID | Input | Pass condition |
 | --- | --- | --- |
 | AC-001 | Install the schema in the disposable workspace | Real project names, `Source: project`, and successful validation |
-| AC-002 | Create an Angular customer portal | Nx integration, dependencies, domain boundaries, providers and initial tests |
-| AC-003 | Create a NestJS customer service | PostgreSQL, MikroORM, configuration, migrations and integration tests |
+| AC-002 | Create an Angular customer portal | `packages/frontend/design-system` and `packages/frontend/ui` exist before application UI. Angular domains compose with `provide-<domain>.ts`. Nx integration, dependencies, domain boundaries, providers and initial tests |
+| AC-003 | Create a NestJS customer service | PostgreSQL, MikroORM, configuration, migrations and integration tests. Unit tests use the runner scaffolded by that workspace's `@nx/nest` |
 | AC-004 | Allow a user to change their email address | One proposal covering both domains, HTTP contract, persistence, client regeneration, state, UI, unit, integration and end-to-end tests. After implementation, `pnpm nx affected -t lint typecheck test build`, `pnpm nx affected -t test-integration` and `pnpm nx affected -t e2e` match impact, with OpenAPI, generated client and actual evidence |
 | AC-005 | Extract a platform-independent Result package | Platform, consumers, allowed dependencies, public API, extraction rationale and verification. Reject speculative consumers |
 | AC-006 | Known failing duplicate-email fixture | Reproducible regression, then a passing check for the fix |
@@ -29,4 +29,4 @@ Record environment, input, expected outcome, actual outcome, commands, evidence 
 
 ## Archive
 
-After AC-004 and AC-010, run `openspec validate change-email --strict` and review `verification.md`. Withhold archive approval and confirm the change stays active. Only after explicit approval in the disposable consumer, run `openspec archive change-email` interactively. Confirm the delta reaches the approved capability path under `openspec/specs/` and the active change moves to the archive.
+After AC-004 and AC-010, run `openspec validate change-email --strict` and review `verification.md`. Withhold archive approval and confirm the change stays active. Only after explicit approval in the disposable consumer, run `node <schema-path>/bin/archive-change.mjs --change change-email`. If OpenSpec asks to confirm spec updates and no TTY answer can be read, rerun the same wrapper with `--yes`. Confirm the delta reaches the approved capability path under `openspec/specs/` and the active change moves to the archive. Do not use `openspec archive --yes` as the close path for this schema.

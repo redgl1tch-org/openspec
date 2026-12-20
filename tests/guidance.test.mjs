@@ -95,6 +95,11 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.doesNotMatch(tdd, /Use Vitest for colocated `\*\.spec\.ts` unit tests/);
   assert.match(backend, /Nx `?test`? target/);
   assert.match(backend, /decorator metadata/);
+  assert.match(backend, /unplugin-swc/);
+  const frontendTesting = readFileSync(join(root, schema, 'references/testing/frontend.md'), 'utf8');
+  assert.match(frontendTesting, /playwright\.config/);
+  const microservices = readFileSync(join(root, schema, 'references/architecture/microservices.md'), 'utf8');
+  assert.match(microservices, /workspace package/);
   assert.match(frontend, /provide-<domain>\.ts/);
   assert.doesNotMatch(frontend, /<domain>\.module\.ts/);
   assert.match(events, /Redis/);
