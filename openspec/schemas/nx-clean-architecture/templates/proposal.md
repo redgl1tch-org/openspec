@@ -19,7 +19,8 @@
 <!-- If there is no behavioral delta, explain why and set skip_specs: true in .openspec.yaml. -->
 
 ### New Capabilities
-<!-- List new kebab-case capability paths and their responsibilities. -->
+<!-- Name each capability for a durable system behavior, not the work in this change.
+     Use kebab-case path segments. Each creates specs/<capability-path>/spec.md. -->
 
 ### Modified Capabilities
 <!-- Reuse exact paths under openspec/specs/ only for changed requirements. -->

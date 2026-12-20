@@ -1,6 +1,6 @@
 # Nx consumer acceptance
 
-Run these scenarios in an authorized disposable Nx/pnpm workspace. Do not use an author's working checkout. Copy `openspec/schemas/nx-clean-architecture/` to the same relative path and merge only the `schema` key into `openspec/config.yaml`.
+Run these scenarios in an authorized disposable Nx/pnpm workspace. Do not use an author's working checkout. Copy `openspec/schemas/nx-clean-architecture/` to the same relative path and merge `examples/config.yaml` into `openspec/config.yaml`, keeping any other existing keys.
 
 Record environment, input, expected outcome, actual outcome, commands, evidence location, status and reviewer for `AC-001` through `AC-010`. Missing tooling or a missing representative workspace is `BLOCKED`. Do not invent results.
 

@@ -19,3 +19,7 @@
 ## 4. Workspace / profile / acceptance
 
 - [ ] 4.1 [TASK-008] After TASK-007 verify AC-001, AC-002 and NFR-001 across consumers, record VER-001 through VER-004 and present the results before archive approval.
+
+## Workflow follow-up
+
+- Archive the change after verification evidence is recorded and archive approval is given.

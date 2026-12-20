@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 1
+version: 2
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -10,18 +10,17 @@ artifacts:
     requires: []
     instruction: |
       Select one change type for one objective, even when several projects participate.
-      Read only the matching guide under openspec/schemas/nx-clean-architecture/:
+      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`
+      and read references relative to its `path`. Read only the matching guide:
       - bootstrap: references/change-types/bootstrap.md
       - feature: references/change-types/feature.md
       - bugfix: references/change-types/bugfix.md
       - refactor: references/change-types/refactor.md
       If a required guide is missing, report its path and pause affected work.
-      This schema's stack is Angular applications, NestJS microservices, MikroORM,
-      PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients
-      generated from OpenAPI. Do not ask which framework, ORM or database to use.
-      Reuse existing matching projects. A missing plugin or project is work to plan,
-      not a reason to choose another stack. Ask only about observable product
-      behavior when the request is materially ambiguous.
+      Use the nx-clean-architecture stack from project context. Do not ask which
+      framework, ORM or database to use. Reuse existing matching projects. A missing
+      plugin or project is work to plan, not a reason to choose another stack.
+      Ask only about observable product behavior when the request is materially ambiguous.
       Inspect the workspace, tool versions and existing behavior before proposing changes.
       If this change creates an Angular application or extends one with new UI, the
       workspace needs a decided design system and an Angular UI library first. Read
@@ -29,8 +28,15 @@ artifacts:
       those libraries.
       Write in English. Resolve routine choices using existing conventions. For a material
       product ambiguity, explain why it matters, recommend an answer and wait for one decision.
-      Use `openspec list --specs` and read relevant specifications in full.
-      Keep existing capability paths; use kebab-case for new path segments.
+      Research existing specs before filling Capabilities: run `openspec list --specs`,
+      then `openspec show "<spec-id>" --type spec --json --no-scenarios` for related
+      capabilities, and read each relevant spec in full, including scenarios, with
+      `openspec show "<spec-id>" --type spec`. Append `--store "<id>"` only for a
+      registered standalone store. `openspec list` without `--specs` lists in-flight
+      changes, not specs. Name each new capability for a durable system behavior,
+      not the work in this change. Keep existing capability paths; use kebab-case
+      for new path segments. Reuse an existing capability's exact path instead of
+      introducing a near-duplicate name.
       Flag breaking changes with BREAKING. Keep implementation choices out of this document.
       When no specification-level behavior changes, explain why, set skip_specs: true
       in the change's .openspec.yaml and create no delta files. Never invent a requirement.
@@ -41,13 +47,13 @@ artifacts:
     description: Identify direct changes and downstream consumers
     requires: [proposal]
     instruction: |
-      From openspec/schemas/nx-clean-architecture/ read references/architecture/monorepo.md,
-      references/architecture/packages.md, references/architecture/design-system.md
-      and references/conventions/dependencies.md.
+      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`
+      and read references relative to its `path`:
+      references/architecture/monorepo.md, references/architecture/packages.md,
+      references/architecture/design-system.md and references/conventions/dependencies.md.
       Report missing paths and pause affected work.
-      This schema's stack is Angular applications, NestJS microservices, MikroORM,
-      PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients
-      generated from OpenAPI. Do not ask which framework, ORM or database to use.
+      Use the nx-clean-architecture stack from project context. Do not ask which
+      framework, ORM or database to use.
       Inspect the Nx graph and actual code. Separate projects that need edits from
       verification-only consumers. Include HTTP and event consumers even if Nx has no edge.
       Cite workspace evidence for each project: it exists or it does not. Reuse an
@@ -72,11 +78,27 @@ artifacts:
     instruction: |
       Confirm human scope approval first. Write one native delta per changed capability
       at specs/<capability-path>/spec.md. Preserve the proposal's exact capability paths.
-      Keep only applicable sections. Use SHALL or MUST and at least one four-hash
-      scenario with WHEN and THEN per added or modified requirement.
-      Include the complete updated requirement and retained scenarios for modifications.
-      Give Reason and Migration for removals; use FROM: and TO: for renames.
-      Describe behavior, not implementation. Do not rename requirements for local IDs.
+      Run `openspec list --specs` to confirm a modified capability path before writing
+      the delta. Do not move or rename the capability.
+      Keep only applicable sections. Describe behavior, not implementation. Do not
+      rename requirements for local IDs.
+      Format requirements:
+      - Each requirement: `### Requirement: <name>` followed by description
+      - Use SHALL or MUST for normative requirements
+      - Each scenario: `#### Scenario: <name>` with exactly four hashtags
+      - Every added or modified requirement MUST have at least one scenario
+      - Every scenario MUST have a WHEN or GIVEN step and a THEN step
+      - Keep each ADDED requirement description to 500 characters or fewer; put
+        examples and edge cases in scenarios
+      New capabilities only: the first section is `## Purpose`, one or two sentences
+      of 50+ characters. Do not add `## Purpose` to a delta for an existing capability.
+      To change an existing Purpose, edit
+      `<planningHome.root>/openspec/specs/<capability-path>/spec.md`. Use
+      `planningHome.root` from the `openspec instructions ... --json` response.
+      MODIFIED requirements: copy the entire requirement block from the main spec,
+      then edit it. Include the complete updated requirement and all retained scenarios.
+      REMOVED requirements need Reason and Migration. RENAMED requirements use FROM: and TO:.
+      If the proposal lists no capabilities and skip_specs is not set, revisit the proposal.
 
   - id: design
     generates: design.md
@@ -86,10 +108,10 @@ artifacts:
     instruction: |
       Confirm human scope approval even when specs were skipped. Inspect existing
       implementations. Cover every impacted project, including verification-only consumers.
-      This schema's stack is Angular applications, NestJS microservices, MikroORM,
-      PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients
-      generated from OpenAPI. Do not ask which framework, ORM or database to use.
-      Record relevant paths relative to openspec/schemas/nx-clean-architecture/:
+      Use the nx-clean-architecture stack from project context. Do not ask which
+      framework, ORM or database to use.
+      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`
+      and record relevant paths relative to its `path`:
       - Frontend applications: references/architecture/frontend.md
       - Design system and UI library: references/architecture/design-system.md
       - Backend services: references/architecture/microservices.md
@@ -109,8 +131,9 @@ artifacts:
     description: Plan checks before coding and capture actual outcomes during execution
     requires: [specs, design]
     instruction: |
-      Read references/testing/tdd.md and references/testing/quality-gates.md under
-      openspec/schemas/nx-clean-architecture/. Add references/testing/frontend.md when
+      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`
+      and read references relative to its `path`: references/testing/tdd.md and
+      references/testing/quality-gates.md. Add references/testing/frontend.md when
       this change touches a frontend application and references/testing/backend.md
       when this change touches a backend service. Record selected paths.
       If a required file is missing, report the path and pause affected work.
@@ -124,12 +147,20 @@ artifacts:
     description: Order test-first work by project and feature
     requires: [design, verification]
     instruction: |
-      Read openspec/schemas/nx-clean-architecture/references/testing/tdd.md.
+      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`
+      and read references/testing/tdd.md relative to its `path`.
       If unavailable, report its path and pause affected work.
       Group numbered checkboxes by project and feature. Give each a stable ID,
       requirement or technical justification, prerequisites and a check for completion.
-      Plan RED, GREEN and REFACTOR per behavior. Include documentation, affected consumers,
-      client regeneration and final evidence where relevant. Resolve traceability gaps.
+      Each tracked task MUST state how to verify completion. Put that verification
+      in the checkbox description. Plan RED, GREEN and REFACTOR per behavior.
+      Each task group MUST land the tests and documentation its own work calls for.
+      Do not collect testing or documentation into a final group. A final group is
+      for integration checks only. Include affected consumers, client regeneration
+      and final evidence where relevant. Resolve traceability gaps.
+      If the requested workflow includes archive, preserve those steps as plain
+      bullets in an optional `## Workflow follow-up` section. Those bullets are
+      outside tracked task progress.
       When this change creates or extends Angular UI, order tasks so the design
       system comes first, then packages/frontend/ui, then the application.
       Interface tasks use the ui-ux-pro-max skill with --stack angular and the
@@ -143,15 +174,14 @@ apply:
   tracks: tasks.md
   instruction: |
     Confirm human implementation approval; file existence is not consent.
-    This schema's stack is Angular applications, NestJS microservices, MikroORM,
-    PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients
-    generated from OpenAPI. Do not introduce another stack.
+    Use the nx-clean-architecture stack from project context. Do not introduce another stack.
     Do not create or extend an Angular application UI before
     packages/frontend/design-system and packages/frontend/ui exist.
     Read the artifacts, select the next unblocked task and inspect existing code.
+    Resolve this schema directory with `openspec schema which nx-clean-architecture --json`.
     Load only the guides selected in design.md and verification.md for this task,
-    relative to openspec/schemas/nx-clean-architecture/. Report missing paths and pause
-    affected work. Use RED, GREEN and REFACTOR for each behavior change.
+    relative to that path. Report missing paths and pause affected work.
+    Use RED, GREEN and REFACTOR for each behavior change.
     Frontend interface tasks use the ui-ux-pro-max skill with --stack angular and
     the decided design system. If a required skill is missing, report its install
     command and pause. Do not invent tokens or UI.

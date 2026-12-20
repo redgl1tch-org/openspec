@@ -8,7 +8,9 @@ Do not create or extend Angular UI until `packages/frontend/design-system` and `
 
 ## Resolve guidance
 
-Instructions name files relative to `openspec/schemas/nx-clean-architecture/`. `references/` is not loaded automatically. Read only the guides selected for the current change type, platform and task. If a required file is missing, report its path and pause the affected work.
+Resolve the installed schema directory with `openspec schema which nx-clean-architecture --json` and read `references/` relative to its `path`. `references/` is not loaded automatically. Read only the guides selected for the current change type, platform and task. If a required file is missing, report its path and pause the affected work.
+
+The full stack lives in consumer `openspec/config.yaml` `context`, or in the `nx-clean-architecture` preset. Schema instructions keep a short reminder and still assume that stack.
 
 ## Outputs
 
@@ -25,7 +27,7 @@ Instructions name files relative to `openspec/schemas/nx-clean-architecture/`. `
 
 ## Local overrides
 
-Keep consumer-specific paths, service names and extra constraints in `openspec/config.yaml`. Record the stack in `context` so an empty workspace still declares it. Do not edit this folder for one workspace unless you intend to fork the schema.
+Keep consumer-specific paths, service names and extra constraints in `openspec/config.yaml`. Record the stack in `context` so an empty workspace still declares it. Keep archive review in `operations.archive` and the `review-verification` lifecycle action. Do not edit this folder for one workspace unless you intend to fork the schema.
 
 ## Troubleshooting
 
@@ -34,7 +36,8 @@ Keep consumer-specific paths, service names and extra constraints in `openspec/c
 | Change still uses `spec-driven` | `openspec/config.yaml` must select `nx-clean-architecture`. `openspec new change` should omit `--schema` when testing that selection |
 | Validation fails after an upstream update | Fork the new upstream schema under a temporary name and compare it with this folder before replacing files |
 | Instructions mention a missing reference | Restore the named file under `references/`. Do not invent the missing rule |
-| An agent asks which framework or database to use | The schema stack is Angular, NestJS, MikroORM and PostgreSQL. Record it in `openspec/config.yaml` `context` when the workspace has no product code yet |
+| An agent asks which framework or database to use | The schema stack is Angular, NestJS, MikroORM and PostgreSQL. Record it in `openspec/config.yaml` `context`, including when that key already holds other notes |
+| Archive instructions omit verification evidence | Confirm `operations.archive` and the `review-verification` lifecycle action from `examples/config.yaml` |
 | An Angular app is planned before a design system | Create or reuse `packages/frontend/design-system` and `packages/frontend/ui` first. Read `references/architecture/design-system.md` |
 | A required UI skill is missing | Install `design-system` or `ui-ux-pro-max` from `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` and pause until it is present |
 | A required check has no target | Record `BLOCKED`. Do not treat the missing target as passed |

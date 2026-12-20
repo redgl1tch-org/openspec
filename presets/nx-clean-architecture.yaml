@@ -1,0 +1,45 @@
+schema: nx-clean-architecture
+context: |
+  This workspace uses the nx-clean-architecture stack: Angular applications,
+  NestJS microservices, MikroORM, PostgreSQL, strict TypeScript, typed Result
+  contracts, and Angular clients generated from OpenAPI. Do not ask which
+  framework or database to use. Reuse existing Result packages and generated
+  clients. A missing plugin or project is work to plan, not a reason to choose
+  another stack. Do not create or extend Angular UI before a decided
+  packages/frontend/design-system and packages/frontend/ui exist. Decide the
+  design system with the design-system skill. Frontend interface tasks use
+  the ui-ux-pro-max skill with --stack angular.
+rules:
+  proposal:
+    - Name each new capability for a durable system behavior, not the work in this change.
+    - Reuse exact existing capability paths from openspec list --specs.
+  specs:
+    - New capabilities start with a Purpose of 50 or more characters.
+    - Keep each ADDED requirement description to 500 characters or fewer.
+  tasks:
+    - Put the completion check in each tracked checkbox description.
+    - Keep archive steps as Workflow follow-up bullets, not tracked tasks.
+  verification:
+    - Start every check at PENDING and never invent execution evidence.
+operations:
+  apply:
+    guidance:
+      - Record actual results in verification.md before checking a task in tasks.md.
+      - Do not invent evidence or mark a mandatory check PASSED without running it.
+  archive:
+    guidance:
+      - Review verification.md before archiving.
+      - Do not archive while a mandatory check is PENDING, BLOCKED or FAILED.
+      - Wait for archive approval. Do not archive automatically.
+lifecycle:
+  actions:
+    review-verification:
+      title: Review verification evidence before archive
+      description: Check verification.md for mandatory results before the change is archived.
+      instructions: |
+        Read verification.md. If any mandatory check is PENDING, BLOCKED or FAILED,
+        report those IDs and ask whether to continue. Do not archive on the user's behalf.
+  triggers:
+    - on: change.archive.before
+      action: review-verification
+      mode: suggest

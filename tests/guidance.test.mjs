@@ -17,38 +17,57 @@ const routes = {
 test('rendered prompts route to guidance in the installed schema and preserve approval gates', t => {
   const { root, json, put } = consumer(t, 'routing');
   const prompts = {};
+  const contexts = {};
   for (const [id, keys] of Object.entries(routes)) {
-    const { instruction, template } = json('instructions', id, '--change', 'routing');
-    prompts[id] = instruction;
-    assert.equal(template.match(/^# /gm)?.length, 1, `${id} has one document title`);
+    const rendered = json('instructions', id, '--change', 'routing');
+    prompts[id] = rendered.instruction;
+    contexts[id] = rendered.context;
+    assert.equal(rendered.template.match(/^# /gm)?.length, 1, `${id} has one document title`);
+    if (keys.length > 0) {
+      assert.match(rendered.instruction, /openspec schema which nx-clean-architecture --json/);
+    }
     for (const key of keys) {
       const path = `references/${key}.md`;
-      assert.ok(instruction.includes(path), `${id} must route to ${path}`);
+      assert.ok(rendered.instruction.includes(path), `${id} must route to ${path}`);
       assert.match(readFileSync(join(root, schema, path), 'utf8'), /^# .+\n[\s\S]*\S/);
     }
     const file = id === 'specs' ? 'specs/customers/spec.md' : `${id}.md`;
-    put(file, id === 'tasks' ? '- [ ] 1.1 Check routing\n' : template);
+    put(file, id === 'tasks' ? '- [ ] 1.1 Check routing\n' : rendered.template);
   }
   assert.match(prompts.impact, /scope approval/i);
   assert.match(prompts.design, /scope approval/i);
   assert.match(prompts.tasks, /implementation approval/i);
-  const apply = json('instructions', 'apply', '--change', 'routing').instruction;
-  assert.match(apply, /implementation approval/i);
-  assert.match(apply, /verification\.md/);
-  assert.match(apply, /archive approval/i);
-  assert.match(apply, /Angular/);
-  assert.match(apply, /NestJS/);
-  assert.match(apply, /Do not introduce another stack/);
+  const apply = json('instructions', 'apply', '--change', 'routing');
+  assert.match(apply.instruction, /implementation approval/i);
+  assert.match(apply.instruction, /verification\.md/);
+  assert.match(apply.instruction, /archive approval/i);
+  assert.match(apply.instruction, /openspec schema which nx-clean-architecture --json/);
+  assert.match(apply.instruction, /Do not introduce another stack/);
+  assert.match(apply.context, /Angular applications/);
+  assert.match(apply.context, /NestJS microservices/);
 
   for (const id of ['proposal', 'impact', 'design']) {
-    assert.match(prompts[id], /Angular applications/);
-    assert.match(prompts[id], /NestJS microservices/);
-    assert.match(prompts[id], /MikroORM/);
-    assert.match(prompts[id], /PostgreSQL/);
-    assert.match(prompts[id], /typed Result contracts/);
-    assert.match(prompts[id], /generated from OpenAPI/);
-    assert.match(prompts[id], /Do not ask which framework/);
+    assert.match(prompts[id], /nx-clean-architecture stack from project context/);
+    assert.match(prompts[id], /Do not ask which\s+framework/);
+    assert.match(contexts[id], /Angular applications/);
+    assert.match(contexts[id], /NestJS microservices/);
+    assert.match(contexts[id], /MikroORM/);
+    assert.match(contexts[id], /PostgreSQL/);
+    assert.match(contexts[id], /typed Result\s+contracts/);
+    assert.match(contexts[id], /generated from OpenAPI/);
+    assert.doesNotMatch(prompts[id], /Angular applications, NestJS microservices/);
   }
+  assert.match(prompts.proposal, /openspec list --specs/);
+  assert.match(prompts.proposal, /openspec show/);
+  assert.match(prompts.proposal, /--no-scenarios/);
+  assert.match(prompts.proposal, /durable system behavior/);
+  assert.match(prompts.specs, /Purpose/);
+  assert.match(prompts.specs, /50\+/);
+  assert.match(prompts.specs, /500 characters/);
+  assert.match(prompts.specs, /planningHome\.root/);
+  assert.match(prompts.specs, /WHEN or GIVEN/);
+  assert.match(prompts.tasks, /Workflow follow-up/);
+  assert.match(prompts.tasks, /final group is\s+for integration checks only/i);
   assert.match(prompts.impact, /Reuse an\s+existing Result package/);
   assert.match(prompts.impact, /generated client/);
   assert.match(prompts.impact, /Do not copy example project names/);
@@ -57,7 +76,14 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(prompts.design, /design-system/);
   assert.match(prompts.tasks, /ui-ux-pro-max/);
   assert.match(prompts.tasks, /packages\/frontend\/ui/);
-  assert.match(apply, /packages\/frontend\/design-system/);
-  assert.match(apply, /ui-ux-pro-max/);
-  assert.match(apply, /Do not invent tokens or UI/);
+  assert.match(apply.instruction, /packages\/frontend\/design-system/);
+  assert.match(apply.instruction, /ui-ux-pro-max/);
+  assert.match(apply.instruction, /Do not invent tokens or UI/);
+
+  const archive = json('instructions', 'archive', '--change', 'routing');
+  assert.match(archive.context, /nx-clean-architecture stack/);
+  assert.ok(Array.isArray(archive.operationGuidance));
+  assert.match(archive.operationGuidance.join('\n'), /verification\.md/);
+  assert.match(archive.operationGuidance.join('\n'), /PENDING, BLOCKED or FAILED/);
+  assert.equal(archive.lifecycle.before[0].id, 'review-verification');
 });

@@ -19,7 +19,7 @@ The installer uses [Gum](https://github.com/charmbracelet/gum) for prompts and s
 3. If the schema is `nx-clean-architecture` and the current directory is not an Nx workspace, runs `pnpx create-nx-workspace@latest` and continues in the created workspace.
 4. Runs `openspec init --tools none --no-animation` so OpenSpec does not write skills.
 5. Runs `npx skills add Fission-AI/OpenSpec` so skills.sh can ask which tools to configure. For `nx-clean-architecture`, also installs the `design-system` and `ui-ux-pro-max` skills. Skills stay in the project.
-6. Copies the selected schema, sets `schema:` in `openspec/config.yaml`, keeps any other existing keys, and adds the `nx-clean-architecture` stack context when `context:` is missing.
+6. Copies the selected schema, sets `schema:` in `openspec/config.yaml`, keeps any other existing keys, adds the `nx-clean-architecture` stack to `context` when that marker is missing, and writes `rules`, `operations` and `lifecycle` when those keys are absent.
 7. Validates the installed schema.
 
 Non-interactive overrides: `OPENSPEC_SCHEMA`, `OPENSPEC_SCHEMAS_REF`, `OPENSPEC_YES=1`.
@@ -27,11 +27,21 @@ Non-interactive overrides: `OPENSPEC_SCHEMA`, `OPENSPEC_SCHEMAS_REF`, `OPENSPEC_
 ## Manual path
 
 1. Copy `openspec/schemas/nx-clean-architecture/` into the consumer at the same relative path.
-2. Set `schema: nx-clean-architecture` in `openspec/config.yaml`. Keep any other existing keys. Copy the stack `context` from `examples/config.yaml` when that key is missing.
+2. Merge `examples/config.yaml` into `openspec/config.yaml`. Keep any other existing keys. If `context:` already exists, keep it and add the stack block when the `nx-clean-architecture stack` marker is missing. Add `rules`, `operations` and `lifecycle` only when those keys are absent.
 3. Install `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill design-system --copy` and `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy`.
 4. Run `openspec schema which nx-clean-architecture` and `openspec schema validate nx-clean-architecture`.
 5. Create a change with `openspec new change <name>`. Do not pass `--schema` when the consumer config already selects this schema.
 6. Request artifacts in order: proposal, impact, specs, design, verification, tasks.
+
+## Preset path
+
+OpenSpec 2.4 can link this repository as a preset collection:
+
+```sh
+openspec preset add nx-clean-architecture https://github.com/redgl1tch-org/openspec
+```
+
+`openspec preset add` records the collection commit in `openspec/config.yaml`. After the first published revision, pin that SHA if you need a reproducible install. The collection schema lives at `schemas/nx-clean-architecture` and points at `openspec/schemas/nx-clean-architecture`.
 
 ## Change types
 

@@ -330,28 +330,95 @@ copy_schema() {
   run_step "Installing schema ${SELECTED_SCHEMA}..." cp -R "${source}" "${target}"
 }
 
-schema_stack_context() {
-  cat <<'EOF'
-context: |
-  This workspace uses the nx-clean-architecture stack: Angular applications,
-  NestJS microservices, MikroORM, PostgreSQL, strict TypeScript, typed Result
-  contracts, and Angular clients generated from OpenAPI. Do not ask which
-  framework or database to use. Reuse existing Result packages and generated
-  clients. A missing plugin or project is work to plan, not a reason to choose
-  another stack. Do not create or extend Angular UI before a decided
-  packages/frontend/design-system and packages/frontend/ui exist. Decide the
-  design system with the design-system skill. Frontend interface tasks use
-  the ui-ux-pro-max skill with --stack angular.
-EOF
+example_config() {
+  local path="${SCHEMA_ROOT}/examples/config.yaml"
+  [[ -f "${path}" ]] || die "Missing examples/config.yaml in the schema source"
+  printf '%s\n' "${path}"
+}
+
+extract_yaml_block() {
+  local file="$1"
+  local key="$2"
+  awk -v key="${key}" '
+    $0 ~ "^" key ":" { printing = 1; print; next }
+    printing && $0 ~ "^[A-Za-z0-9_]+:" { exit }
+    printing { print }
+  ' "${file}"
+}
+
+stack_context_body() {
+  extract_yaml_block "$(example_config)" context | awk 'NR > 1 { print }'
+}
+
+append_stack_context() {
+  local config="$1"
+  local tmp body_file
+  tmp="$(mktemp "${TMPDIR:-/tmp}/openspec-config.XXXXXX")"
+  body_file="$(mktemp "${TMPDIR:-/tmp}/openspec-context.XXXXXX")"
+  stack_context_body > "${body_file}"
+  awk -v bodyfile="${body_file}" '
+    function print_body(    line) {
+      while ((getline line < bodyfile) > 0) {
+        print line
+      }
+      close(bodyfile)
+    }
+    BEGIN { in_context = 0; appended = 0 }
+    /^context:[[:space:]]*\|/ {
+      in_context = 1
+      print
+      next
+    }
+    /^context:[[:space:]]*/ && $0 !~ /^context:[[:space:]]*\|/ {
+      value = $0
+      sub(/^context:[[:space:]]*/, "", value)
+      print "context: |"
+      if (value != "") {
+        print "  " value
+      }
+      print_body()
+      appended = 1
+      next
+    }
+    in_context && /^[A-Za-z0-9_]+:/ {
+      print_body()
+      appended = 1
+      in_context = 0
+    }
+    { print }
+    END {
+      if (in_context && !appended) {
+        print_body()
+      }
+    }
+  ' "${config}" > "${tmp}"
+  mv "${tmp}" "${config}"
+  rm -f "${body_file}"
 }
 
 ensure_schema_context() {
   [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]] || return 0
   local config="openspec/config.yaml"
-  if grep -Eq '^context:' "${config}"; then
+  if grep -Fq 'nx-clean-architecture stack' "${config}"; then
     return 0
   fi
-  schema_stack_context >> "${config}"
+  if grep -Eq '^context:' "${config}"; then
+    append_stack_context "${config}"
+    return 0
+  fi
+  extract_yaml_block "$(example_config)" context >> "${config}"
+}
+
+ensure_schema_guidance() {
+  [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]] || return 0
+  local config="openspec/config.yaml"
+  local key
+  for key in rules operations lifecycle; do
+    if grep -Eq "^${key}:" "${config}"; then
+      continue
+    fi
+    extract_yaml_block "$(example_config)" "${key}" >> "${config}"
+  done
 }
 
 set_schema_config() {
@@ -360,6 +427,7 @@ set_schema_config() {
   if [[ ! -f "${config}" ]]; then
     printf 'schema: %s\n' "${SELECTED_SCHEMA}" > "${config}"
     ensure_schema_context
+    ensure_schema_guidance
     return
   fi
   if grep -Eq '^schema:[[:space:]]*' "${config}"; then
@@ -385,6 +453,7 @@ set_schema_config() {
     mv "${tmp}" "${config}"
   fi
   ensure_schema_context
+  ensure_schema_guidance
 }
 
 verify_install() {

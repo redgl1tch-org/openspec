@@ -7,7 +7,7 @@
 ## ADDED Requirements
 
 ### Requirement: <!-- requirement name -->
-<!-- State an observable guarantee with SHALL or MUST. -->
+<!-- State one observable guarantee with SHALL or MUST. Keep this description to 500 characters or fewer. -->
 
 #### Scenario: <!-- scenario name -->
 - **GIVEN** <!-- optional precondition -->
@@ -16,7 +16,7 @@
 - **AND** <!-- additional observable effect, if any -->
 
 ## MODIFIED Requirements
-<!-- Preserve the exact name. Include the full updated requirement and all retained scenarios. -->
+<!-- Preserve the exact name. Copy the entire existing requirement block, then edit it. Include the full updated requirement and all retained scenarios. -->
 
 ## REMOVED Requirements
 <!-- Use the original requirement heading followed by **Reason** and **Migration**. -->

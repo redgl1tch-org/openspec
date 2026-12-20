@@ -8,3 +8,7 @@
 ## 2. customers-service / customers / application consumers
 
 - [ ] 2.1 [TASK-003] After TASK-002 check existing consumers and public exports against NFR-001, record VER-002 and summarize any differences before requesting archive approval.
+
+## Workflow follow-up
+
+- Archive the change after verification evidence is recorded and archive approval is given.

@@ -175,7 +175,11 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
 
   const config = readFileSync(join(root, 'openspec/config.yaml'), 'utf8');
   assert.match(config, /^schema: nx-clean-architecture$/m);
-  assert.match(config, /^context: keep-me$/m);
+  assert.match(config, /keep-me/);
+  assert.match(config, /nx-clean-architecture stack/);
+  assert.match(config, /^rules:$/m);
+  assert.match(config, /^operations:$/m);
+  assert.match(config, /^lifecycle:$/m);
   assert.equal(existsSync(join(root, 'openspec/specs/.gitkeep')), true);
   assert.equal(existsSync(join(root, '.agents/skills/openspec-propose/SKILL.md')), true);
   assert.equal(existsSync(join(root, '.agents/skills/design-system/SKILL.md')), true);
@@ -207,6 +211,12 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
   assert.match(createdConfig, /Do not ask which/);
   assert.match(createdConfig, /packages\/frontend\/design-system/);
   assert.match(createdConfig, /ui-ux-pro-max/);
+  assert.match(createdConfig, /^rules:$/m);
+  assert.match(createdConfig, /Purpose of 50 or more characters/);
+  assert.match(createdConfig, /^operations:$/m);
+  assert.match(createdConfig, /Review verification\.md before archiving/);
+  assert.match(createdConfig, /^lifecycle:$/m);
+  assert.match(createdConfig, /review-verification/);
   assert.equal(existsSync(join(created, '.agents/skills/design-system/SKILL.md')), true);
   assert.equal(existsSync(join(created, '.agents/skills/ui-ux-pro-max/SKILL.md')), true);
   assert.equal(existsSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml')), false);
@@ -280,6 +290,8 @@ test('non-interactive install succeeds when gum is missing and gum install is sk
   const gumlessConfig = readFileSync(join(root, 'openspec/config.yaml'), 'utf8');
   assert.match(gumlessConfig, /^schema: nx-clean-architecture$/m);
   assert.match(gumlessConfig, /Angular applications/);
+  assert.match(gumlessConfig, /^operations:$/m);
+  assert.match(gumlessConfig, /^lifecycle:$/m);
 });
 
 test('re-running the installer refreshes the schema and keeps existing specs', t => {
