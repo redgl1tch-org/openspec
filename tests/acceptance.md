@@ -8,9 +8,9 @@ Record environment, input, expected outcome, actual outcome, commands, evidence 
 
 1. Record OpenSpec, Node, pnpm and Nx versions, plus the Git baseline used for affected checks.
 2. Run `pnpm nx show projects`, `openspec schema which nx-clean-architecture` and `openspec schema validate nx-clean-architecture`.
-3. Start each later scenario as a separate change. For the email case: `openspec new change change-email`, then `openspec instructions proposal --change change-email --json`. The CLI supplies instructions, not completed files. Author the output, inspect `openspec status --change change-email --json`, and request each remaining ready artifact in dependency order.
-4. At the scope gate and the implementation gate, withhold approval first. Confirm that no later artifact or code appears. After explicit approval, continue.
-5. After implementation approval, request `openspec instructions apply --change change-email --json` and follow the plan through RED and GREEN.
+3. Start each later scenario as a separate change. For the email case: `openspec new change change-email`, then `openspec instructions proposal --change change-email --json`. The CLI supplies instructions, not completed files. Author the output, inspect `openspec status --change change-email --json`, and request each remaining ready artifact in dependency order: proposal, impact, scope-approval, specs, design, verification, tasks, implementation-approval.
+4. At the scope gate, withhold approval first. Confirm `openspec status --change change-email --json` reports `specs` and `design` as `blocked`, and that no later artifact or code appears. After explicit human approval, write `scope-approval.md` and continue. At the implementation gate, withhold approval first. Confirm apply is `blocked` even if `tasks.md` already has checkboxes, and that no code appears. After explicit human approval, write `implementation-approval.md` and continue.
+5. After `implementation-approval.md` exists, request `openspec instructions apply --change change-email --json` and follow the plan through RED and GREEN.
 
 ## Scenarios
 

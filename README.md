@@ -31,7 +31,7 @@ Non-interactive overrides: `OPENSPEC_SCHEMA`, `OPENSPEC_SCHEMAS_REF`, `OPENSPEC_
 3. Install `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill design-system --copy` and `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy`.
 4. Run `openspec schema which nx-clean-architecture` and `openspec schema validate nx-clean-architecture`.
 5. Create a change with `openspec new change <name>`. Do not pass `--schema` when the consumer config already selects this schema.
-6. Request artifacts in order: proposal, impact, specs, design, verification, tasks.
+6. Request artifacts in order: proposal, impact, scope-approval, specs, design, verification, tasks, implementation-approval. The CLI blocks later work until `scope-approval.md` and `implementation-approval.md` exist.
 
 ## Preset path
 
@@ -59,7 +59,7 @@ When observable behavior does not change, explain why in the proposal, set `skip
 | `done` | The artifact file exists |
 | `all_done` | Tracked tasks are checked |
 
-File existence is not approval and not evidence. Pause for scope approval after proposal and impact, for implementation approval after the remaining artifacts, and for archive approval after the recorded checks.
+File existence is not approval and not evidence. The CLI stays blocked until `scope-approval.md` exists after proposal and impact, and until `implementation-approval.md` exists after the remaining planning artifacts. Write those files only after a human explicitly approves. Pause for archive approval after the recorded checks. Archive stays advisory through `operations.archive` and the `review-verification` lifecycle action.
 
 ## Examples
 

@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 2
+version: 3
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -69,14 +69,29 @@ artifacts:
       Identify contract and data risks. Resolve material product ambiguities one
       question at a time.
       Present proposal.md and impact.md and stop for scope approval before drafting further.
+      Do not write scope-approval.md until a human explicitly approves the scope.
+
+  - id: scope-approval
+    generates: scope-approval.md
+    template: scope-approval.md
+    description: Record explicit human approval of proposal and impact
+    requires: [proposal, impact]
+    instruction: |
+      Write this file only after a human explicitly approves the scope in proposal.md
+      and impact.md. If that approval is missing, present those artifacts and stop.
+      Do not self-approve. Never invent Approved by. The agent is not an approver.
+      Record Decision: approved, the human name, a short summary of the approved
+      scope, the date, and an empty Renewal section unless scope was renewed.
+      File existence is not consent. Later artifacts stay blocked until this file exists.
 
   - id: specs
     generates: "specs/**/spec.md"
     template: spec.md
     description: Specify observable changes per capability
-    requires: [impact]
+    requires: [scope-approval]
     instruction: |
-      Confirm human scope approval first. Write one native delta per changed capability
+      Confirm scope-approval.md exists and records a human approver. If it is missing,
+      stop. Write one native delta per changed capability
       at specs/<capability-path>/spec.md. Preserve the proposal's exact capability paths.
       Run `openspec list --specs` to confirm a modified capability path before writing
       the delta. Do not move or rename the capability.
@@ -104,9 +119,10 @@ artifacts:
     generates: design.md
     template: design.md
     description: Define layer boundaries, decisions and trade-offs
-    requires: [impact, specs]
+    requires: [scope-approval, specs]
     instruction: |
-      Confirm human scope approval even when specs were skipped. Inspect existing
+      Confirm scope-approval.md exists and records a human approver, even when specs
+      were skipped. If it is missing, stop. Inspect existing
       implementations. Cover every impacted project, including verification-only consumers.
       Use the nx-clean-architecture stack from project context. Do not ask which
       framework, ORM or database to use.
@@ -168,12 +184,27 @@ artifacts:
       npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy
       and pause.
       Present all applicable artifacts and stop for implementation approval.
+      Do not write implementation-approval.md until a human explicitly approves the plan.
+
+  - id: implementation-approval
+    generates: implementation-approval.md
+    template: implementation-approval.md
+    description: Record explicit human approval of the implementation plan
+    requires: [tasks]
+    instruction: |
+      Write this file only after a human explicitly approves the plan in design.md,
+      verification.md and tasks.md. If that approval is missing, present those
+      artifacts and stop. Do not self-approve. Never invent Approved by. The agent
+      is not an approver. Record Decision: approved, the human name, a short summary
+      of the approved plan, the date, and an empty Renewal section unless the plan
+      was renewed. File existence is not consent. Apply stays blocked until this file exists.
 
 apply:
-  requires: [proposal, impact, specs, design, verification, tasks]
+  requires: [proposal, impact, scope-approval, specs, design, verification, tasks, implementation-approval]
   tracks: tasks.md
   instruction: |
-    Confirm human implementation approval; file existence is not consent.
+    Confirm implementation-approval.md exists and records a human approver; file
+    existence is not consent. Do not start apply if that file is missing.
     Use the nx-clean-architecture stack from project context. Do not introduce another stack.
     Do not create or extend an Angular application UI before
     packages/frontend/design-system and packages/frontend/ui exist.
@@ -190,7 +221,8 @@ apply:
     Reuse contracts and preserve unrelated changes. Record actual results in verification.md
     before checking a task in tasks.md. Continue without requesting per-file approval.
     On a scope change, update affected artifacts, reopen invalidated work and retain valid
-    evidence. For material decisions ask one focused question and wait for renewed approval.
+    evidence. For material decisions ask one focused question, wait for renewed human
+    approval, and update implementation-approval.md before continuing. Do not self-approve.
     Stop affected work on unsafe operations or blockers. Never weaken checks, suppress errors
     or claim completion while mandatory evidence is missing. Present final results and
     stop for archive approval. Do not archive automatically.

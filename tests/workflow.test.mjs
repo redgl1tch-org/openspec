@@ -7,10 +7,12 @@ import { consumer } from './consumer.mjs';
 const graph = [
   ['proposal', 'proposal.md', []],
   ['impact', 'impact.md', ['proposal']],
-  ['specs', 'specs/customers/spec.md', ['impact']],
-  ['design', 'design.md', ['impact', 'specs']],
+  ['scope-approval', 'scope-approval.md', ['proposal', 'impact']],
+  ['specs', 'specs/customers/spec.md', ['scope-approval']],
+  ['design', 'design.md', ['scope-approval', 'specs']],
   ['verification', 'verification.md', ['specs', 'design']],
   ['tasks', 'tasks.md', ['design', 'verification']],
+  ['implementation-approval', 'implementation-approval.md', ['tasks']],
 ];
 
 for (const skipSpecs of [false, true]) {
@@ -35,15 +37,36 @@ for (const skipSpecs of [false, true]) {
         assert.equal(artifact.status, 'skipped');
         continue;
       }
+      if (id === 'implementation-approval') {
+        continue;
+      }
       assert.equal(artifact.status, 'ready', id);
       const { template, instruction } = prompt(id);
       assert.match(template, /^# /);
       assert.ok(instruction.trim());
       put(file, id === 'tasks' ? '# Tasks\n' : template);
+      if (id === 'impact') {
+        const afterImpact = status();
+        assert.equal(afterImpact.artifacts.find(item => item.id === 'scope-approval').status, 'ready');
+        assert.equal(
+          afterImpact.artifacts.find(item => item.id === 'specs').status,
+          skipSpecs ? 'skipped' : 'blocked',
+        );
+        assert.equal(afterImpact.artifacts.find(item => item.id === 'design').status, 'blocked');
+      }
+      if (id === 'scope-approval' && skipSpecs) {
+        assert.equal(status().artifacts.find(item => item.id === 'design').status, 'ready');
+      }
     }
 
     assert.equal(prompt('apply').state, 'blocked');
     put('tasks.md', '# Tasks\n\n- [ ] 1.1 Verify the fixture.\n');
+    assert.equal(status().artifacts.find(item => item.id === 'implementation-approval').status, 'ready');
+    assert.equal(prompt('apply').state, 'blocked');
+    const { template, instruction } = prompt('implementation-approval');
+    assert.match(template, /^# /);
+    assert.ok(instruction.trim());
+    put('implementation-approval.md', template);
     assert.equal(prompt('apply').state, 'ready');
     put('tasks.md', '# Tasks\n\n- [x] 1.1 Verify the fixture.\n');
     assert.equal(prompt('apply').state, 'all_done');

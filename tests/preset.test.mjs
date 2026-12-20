@@ -72,7 +72,7 @@ test('openspec preset add links the local collection and selects the custom sche
   assert.equal(created.status, 0, created.stderr || created.stdout);
   const status = JSON.parse(run(root, 'status', '--change', 'preset-probe', '--json').stdout);
   assert.equal(status.schemaName, 'nx-clean-architecture');
-  assert.equal(status.artifacts.length, 6);
+  assert.equal(status.artifacts.length, 8);
 
   const proposal = JSON.parse(run(root, 'instructions', 'proposal', '--change', 'preset-probe', '--json').stdout);
   assert.match(proposal.context, /nx-clean-architecture stack/);

@@ -15,7 +15,7 @@ for (const name of ['change-email', 'extract-mapper']) {
 
     run('validate', name, '--strict');
     const { artifacts } = json('status', '--change', name);
-    assert.equal(artifacts.length, 6);
+    assert.equal(artifacts.length, 8);
     for (const { id, status } of artifacts) {
       assert.equal(status, skipped && id === 'specs' ? 'skipped' : 'done', id);
     }

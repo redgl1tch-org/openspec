@@ -7,11 +7,13 @@ import { consumer, schema } from './consumer.mjs';
 const routes = {
   proposal: ['change-types/bootstrap', 'change-types/feature', 'change-types/bugfix', 'change-types/refactor'],
   impact: ['architecture/monorepo', 'architecture/packages', 'architecture/design-system', 'conventions/dependencies'],
+  'scope-approval': [],
   specs: [],
   design: ['architecture/frontend', 'architecture/design-system', 'architecture/microservices', 'architecture/packages',
     'conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
   verification: ['testing/frontend', 'testing/backend', 'testing/tdd', 'testing/quality-gates'],
   tasks: ['testing/tdd'],
+  'implementation-approval': [],
 };
 
 test('rendered prompts route to guidance in the installed schema and preserve approval gates', t => {
@@ -35,10 +37,18 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
     put(file, id === 'tasks' ? '- [ ] 1.1 Check routing\n' : rendered.template);
   }
   assert.match(prompts.impact, /scope approval/i);
-  assert.match(prompts.design, /scope approval/i);
+  assert.match(prompts.impact, /Do not write scope-approval\.md/);
+  assert.match(prompts['scope-approval'], /Do not self-approve/);
+  assert.match(prompts['scope-approval'], /Never invent Approved by/);
+  assert.match(prompts.specs, /scope-approval\.md/);
+  assert.match(prompts.design, /scope-approval\.md/);
   assert.match(prompts.tasks, /implementation approval/i);
+  assert.match(prompts.tasks, /Do not write implementation-approval\.md/);
+  assert.match(prompts['implementation-approval'], /Do not self-approve/);
+  assert.match(prompts['implementation-approval'], /Never invent Approved by/);
   const apply = json('instructions', 'apply', '--change', 'routing');
-  assert.match(apply.instruction, /implementation approval/i);
+  assert.match(apply.instruction, /implementation-approval\.md/);
+  assert.match(apply.instruction, /Do not self-approve/);
   assert.match(apply.instruction, /verification\.md/);
   assert.match(apply.instruction, /archive approval/i);
   assert.match(apply.instruction, /openspec schema which nx-clean-architecture --json/);
