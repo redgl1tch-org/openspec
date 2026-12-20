@@ -31,7 +31,7 @@ Non-interactive overrides: `OPENSPEC_SCHEMA`, `OPENSPEC_SCHEMAS_REF`, `OPENSPEC_
 3. Install `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill design-system --copy` and `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy`.
 4. Run `openspec schema which nx-clean-architecture` and `openspec schema validate nx-clean-architecture`.
 5. Create a change with `openspec new change <name>`. Do not pass `--schema` when the consumer config already selects this schema.
-6. Request artifacts in order: proposal, impact, scope-approval, specs, design, verification, tasks, implementation-approval. The CLI blocks later work until `scope-approval.md` and `implementation-approval.md` exist.
+6. Request artifacts in order: proposal, impact, scope-approval, specs, design, verification, tasks, implementation-approval. The CLI blocks later work until `scope-approval.md` and `implementation-approval.md` exist. Apply runs `bin/check-change.mjs` and archive uses `bin/archive-change.mjs` from the installed schema path.
 
 ## Preset path
 

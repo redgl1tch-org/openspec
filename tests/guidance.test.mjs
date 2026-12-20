@@ -104,11 +104,14 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(apply.instruction, /packages\/frontend\/design-system/);
   assert.match(apply.instruction, /ui-ux-pro-max/);
   assert.match(apply.instruction, /Do not invent tokens or UI/);
+  assert.match(apply.instruction, /bin\/check-change\.mjs/);
+  assert.match(apply.instruction, /bin\/archive-change\.mjs/);
 
   const archive = json('instructions', 'archive', '--change', 'routing');
   assert.match(archive.context, /nx-clean-architecture stack/);
   assert.ok(Array.isArray(archive.operationGuidance));
   assert.match(archive.operationGuidance.join('\n'), /verification\.md/);
   assert.match(archive.operationGuidance.join('\n'), /PENDING, BLOCKED or FAILED/);
+  assert.match(archive.instruction ?? archive.operationGuidance.join('\n'), /archive-change\.mjs/);
   assert.equal(archive.lifecycle.before[0].id, 'review-verification');
 });

@@ -25,7 +25,7 @@ The full stack lives in consumer `openspec/config.yaml` `context`, or in the `nx
 | tasks | `tasks.md` |
 | implementation-approval | `implementation-approval.md` |
 
-`apply.requires` lists all eight IDs. `apply.tracks` is `tasks.md`. Specs and design stay `blocked` until `scope-approval.md` exists. Apply stays `blocked` until `implementation-approval.md` exists, even when `tasks.md` already has checkboxes. Write those approval files only after a human explicitly approves. OpenSpec checks file existence; it does not read the approval contents.
+`apply.requires` lists all eight IDs. `apply.tracks` is `tasks.md`. Specs and design stay `blocked` until `scope-approval.md` exists. Apply stays `blocked` until `implementation-approval.md` exists, even when `tasks.md` already has checkboxes. Write those approval files only after a human explicitly approves. OpenSpec checks file existence; it does not read the approval contents. This schema adds `bin/check-change.mjs` and `bin/archive-change.mjs`. The planning check validates approval contents when those files exist. Archive through the wrapper also requires verification results with no `PENDING`, `BLOCKED` or `FAILED`. Native `openspec archive --yes` still bypasses the wrapper.
 
 ## Local overrides
 
@@ -45,3 +45,5 @@ Keep consumer-specific paths, service names and extra constraints in `openspec/c
 | A required check has no target | Record `BLOCKED`. Do not treat the missing target as passed |
 | Specs are `skipped` | Confirm `skip_specs: true` and the absence of delta files |
 | Specs, design or apply stay `blocked` | Write `scope-approval.md` after proposal and impact, and `implementation-approval.md` after tasks. Withhold those files until a human explicitly approves |
+| Apply starts with an empty approval file | Run `node <schema-path>/bin/check-change.mjs --change <id>` and repair Decision, Approved by, summary and Date |
+| Archive wrapper refuses the change | Fill both approval files and record PASSED or justified NOT_APPLICABLE in verification.md |

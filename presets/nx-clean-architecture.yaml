@@ -31,6 +31,7 @@ operations:
       - Review verification.md before archiving.
       - Do not archive while a mandatory check is PENDING, BLOCKED or FAILED.
       - Wait for archive approval. Do not archive automatically.
+      - Archive with bin/archive-change.mjs from the installed schema path. Do not use openspec archive --yes as the schema close path.
 lifecycle:
   actions:
     review-verification:

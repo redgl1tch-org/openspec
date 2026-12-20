@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 4
+version: 5
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -214,11 +214,13 @@ apply:
   instruction: |
     Confirm implementation-approval.md exists and records a human approver; file
     existence is not consent. Do not start apply if that file is missing.
+    Resolve this schema directory with `openspec schema which nx-clean-architecture --json`.
+    Run `node <path>/bin/check-change.mjs --change <id>` before writing code.
+    If that check fails, stop and repair the approval files. Do not start apply.
     Use the nx-clean-architecture stack from project context. Do not introduce another stack.
     Do not create or extend an Angular application UI before
     packages/frontend/design-system and packages/frontend/ui exist.
     Read the artifacts, select the next unblocked task and inspect existing code.
-    Resolve this schema directory with `openspec schema which nx-clean-architecture --json`.
     Load only the guides selected in design.md and verification.md for this task,
     relative to that path. Report missing paths and pause affected work.
     Use RED, GREEN and REFACTOR for each behavior change.
@@ -235,3 +237,5 @@ apply:
     Stop affected work on unsafe operations or blockers. Never weaken checks, suppress errors
     or claim completion while mandatory evidence is missing. Present final results and
     stop for archive approval. Do not archive automatically.
+    After a human approves archive, run `node <path>/bin/archive-change.mjs --change <id>`.
+    Do not use `openspec archive --yes` as the close path for this schema.

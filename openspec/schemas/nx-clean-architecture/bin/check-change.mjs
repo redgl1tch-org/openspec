@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const args = process.argv.slice(2);
+const change = value('--change');
+const forArchive = args.includes('--for') && value('--for') === 'archive';
+if (!change) {
+  fail('Usage: check-change.mjs --change <id> [--for archive]');
+}
+
+const dir = join('openspec/changes', change);
+if (!existsSync(dir)) fail(`Missing change directory: ${dir}`);
+
+const issues = [];
+checkApproval('scope-approval.md', 'Scope', forArchive);
+checkApproval('implementation-approval.md', 'Plan', forArchive);
+if (forArchive) checkVerification();
+
+if (issues.length) {
+  for (const issue of issues) console.error(issue);
+  process.exit(1);
+}
+
+function value(flag) {
+  const index = args.indexOf(flag);
+  return index === -1 ? '' : args[index + 1] ?? '';
+}
+
+function fail(message) {
+  console.error(message);
+  process.exit(1);
+}
+
+function section(text, heading) {
+  const match = text.match(new RegExp(`^## ${heading}\\n([\\s\\S]*?)(?=^## |$)`, 'm'));
+  return (match?.[1] ?? '').replace(/<!--[\s\S]*?-->/g, '').trim();
+}
+
+function checkApproval(file, summaryHeading, required) {
+  const path = join(dir, file);
+  if (!existsSync(path)) {
+    if (required) issues.push(`${file}: missing`);
+    return;
+  }
+  const text = readFileSync(path, 'utf8');
+  const decision = section(text, 'Decision');
+  const approver = section(text, 'Approved by');
+  const summary = section(text, summaryHeading);
+  const date = section(text, 'Date');
+  if (decision !== 'approved') issues.push(`${file}: Decision must be approved`);
+  if (!approver) issues.push(`${file}: Approved by is empty`);
+  if (/^(agent|assistant|cursor|auto|bot)\b/i.test(approver)) {
+    issues.push(`${file}: Approved by must be a human`);
+  }
+  if (!summary) issues.push(`${file}: ${summaryHeading} is empty`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) issues.push(`${file}: Date must be YYYY-MM-DD`);
+}
+
+function checkVerification() {
+  const path = join(dir, 'verification.md');
+  if (!existsSync(path)) {
+    issues.push('verification.md: missing');
+    return;
+  }
+  const text = readFileSync(path, 'utf8');
+  const pending = [...text.matchAll(/\b(PENDING|BLOCKED|FAILED)\b/g)];
+  if (pending.length) {
+    issues.push(`verification.md: ${pending.map(match => match[1]).join(', ')}`);
+  }
+}
