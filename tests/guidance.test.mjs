@@ -6,9 +6,9 @@ import { consumer, schema } from './consumer.mjs';
 
 const routes = {
   proposal: ['change-types/bootstrap', 'change-types/feature', 'change-types/bugfix', 'change-types/refactor'],
-  impact: ['architecture/monorepo', 'architecture/packages', 'conventions/dependencies'],
+  impact: ['architecture/monorepo', 'architecture/packages', 'architecture/design-system', 'conventions/dependencies'],
   specs: [],
-  design: ['architecture/frontend', 'architecture/microservices', 'architecture/packages',
+  design: ['architecture/frontend', 'architecture/design-system', 'architecture/microservices', 'architecture/packages',
     'conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
   verification: ['testing/frontend', 'testing/backend', 'testing/tdd', 'testing/quality-gates'],
   tasks: ['testing/tdd'],
@@ -52,4 +52,12 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(prompts.impact, /Reuse an\s+existing Result package/);
   assert.match(prompts.impact, /generated client/);
   assert.match(prompts.impact, /Do not copy example project names/);
+  assert.match(prompts.impact, /packages\/frontend\/design-system/);
+  assert.match(prompts.impact, /packages\/frontend\/ui/);
+  assert.match(prompts.design, /design-system/);
+  assert.match(prompts.tasks, /ui-ux-pro-max/);
+  assert.match(prompts.tasks, /packages\/frontend\/ui/);
+  assert.match(apply, /packages\/frontend\/design-system/);
+  assert.match(apply, /ui-ux-pro-max/);
+  assert.match(apply, /Do not invent tokens or UI/);
 });

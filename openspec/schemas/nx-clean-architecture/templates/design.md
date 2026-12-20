@@ -4,7 +4,7 @@
 <!-- Existing behavior, implementation patterns and selected schema-relative references. -->
 
 ## Architecture
-<!-- Explain boundaries, allowed dependencies and composition roots. -->
+<!-- Explain boundaries, allowed dependencies and composition roots. When Angular UI is in scope, record the decided design system, packages/frontend/ui, and that applications import that library. -->
 
 ## Affected Components
 <!-- Map each impacted project to its layers, changes or verification-only obligations. -->
@@ -23,6 +23,9 @@
 
 ## Persistence Design
 <!-- Entities, mappers, transaction limits and rollback behavior. -->
+
+## Design System
+<!-- When Angular UI is in scope: reuse or decide packages/frontend/design-system, consume it from packages/frontend/ui, and keep application UI on that library. -->
 
 ## State Management
 <!-- Facade actions, read-only state and presentation responsibilities. -->

@@ -4,6 +4,8 @@ This folder is the installable unit. Tests, examples and repository notes are no
 
 This schema is Angular applications, NestJS microservices, MikroORM, PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients generated from OpenAPI. Do not ask which framework or database to use. Reuse existing Result packages and generated clients. A TypeScript-only Nx workspace still uses this stack; missing plugins or projects are work to plan.
 
+Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist. Decide the design system with the `design-system` skill. Frontend interface tasks use `ui-ux-pro-max` with `--stack angular`. If a required skill is missing, report the install command and pause.
+
 ## Resolve guidance
 
 Instructions name files relative to `openspec/schemas/nx-clean-architecture/`. `references/` is not loaded automatically. Read only the guides selected for the current change type, platform and task. If a required file is missing, report its path and pause the affected work.
@@ -33,5 +35,7 @@ Keep consumer-specific paths, service names and extra constraints in `openspec/c
 | Validation fails after an upstream update | Fork the new upstream schema under a temporary name and compare it with this folder before replacing files |
 | Instructions mention a missing reference | Restore the named file under `references/`. Do not invent the missing rule |
 | An agent asks which framework or database to use | The schema stack is Angular, NestJS, MikroORM and PostgreSQL. Record it in `openspec/config.yaml` `context` when the workspace has no product code yet |
+| An Angular app is planned before a design system | Create or reuse `packages/frontend/design-system` and `packages/frontend/ui` first. Read `references/architecture/design-system.md` |
+| A required UI skill is missing | Install `design-system` or `ui-ux-pro-max` from `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` and pause until it is present |
 | A required check has no target | Record `BLOCKED`. Do not treat the missing target as passed |
 | Specs are `skipped` | Confirm `skip_specs: true` and the absence of delta files |

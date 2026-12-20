@@ -296,10 +296,8 @@ init_openspec() {
   [[ -d openspec ]] || die "openspec init did not create openspec/"
 }
 
-install_skills() {
-  have npx || die "npx is required to install OpenSpec skills from skills.sh"
-  log "Installing OpenSpec skills from skills.sh into this project..."
-  local skills_args=(skills add Fission-AI/OpenSpec --copy)
+run_skills_add() {
+  local skills_args=("$@")
   if [[ "${OPENSPEC_YES:-}" == "1" || -z "${TTY_IN}" ]]; then
     skills_args+=(-y)
   fi
@@ -307,6 +305,17 @@ install_skills() {
     npx "${skills_args[@]}" < "${TTY_IN}"
   else
     npx "${skills_args[@]}"
+  fi
+}
+
+install_skills() {
+  have npx || die "npx is required to install OpenSpec skills from skills.sh"
+  log "Installing OpenSpec skills from skills.sh into this project..."
+  run_skills_add skills add Fission-AI/OpenSpec --copy
+  if [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]]; then
+    log "Installing design-system and ui-ux-pro-max skills into this project..."
+    run_skills_add skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill design-system --copy
+    run_skills_add skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy
   fi
 }
 
@@ -329,7 +338,10 @@ context: |
   contracts, and Angular clients generated from OpenAPI. Do not ask which
   framework or database to use. Reuse existing Result packages and generated
   clients. A missing plugin or project is work to plan, not a reason to choose
-  another stack.
+  another stack. Do not create or extend Angular UI before a decided
+  packages/frontend/design-system and packages/frontend/ui exist. Decide the
+  design system with the design-system skill. Frontend interface tasks use
+  the ui-ux-pro-max skill with --stack angular.
 EOF
 }
 

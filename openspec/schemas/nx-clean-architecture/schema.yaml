@@ -23,6 +23,10 @@ artifacts:
       not a reason to choose another stack. Ask only about observable product
       behavior when the request is materially ambiguous.
       Inspect the workspace, tool versions and existing behavior before proposing changes.
+      If this change creates an Angular application or extends one with new UI, the
+      workspace needs a decided design system and an Angular UI library first. Read
+      references/architecture/design-system.md. A backend-only change does not create
+      those libraries.
       Write in English. Resolve routine choices using existing conventions. For a material
       product ambiguity, explain why it matters, recommend an answer and wait for one decision.
       Use `openspec list --specs` and read relevant specifications in full.
@@ -38,7 +42,8 @@ artifacts:
     requires: [proposal]
     instruction: |
       From openspec/schemas/nx-clean-architecture/ read references/architecture/monorepo.md,
-      references/architecture/packages.md and references/conventions/dependencies.md.
+      references/architecture/packages.md, references/architecture/design-system.md
+      and references/conventions/dependencies.md.
       Report missing paths and pause affected work.
       This schema's stack is Angular applications, NestJS microservices, MikroORM,
       PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients
@@ -51,6 +56,10 @@ artifacts:
       package exists. Propose a generated client only when a frontend in this change
       consumes that HTTP service. Do not copy example project names or tags as if
       they were discovered in the workspace.
+      If this change creates an Angular application or extends one with new UI, cite
+      whether packages/frontend/design-system and packages/frontend/ui exist.
+      Reuse them when present. If either is missing, include it in this change.
+      Do not plan the Angular application UI before those libraries.
       Identify contract and data risks. Resolve material product ambiguities one
       question at a time.
       Present proposal.md and impact.md and stop for scope approval before drafting further.
@@ -82,11 +91,15 @@ artifacts:
       generated from OpenAPI. Do not ask which framework, ORM or database to use.
       Record relevant paths relative to openspec/schemas/nx-clean-architecture/:
       - Frontend applications: references/architecture/frontend.md
+      - Design system and UI library: references/architecture/design-system.md
       - Backend services: references/architecture/microservices.md
       - Libraries and generated clients: references/architecture/packages.md
       - TypeScript code: references/conventions/typescript.md and references/conventions/naming.md
       - Failure paths: references/conventions/error-handling.md
       Read each selected guide. Report missing paths and pause affected work.
+      When this change creates or extends Angular UI, record the decided design
+      system, the UI library that consumes it, and that applications import that
+      library. If a required skill is missing, report its install command and pause.
       For an architectural conflict, explain the impact and propose the smallest compatible
       change. Record alternatives and deviations. Omit irrelevant sections.
 
@@ -117,6 +130,12 @@ artifacts:
       requirement or technical justification, prerequisites and a check for completion.
       Plan RED, GREEN and REFACTOR per behavior. Include documentation, affected consumers,
       client regeneration and final evidence where relevant. Resolve traceability gaps.
+      When this change creates or extends Angular UI, order tasks so the design
+      system comes first, then packages/frontend/ui, then the application.
+      Interface tasks use the ui-ux-pro-max skill with --stack angular and the
+      decided design system. If that skill is missing, report
+      npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy
+      and pause.
       Present all applicable artifacts and stop for implementation approval.
 
 apply:
@@ -127,10 +146,15 @@ apply:
     This schema's stack is Angular applications, NestJS microservices, MikroORM,
     PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients
     generated from OpenAPI. Do not introduce another stack.
+    Do not create or extend an Angular application UI before
+    packages/frontend/design-system and packages/frontend/ui exist.
     Read the artifacts, select the next unblocked task and inspect existing code.
     Load only the guides selected in design.md and verification.md for this task,
     relative to openspec/schemas/nx-clean-architecture/. Report missing paths and pause
     affected work. Use RED, GREEN and REFACTOR for each behavior change.
+    Frontend interface tasks use the ui-ux-pro-max skill with --stack angular and
+    the decided design system. If a required skill is missing, report its install
+    command and pause. Do not invent tokens or UI.
     Do not expand scope, introduce unnecessary dependencies or copy existing violations.
     Explain architectural deviations in design.md and propose a minimal compatible fix.
     Reuse contracts and preserve unrelated changes. Record actual results in verification.md

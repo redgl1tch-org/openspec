@@ -37,5 +37,5 @@ apps/<app-name>/src/app/
 - Follow the [use-case contract](../conventions/typescript.md). Only HTTP repository adapters access remote data, via generated clients. Map DTOs explicitly in both directions.
 - One injectable facade per domain invokes use cases, not repositories. Keep writable Angular Signals private. Expose `asReadonly()`, `computed()` and intent-based actions for loading, success, empty and error states. Keep any RxJS in outer layers.
 - Pages own routes, navigation, presentation validation and forms. Consume facade state and delegate events; never call use cases directly.
-- Standalone `OnPush` UI receives `input()` and emits `output()`. Allow local visual state only. Support semantic HTML and keyboard navigation. No business, facade or data dependencies.
+- Standalone `OnPush` UI receives `input()` and emits `output()`. Allow local visual state only. Support semantic HTML and keyboard navigation. No business, facade or data dependencies. Domain UI uses `packages/frontend/ui`. Do not duplicate design-system components in the application.
 - `<domain>.module.ts` exports provider configuration, not an `NgModule`. Bind repository contracts, build plain use cases via `useFactory` and `deps`, and scope the facade to the domain.

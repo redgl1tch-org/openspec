@@ -17,6 +17,8 @@ For impact analysis, inspect `nx.json`, pnpm workspace globs, project configurat
 ├── apps/<app-name>/
 ├── microservices/<service-name>/
 └── packages/
+    ├── frontend/design-system/
+    ├── frontend/ui/
     ├── frontend/<package-name>/
     ├── backend/<package-name>/
     └── shared/<package-name>/

@@ -1,6 +1,6 @@
 # nx-clean-architecture
 
-Portable OpenSpec schemas for consumer repositories. The current catalog contains `nx-clean-architecture`, a schema for one business change across an Nx and pnpm workspace. That schema is Angular applications, NestJS microservices, MikroORM, PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients generated from OpenAPI. A TypeScript-only Nx workspace is not an open stack choice.
+Portable OpenSpec schemas for consumer repositories. The current catalog contains `nx-clean-architecture`, a schema for one business change across an Nx and pnpm workspace. That schema is Angular applications, NestJS microservices, MikroORM, PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients generated from OpenAPI. A TypeScript-only Nx workspace is not an open stack choice. An Angular application is not created or extended with new UI until `packages/frontend/design-system` and `packages/frontend/ui` exist.
 
 Verified CLI baseline: OpenSpec 2.4.1. Schema commands are experimental on that version.
 
@@ -18,7 +18,7 @@ The installer uses [Gum](https://github.com/charmbracelet/gum) for prompts and s
 2. Asks which custom schema to install.
 3. If the schema is `nx-clean-architecture` and the current directory is not an Nx workspace, runs `pnpx create-nx-workspace@latest` and continues in the created workspace.
 4. Runs `openspec init --tools none --no-animation` so OpenSpec does not write skills.
-5. Runs `npx skills add Fission-AI/OpenSpec` so skills.sh can ask which tools to configure. Skills stay in the project.
+5. Runs `npx skills add Fission-AI/OpenSpec` so skills.sh can ask which tools to configure. For `nx-clean-architecture`, also installs the `design-system` and `ui-ux-pro-max` skills. Skills stay in the project.
 6. Copies the selected schema, sets `schema:` in `openspec/config.yaml`, keeps any other existing keys, and adds the `nx-clean-architecture` stack context when `context:` is missing.
 7. Validates the installed schema.
 
@@ -28,9 +28,10 @@ Non-interactive overrides: `OPENSPEC_SCHEMA`, `OPENSPEC_SCHEMAS_REF`, `OPENSPEC_
 
 1. Copy `openspec/schemas/nx-clean-architecture/` into the consumer at the same relative path.
 2. Set `schema: nx-clean-architecture` in `openspec/config.yaml`. Keep any other existing keys. Copy the stack `context` from `examples/config.yaml` when that key is missing.
-3. Run `openspec schema which nx-clean-architecture` and `openspec schema validate nx-clean-architecture`.
-4. Create a change with `openspec new change <name>`. Do not pass `--schema` when the consumer config already selects this schema.
-5. Request artifacts in order: proposal, impact, specs, design, verification, tasks.
+3. Install `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill design-system --copy` and `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy`.
+4. Run `openspec schema which nx-clean-architecture` and `openspec schema validate nx-clean-architecture`.
+5. Create a change with `openspec new change <name>`. Do not pass `--schema` when the consumer config already selects this schema.
+6. Request artifacts in order: proposal, impact, specs, design, verification, tasks.
 
 ## Change types
 
