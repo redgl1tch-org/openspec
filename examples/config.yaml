@@ -1,1 +1,8 @@
 schema: nx-clean-architecture
+context: |
+  This workspace uses the nx-clean-architecture stack: Angular applications,
+  NestJS microservices, MikroORM, PostgreSQL, strict TypeScript, typed Result
+  contracts, and Angular clients generated from OpenAPI. Do not ask which
+  framework or database to use. Reuse existing Result packages and generated
+  clients. A missing plugin or project is work to plan, not a reason to choose
+  another stack.

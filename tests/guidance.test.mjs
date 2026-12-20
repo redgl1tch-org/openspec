@@ -6,7 +6,7 @@ import { consumer, schema } from './consumer.mjs';
 
 const routes = {
   proposal: ['change-types/bootstrap', 'change-types/feature', 'change-types/bugfix', 'change-types/refactor'],
-  impact: ['architecture/monorepo', 'conventions/dependencies'],
+  impact: ['architecture/monorepo', 'architecture/packages', 'conventions/dependencies'],
   specs: [],
   design: ['architecture/frontend', 'architecture/microservices', 'architecture/packages',
     'conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
@@ -36,4 +36,20 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(apply, /implementation approval/i);
   assert.match(apply, /verification\.md/);
   assert.match(apply, /archive approval/i);
+  assert.match(apply, /Angular/);
+  assert.match(apply, /NestJS/);
+  assert.match(apply, /Do not introduce another stack/);
+
+  for (const id of ['proposal', 'impact', 'design']) {
+    assert.match(prompts[id], /Angular applications/);
+    assert.match(prompts[id], /NestJS microservices/);
+    assert.match(prompts[id], /MikroORM/);
+    assert.match(prompts[id], /PostgreSQL/);
+    assert.match(prompts[id], /typed Result contracts/);
+    assert.match(prompts[id], /generated from OpenAPI/);
+    assert.match(prompts[id], /Do not ask which framework/);
+  }
+  assert.match(prompts.impact, /Reuse an\s+existing Result package/);
+  assert.match(prompts.impact, /generated client/);
+  assert.match(prompts.impact, /Do not copy example project names/);
 });

@@ -13,10 +13,10 @@
 <!-- Existing, new and removed edges; check import policy and cycles. -->
 
 ## Shared Packages
-<!-- Consumers, public surface, reuse or extraction rationale. -->
+<!-- Cite whether a Result package already exists. Consumers, public surface, reuse or extraction rationale. Create a new Result package only when this change needs it and none can be reused. -->
 
 ## API Contracts
-<!-- HTTP operations, events, consumers and generated clients. -->
+<!-- HTTP operations, events, consumers and generated clients. Propose a new generated client only when a frontend in this change consumes the service. Reuse an existing client. -->
 
 ## Data Impact
 <!-- Entities, migrations, transformations and recovery needs. -->

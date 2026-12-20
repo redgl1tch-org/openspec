@@ -5,7 +5,7 @@ Enable `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `n
 ## Shared application contract
 
 - One folder and one implementation file per use case. Commands change state (`.cmd.ts`); queries read it (`.qry.ts`). Colocated tests do not count toward this limit.
-- Define `<UseCase>Input` and `<UseCase>Output` in that file. The sole public operation is `exec`, e.g. `exec(input: CreateCustomerInput): Promise<Result<CreateCustomerOutput, BusinessError>>`.
+- Define `<UseCase>Input` and `<UseCase>Output` in that file. The sole public operation is `exec`, e.g. `exec(input: CreateCustomerInput): Promise<Result<CreateCustomerOutput, BusinessError>>`. The `Result` type is this contract. Reuse an existing Result package. Creating a new Nx project for `Result` is an impact decision, not part of this signature.
 - Inject dependencies by constructor into a plain TypeScript class. Orchestrate domain behavior via contracts and platform-independent primitives. No decorators, containers, concrete repositories, navigation, UI, reactive state, HTTP or ORM.
 
 Apply SOLID, KISS and YAGNI. Deduplicate knowledge, not coincidental similarity. Prefer composition, focused pure transformations, early returns and typed parameter objects over flags or hidden side effects. Keep invariants in domain objects. Judge cohesion, not line counts.

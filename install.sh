@@ -321,11 +321,33 @@ copy_schema() {
   run_step "Installing schema ${SELECTED_SCHEMA}..." cp -R "${source}" "${target}"
 }
 
+schema_stack_context() {
+  cat <<'EOF'
+context: |
+  This workspace uses the nx-clean-architecture stack: Angular applications,
+  NestJS microservices, MikroORM, PostgreSQL, strict TypeScript, typed Result
+  contracts, and Angular clients generated from OpenAPI. Do not ask which
+  framework or database to use. Reuse existing Result packages and generated
+  clients. A missing plugin or project is work to plan, not a reason to choose
+  another stack.
+EOF
+}
+
+ensure_schema_context() {
+  [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]] || return 0
+  local config="openspec/config.yaml"
+  if grep -Eq '^context:' "${config}"; then
+    return 0
+  fi
+  schema_stack_context >> "${config}"
+}
+
 set_schema_config() {
   local config="openspec/config.yaml"
   mkdir -p openspec
   if [[ ! -f "${config}" ]]; then
     printf 'schema: %s\n' "${SELECTED_SCHEMA}" > "${config}"
+    ensure_schema_context
     return
   fi
   if grep -Eq '^schema:[[:space:]]*' "${config}"; then
@@ -350,6 +372,7 @@ set_schema_config() {
     } > "${tmp}"
     mv "${tmp}" "${config}"
   fi
+  ensure_schema_context
 }
 
 verify_install() {

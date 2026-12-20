@@ -187,7 +187,12 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
   const created = join(root, 'created-workspace');
   assert.equal(existsSync(join(created, 'nx.json')), true);
   assert.equal(existsSync(join(created, 'openspec/schemas/nx-clean-architecture/schema.yaml')), true);
-  assert.match(readFileSync(join(created, 'openspec/config.yaml'), 'utf8'), /^schema: nx-clean-architecture$/m);
+  const createdConfig = readFileSync(join(created, 'openspec/config.yaml'), 'utf8');
+  assert.match(createdConfig, /^schema: nx-clean-architecture$/m);
+  assert.match(createdConfig, /^context: \|$/m);
+  assert.match(createdConfig, /Angular applications/);
+  assert.match(createdConfig, /NestJS microservices/);
+  assert.match(createdConfig, /Do not ask which/);
   assert.equal(existsSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml')), false);
   assert.match(readFileSync(log, 'utf8'), /pnpx create-nx-workspace@latest/);
 });
@@ -237,7 +242,9 @@ apply:
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.equal(existsSync(join(root, 'nx.json')), false);
   assert.equal(existsSync(join(root, 'openspec/schemas/plain-workflow/schema.yaml')), true);
-  assert.match(readFileSync(join(root, 'openspec/config.yaml'), 'utf8'), /^schema: plain-workflow$/m);
+  const plainConfig = readFileSync(join(root, 'openspec/config.yaml'), 'utf8');
+  assert.match(plainConfig, /^schema: plain-workflow$/m);
+  assert.doesNotMatch(plainConfig, /Angular applications/);
   assert.doesNotMatch(readFileSync(log, 'utf8'), /pnpx create-nx-workspace/);
 });
 
@@ -252,7 +259,9 @@ test('non-interactive install succeeds when gum is missing and gum install is sk
   }));
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.equal(existsSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml')), true);
-  assert.match(readFileSync(join(root, 'openspec/config.yaml'), 'utf8'), /^schema: nx-clean-architecture$/m);
+  const gumlessConfig = readFileSync(join(root, 'openspec/config.yaml'), 'utf8');
+  assert.match(gumlessConfig, /^schema: nx-clean-architecture$/m);
+  assert.match(gumlessConfig, /Angular applications/);
 });
 
 test('re-running the installer refreshes the schema and keeps existing specs', t => {
@@ -263,6 +272,8 @@ test('re-running the installer refreshes the schema and keeps existing specs', t
 
   const first = runInstall(root, env);
   assert.equal(first.status, 0, first.stderr || first.stdout);
+  const firstConfig = readFileSync(join(root, 'openspec/config.yaml'), 'utf8');
+  assert.match(firstConfig, /Angular applications/);
   writeFileSync(join(root, 'openspec/specs/keep.md'), 'keep\n');
   writeFileSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml'), 'stale\n');
 
@@ -273,4 +284,5 @@ test('re-running the installer refreshes the schema and keeps existing specs', t
     readFileSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml'), 'utf8'),
     /^name: nx-clean-architecture$/m,
   );
+  assert.equal(readFileSync(join(root, 'openspec/config.yaml'), 'utf8'), firstConfig);
 });
