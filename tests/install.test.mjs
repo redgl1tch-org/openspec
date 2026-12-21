@@ -171,6 +171,7 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
   assert.equal(existsSync(join(schema, 'templates/proposal.md')), true);
   assert.equal(existsSync(join(schema, 'references/architecture/monorepo.md')), true);
   assert.equal(existsSync(join(schema, 'references/architecture/events.md')), true);
+  assert.equal(existsSync(join(schema, 'references/architecture/docs.md')), true);
   assert.equal(existsSync(join(schema, 'bin/check-change.mjs')), true);
   assert.equal(existsSync(join(schema, 'bin/archive-change.mjs')), true);
   assert.equal(existsSync(join(root, 'tests')), false);
@@ -214,6 +215,8 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
   assert.match(createdConfig, /Do not ask which/);
   assert.match(createdConfig, /packages\/frontend\/design-system/);
   assert.match(createdConfig, /ui-ux-pro-max/);
+  assert.match(createdConfig, /Zensical/);
+  assert.match(createdConfig, /docs\//);
   assert.match(createdConfig, /^rules:$/m);
   assert.match(createdConfig, /Purpose of 50 or more characters/);
   assert.match(createdConfig, /^operations:$/m);

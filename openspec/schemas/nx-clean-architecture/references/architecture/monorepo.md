@@ -14,6 +14,7 @@ For impact analysis, inspect `nx.json`, pnpm workspace globs, project configurat
 │   ├── schemas/nx-clean-architecture/
 │   ├── specs/
 │   └── changes/
+├── docs/
 ├── apps/<app-name>/
 ├── microservices/<service-name>/
 └── packages/
@@ -30,3 +31,5 @@ Pin Node and pnpm. Commit the lockfile, install with `pnpm install --frozen-lock
 Use `pnpm nx show projects` and `pnpm nx show project <name> --json` to confirm roots, targets and tags. Inspect the project graph and check consumers outside static imports, especially generated clients and events. Follow [events.md](events.md) for event consumers.
 
 Each project declares a platform (`platform:frontend`, `platform:backend`, `platform:shared`), a type (`type:app`, `type:microservice`, `type:library`) and a business scope (`scope:<business-context>` or `scope:shared`). Apply the [dependency rules](../conventions/dependencies.md).
+
+`docs/` is the Zensical workspace documentation project. It declares `platform:docs`, `type:docs` and `scope:shared`. Follow [docs.md](docs.md).

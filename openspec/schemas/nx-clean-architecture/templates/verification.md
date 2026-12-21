@@ -2,6 +2,7 @@
 
 ## Verification Plan
 <!-- Record selected testing references. Repeat one entry per independent check. -->
+<!-- When docs/ is created or pages change, include a docs build check that starts at PENDING. Name the docs/content/ paths that must change. -->
 
 ### VER-001
 - Requirement: <!-- REQ-001 or NFR-001; capability path and exact requirement name, or preserved contract -->

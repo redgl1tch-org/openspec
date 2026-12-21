@@ -7,3 +7,5 @@ Specify the smallest useful initial behavior and smoke tests. Confirm project di
 When this change creates an Angular application, first reuse or create `packages/frontend/design-system` with the `design-system` skill, then `packages/frontend/ui` with primitive components only, then the application. Place pages under `apps/<app-name>/src/app/pages/<page>/` and feature code under `modules/<module>/`. Enable `@angular/localize` for user-facing text. Do not scaffold the application UI before those libraries exist.
 
 When this change creates a NestJS service, put service-wide MikroORM wiring under `src/core/persistence/`, generate OpenAPI with `@nestjs/swagger`, and add Testcontainers integration against PostgreSQL.
+
+Cite whether `docs/` exists. If it is missing, create or reuse the Zensical project at `docs/` in this change. Follow `references/architecture/docs.md`. Do not choose another documentation generator. Minimum first content is `docs/content/index.md` and `docs/content/workspace/`. Add app or microservice sections for projects that already exist or that this change creates.

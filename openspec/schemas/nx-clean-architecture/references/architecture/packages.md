@@ -11,3 +11,5 @@ Each package is an Nx project. Provide `package.json`, inherited `tsconfig.json`
 - `packages/frontend/api-clients/<service-name>/`: one project per generated Angular client. Generate the NestJS OpenAPI document with `@nestjs/swagger`, then generate the Angular client with `ng-openapi` unless the workspace already uses another generator. Automate reproducible generation. Only infrastructure adapters import clients. Never edit generated code manually.
 - `packages/backend/`: NestJS or MikroORM integrations, logging, configuration, observability and common HTTP concerns. No service-specific business logic.
 - `packages/shared/arch/`: the default shared TypeScript library. It holds `Result` and any other generic primitive needed across the monorepo. No external I/O, platform frameworks, Node-only or browser-only APIs, business entities, DTOs or persistence models. Other `packages/shared/` libraries stay limited to the same primitive constraints.
+
+Each package still keeps its own `README.md`. Workspace, library and design-system documentation for people also lives in the Zensical project at `docs/`. Follow [docs.md](docs.md). Do not create `packages/docs`.

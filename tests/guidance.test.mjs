@@ -6,11 +6,11 @@ import { consumer, schema } from './consumer.mjs';
 
 const routes = {
   proposal: ['change-types/bootstrap', 'change-types/feature', 'change-types/bugfix', 'change-types/refactor'],
-  impact: ['architecture/monorepo', 'architecture/packages', 'architecture/design-system', 'architecture/events', 'conventions/dependencies'],
+  impact: ['architecture/monorepo', 'architecture/packages', 'architecture/design-system', 'architecture/docs', 'architecture/events', 'conventions/dependencies'],
   'scope-approval': [],
   specs: [],
   design: ['architecture/frontend', 'architecture/design-system', 'architecture/microservices', 'architecture/packages',
-    'architecture/events', 'conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
+    'architecture/docs', 'architecture/events', 'conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
   verification: ['testing/frontend', 'testing/backend', 'testing/tdd', 'testing/quality-gates'],
   tasks: ['testing/tdd'],
   'implementation-approval': [],
@@ -89,6 +89,12 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(prompts.impact, /Do not copy example project names/);
   assert.match(prompts.impact, /packages\/frontend\/design-system/);
   assert.match(prompts.impact, /packages\/frontend\/ui/);
+  assert.match(prompts.impact, /references\/architecture\/docs\.md/);
+  assert.match(prompts.impact, /docs\//);
+  assert.match(prompts.impact, /Zensical/);
+  assert.match(prompts.design, /references\/architecture\/docs\.md/);
+  assert.match(prompts.verification, /references\/architecture\/docs\.md/);
+  assert.match(prompts.tasks, /docs\/content/);
   assert.match(prompts.design, /design-system/);
   assert.match(prompts.impact, /references\/architecture\/events\.md/);
   assert.match(prompts.design, /references\/architecture\/events\.md/);
@@ -122,6 +128,24 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(packages, /primitive/i);
   assert.match(packages, /Do not create `packages\/shared\/result`/);
   assert.match(packages, /ng-openapi/);
+  const docs = readFileSync(join(root, schema, 'references/architecture/docs.md'), 'utf8');
+  const monorepo = readFileSync(join(root, schema, 'references/architecture/monorepo.md'), 'utf8');
+  const dependencies = readFileSync(join(root, schema, 'references/conventions/dependencies.md'), 'utf8');
+  const qualityGates = readFileSync(join(root, schema, 'references/testing/quality-gates.md'), 'utf8');
+  assert.match(docs, /Zensical/);
+  assert.match(docs, /docs_dir/);
+  assert.match(docs, /content/);
+  assert.match(docs, /platform:docs/);
+  assert.match(docs, /technical\//);
+  assert.match(docs, /engineering\//);
+  assert.match(docs, /product\//);
+  assert.match(docs, /docs\/content\/workspace\//);
+  assert.match(docs, /Do not create `packages\/docs`/);
+  assert.doesNotMatch(docs, /root `packages\/docs`/);
+  assert.match(monorepo, /docs\//);
+  assert.match(dependencies, /platform:docs/);
+  assert.match(qualityGates, /pnpm nx build docs/);
+  assert.match(naming, /Zensical/);
   assert.match(packages, /@nestjs\/swagger/);
   assert.match(designSystem, /primitive/i);
   assert.match(designSystem, /product/i);
@@ -143,6 +167,9 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(apply.instruction, /Do not invent tokens or UI/);
   assert.match(apply.instruction, /bin\/check-change\.mjs/);
   assert.match(apply.instruction, /bin\/archive-change\.mjs/);
+  assert.match(apply.instruction, /docs\//);
+  assert.match(apply.instruction, /Zensical/);
+  assert.match(apply.context, /Zensical/);
 
   const archive = json('instructions', 'archive', '--change', 'routing');
   assert.match(archive.context, /nx-clean-architecture stack/);

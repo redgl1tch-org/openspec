@@ -2,6 +2,8 @@
 
 Use English identifiers, comments, technical errors and documentation. Internationalize user-facing text with `@angular/localize`. Never mix languages in one identifier.
 
+Zensical pages under `docs/content/` are English documentation. Do not write those pages in another language.
+
 - Use kebab-case paths and platform-specific semantic suffixes. Name actions with a business verb and object.
 - `create-customer.cmd.ts`: `CreateCustomerCommand`, `CreateCustomerInput`, `CreateCustomerOutput`.
 - `get-customer-by-id.qry.ts`: `GetCustomerByIdQuery`, `GetCustomerByIdInput`, `GetCustomerByIdOutput`.

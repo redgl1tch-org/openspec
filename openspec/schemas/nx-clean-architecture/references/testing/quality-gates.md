@@ -11,3 +11,5 @@ pnpm nx affected -t e2e
 Compare selected tasks with `impact.md`. Explicitly run omitted required consumers. Check import restrictions, cycles, OpenAPI compatibility, client reproducibility and migrations where relevant. A missing required target is BLOCKED, not PASSED. Explain every NOT_APPLICABLE result.
 
 Cover every acceptance scenario, changed rule, expected failure and relevant boundary. Coverage percentages alone are insufficient. Require implemented requirements, passing checks, current contracts and docs, no architectural violations, recorded evidence and no outstanding mandatory tasks. A checked task list alone is not completion.
+
+When this change creates `docs/` or updates Zensical pages, run `pnpm nx build docs`, or the project's actual `build` target if the workspace named it differently. Confirm that target exists. Name the `docs/content/` paths that had to change. Missing `uv`, Python, Zensical or the `build` target is `BLOCKED`. A failed build is `FAILED`. If documentation was assessed and left unchanged, record `NOT_APPLICABLE` with the reason. Do not invent a successful docs build.

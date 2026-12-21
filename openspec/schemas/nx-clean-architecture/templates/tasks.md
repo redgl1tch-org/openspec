@@ -3,6 +3,7 @@
 <!-- Order groups by dependencies. Repeat per behavior. Keep stable IDs when reordering.
      Replace each comment with an action, prerequisites, requirement or reason, and completion check.
      Each group lands the tests and documentation its own work calls for.
+     When docs/content pages change, land those edits in the same group as the work that caused them.
      A final group is for integration checks only.
      For justified TDD exceptions specify the alternative proof. -->
 

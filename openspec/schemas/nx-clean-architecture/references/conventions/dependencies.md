@@ -11,3 +11,5 @@ Reject cycles and deep imports. Use public package names across projects, relati
 Modules are folders, not Nx projects. Use ESLint import restrictions inside each project. Allow synchronous collaboration through published contracts and use cases, or asynchronous collaboration via events. Follow [events.md](../architecture/events.md). Do not reach into another module's repositories, state or persistence. Never share business entities across contexts. Pages may import module public entry points and `packages/frontend/ui` primitives.
 
 For a violation, identify the offending edge, impact and smallest compatible alternative. Document the decision rather than expanding the change into a workspace rewrite.
+
+`docs` declares `platform:docs`, `type:docs` and `scope:shared`. No application, microservice or library imports `docs`. `docs` imports no application, microservice or library. `@nx/enforce-module-boundaries` treats `platform:docs` as isolated from frontend, backend and shared code projects.

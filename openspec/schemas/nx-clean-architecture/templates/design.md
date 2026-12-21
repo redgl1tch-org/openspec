@@ -27,6 +27,9 @@
 ## Design System
 <!-- When Angular UI is in scope: reuse or decide packages/frontend/design-system, consume it from primitive packages/frontend/ui components, and keep product UI in modules/<module>/infrastructure/ui. Omit this section when it does not apply. -->
 
+## Documentation
+<!-- Cite whether docs/ is reused or created. Record Zensical pages under docs/content/ that this change updates, or why pages stay unchanged. Omit this section only when the change cannot affect workspace, app or service documentation and docs/ already exists. -->
+
 ## State Management
 <!-- Facade actions, read-only state and presentation responsibilities. Omit this section when it does not apply. -->
 

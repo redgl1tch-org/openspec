@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 7
+version: 8
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -26,6 +26,9 @@ artifacts:
       workspace needs a decided design system and an Angular UI library first. Read
       references/architecture/design-system.md. A backend-only change does not create
       those libraries.
+      Cite whether docs/ exists. If it is missing, this change creates or reuses
+      the Zensical project at docs/. Read references/architecture/docs.md through
+      the matching change-type guide. Do not ask which documentation generator to use.
       Write in English. Resolve routine choices using existing conventions. For a material
       product ambiguity, explain why it matters, recommend an answer and wait for one decision.
       Research existing specs before filling Capabilities: run `openspec list --specs`,
@@ -50,7 +53,8 @@ artifacts:
       Resolve this schema directory with `openspec schema which nx-clean-architecture --json`
       and read references relative to its `path`:
       references/architecture/monorepo.md, references/architecture/packages.md,
-      references/architecture/design-system.md, references/architecture/events.md
+      references/architecture/design-system.md, references/architecture/docs.md,
+      references/architecture/events.md
       and references/conventions/dependencies.md.
       Report missing paths and pause affected work.
       Use the nx-clean-architecture stack from project context. Do not ask which
@@ -72,6 +76,10 @@ artifacts:
       Keep packages/frontend/ui limited to primitive components. Do not plan the
       Angular application UI before those libraries. Place pages under
       apps/<app>/src/app/pages/<page>/ and feature code under modules/.
+      Cite whether docs/ exists. Reuse it when present. If it is missing, include
+      the Zensical project at docs/ in this change. Follow references/architecture/docs.md.
+      Do not propose packages/docs or another generator. When this change touches
+      an app, a microservice or the workspace, assess whether Zensical pages must change.
       Identify contract and data risks. Resolve material product ambiguities one
       question at a time.
       Present proposal.md and impact.md and stop for scope approval before drafting further.
@@ -142,6 +150,7 @@ artifacts:
       - Design system and UI library: references/architecture/design-system.md
       - Backend services: references/architecture/microservices.md
       - Libraries and generated clients: references/architecture/packages.md
+      - Workspace documentation: references/architecture/docs.md
       - Events: references/architecture/events.md
       - TypeScript code: references/conventions/typescript.md and references/conventions/naming.md
       - Failure paths: references/conventions/error-handling.md
@@ -151,6 +160,8 @@ artifacts:
       import those primitives. Record pages under apps/<app>/src/app/pages/<page>/
       and modules under modules/<module>/ with provide-<module>.ts. If a required
       skill is missing, report its install command and pause.
+      Record whether docs/ is reused or created, the Zensical layout under
+      docs/content/, and which pages this change updates or leaves unchanged.
       For an architectural conflict, explain the impact and propose the smallest compatible
       change. Record alternatives and deviations. Omit irrelevant sections.
       Always write Context, Architecture, Affected Components, Decisions, and Risks and Trade-offs.
@@ -170,7 +181,8 @@ artifacts:
       and read references relative to its `path`: references/testing/tdd.md and
       references/testing/quality-gates.md. Add references/testing/frontend.md when
       this change touches a frontend application and references/testing/backend.md
-      when this change touches a backend service. Record selected paths.
+      when this change touches a backend service. Add references/architecture/docs.md when this change creates docs/ or
+      updates Zensical pages. Record selected paths.
       If a required file is missing, report the path and pause affected work.
       Trace each check to a scenario or preserved behavior. Include success, failure
       and boundary cases. Confirm project targets exist. Record expected outcomes
@@ -190,6 +202,9 @@ artifacts:
       Each tracked task MUST state how to verify completion. Put that verification
       in the checkbox description. Plan RED, GREEN and REFACTOR per behavior.
       Each task group MUST land the tests and documentation its own work calls for.
+      When this change creates docs/ or updates Zensical pages, put those
+      docs/content edits in the same groups as the work that caused them.
+      Include the docs build check. Do not collect documentation into a final group.
       Do not collect testing or documentation into a final group. A final group is
       for integration checks only. Include affected consumers, client regeneration
       and final evidence where relevant. Resolve traceability gaps.
@@ -238,6 +253,10 @@ apply:
     apps/<app>/src/app/pages/<page>/ and feature code under modules/<module>/.
     Reuse packages/shared/arch when Result or another generic primitive is needed.
     Do not create packages/shared/result.
+    If docs/ is missing, create or reuse the Zensical project at docs/ before
+    claiming the workspace layout is complete. Do not introduce another
+    documentation generator. Update docs/content when the approved plan requires
+    it. Run the docs build recorded in verification.md.
     Read the artifacts, select the next unblocked task and inspect existing code.
     Load only the guides selected in design.md and verification.md for this task,
     relative to that path. Report missing paths and pause affected work.
