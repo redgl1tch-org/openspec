@@ -80,6 +80,22 @@ confirm() {
   [[ "${reply}" == "y" || "${reply}" == "Y" || "${reply}" == "yes" ]]
 }
 
+prompt_nx_workspace_name() {
+  local name=""
+  if [[ "${OPENSPEC_YES:-}" == "1" || -z "${TTY_IN}" ]]; then
+    name="${OPENSPEC_NX_NAME:-}"
+    [[ -n "${name}" ]] || die "Set OPENSPEC_NX_NAME to the Nx workspace name to create"
+  elif use_gum_ui; then
+    name="$(gum input --placeholder 'my-workspace' --header 'Nx workspace name')"
+  else
+    name="$(prompt 'Nx workspace name: ')"
+  fi
+  name="${name#"${name%%[![:space:]]*}"}"
+  name="${name%"${name##*[![:space:]]}"}"
+  [[ -n "${name}" ]] || die "Nx workspace name is required"
+  printf '%s' "${name}"
+}
+
 is_nx_workspace() {
   [[ -f nx.json ]] && return 0
   [[ -f package.json ]] && grep -Eq '"nx"[[:space:]]*:' package.json
@@ -277,15 +293,23 @@ ensure_nx_workspace() {
   fi
 
   have pnpx || die "pnpx is required to create an Nx workspace"
-  log "This directory is not an Nx workspace. Creating one with pnpx create-nx-workspace@latest..."
-  local existing_nx
+  local name existing_nx
+  name="$(prompt_nx_workspace_name)"
+  [[ ! -e "${name}" ]] || die "Path '${name}' already exists"
   existing_nx="$(list_nx_children)"
-  if [[ -n "${TTY_IN}" ]]; then
-    pnpx create-nx-workspace@latest < "${TTY_IN}"
+  run_step "Creating Nx workspace ${name}..." \
+    pnpx create-nx-workspace@latest "${name}" \
+      --preset=apps \
+      --pm=pnpm \
+      --nxCloud=skip \
+      --analytics=false \
+      --interactive=false
+  if [[ -d "${name}" ]]; then
+    cd "${name}"
+    log "Continuing in Nx workspace: $(pwd)"
   else
-    pnpx create-nx-workspace@latest
+    enter_created_workspace "${existing_nx}"
   fi
-  enter_created_workspace "${existing_nx}"
   is_nx_workspace || die "Nx workspace was not created"
 }
 

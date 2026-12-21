@@ -64,9 +64,11 @@ exit 1
 set -euo pipefail
 printf 'pnpx %s\\n' "$*" >> "${log}"
 if [[ "\${1:-}" == "create-nx-workspace@latest" ]]; then
-  mkdir -p created-workspace
-  printf '{}\\n' > created-workspace/nx.json
-  printf '{"name":"created-workspace","nx":{}}\\n' > created-workspace/package.json
+  name="\${2:-}"
+  [[ -n "\${name}" ]] || { echo "missing workspace name" >&2; exit 1; }
+  mkdir -p "\${name}"
+  printf '{}\\n' > "\${name}/nx.json"
+  printf '{"name":"%s","nx":{}}\\n' "\${name}" > "\${name}/package.json"
   exit 0
 fi
 echo "unexpected pnpx invocation: $*" >&2
@@ -210,7 +212,13 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
 test('nx-clean-architecture creates an Nx workspace when the current directory is not Nx', t => {
   const root = tempDir(t, 'openspec-install-create-');
   const { bin, log } = fakeTools(t);
-  const result = runInstall(root, installEnv(bin, { OPENSPEC_SCHEMA: 'nx-clean-architecture' }));
+  const result = runInstall(
+    root,
+    installEnv(bin, {
+      OPENSPEC_SCHEMA: 'nx-clean-architecture',
+      OPENSPEC_NX_NAME: 'created-workspace',
+    })
+  );
   assert.equal(result.status, 0, result.stderr || result.stdout);
 
   const created = join(root, 'created-workspace');
@@ -235,7 +243,10 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
   assert.equal(existsSync(join(created, '.agents/skills/design-system/SKILL.md')), true);
   assert.equal(existsSync(join(created, '.agents/skills/ui-ux-pro-max/SKILL.md')), true);
   assert.equal(existsSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml')), false);
-  assert.match(readFileSync(log, 'utf8'), /pnpx create-nx-workspace@latest/);
+  assert.match(
+    readFileSync(log, 'utf8'),
+    /pnpx create-nx-workspace@latest created-workspace --preset=apps --pm=pnpm --nxCloud=skip --analytics=false --interactive=false/
+  );
 });
 
 test('creates and enters a new Nx workspace even when sibling Nx workspaces already exist', t => {
@@ -245,14 +256,32 @@ test('creates and enters a new Nx workspace even when sibling Nx workspaces alre
   mkdirSync(join(root, 'another-nx'));
   writeNxRoot(join(root, 'another-nx'));
   const { bin, log } = fakeTools(t);
-  const result = runInstall(root, installEnv(bin, { OPENSPEC_SCHEMA: 'nx-clean-architecture' }));
+  const result = runInstall(
+    root,
+    installEnv(bin, {
+      OPENSPEC_SCHEMA: 'nx-clean-architecture',
+      OPENSPEC_NX_NAME: 'created-workspace',
+    })
+  );
   assert.equal(result.status, 0, result.stderr || result.stdout);
 
   const created = join(root, 'created-workspace');
   assert.equal(existsSync(join(created, 'openspec/schemas/nx-clean-architecture/schema.yaml')), true);
   assert.equal(existsSync(join(root, 'existing-nx/openspec')), false);
   assert.equal(existsSync(join(root, 'another-nx/openspec')), false);
-  assert.match(readFileSync(log, 'utf8'), /pnpx create-nx-workspace@latest/);
+  assert.match(
+    readFileSync(log, 'utf8'),
+    /pnpx create-nx-workspace@latest created-workspace --preset=apps --pm=pnpm --nxCloud=skip --analytics=false --interactive=false/
+  );
+});
+
+test('non-interactive nx create fails without OPENSPEC_NX_NAME', t => {
+  const root = tempDir(t, 'openspec-install-noname-');
+  const { bin, log } = fakeTools(t);
+  const result = runInstall(root, installEnv(bin, { OPENSPEC_SCHEMA: 'nx-clean-architecture' }));
+  assert.notEqual(result.status, 0);
+  assert.match(`${result.stderr}\n${result.stdout}`, /OPENSPEC_NX_NAME/);
+  assert.doesNotMatch(readFileSync(log, 'utf8'), /create-nx-workspace/);
 });
 
 test('a non-Nx schema skips the Nx workspace check and create-nx-workspace', t => {

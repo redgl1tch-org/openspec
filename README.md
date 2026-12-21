@@ -16,13 +16,13 @@ The installer uses [Gum](https://github.com/charmbracelet/gum) for prompts and s
 
 1. Installs or updates the latest OpenSpec CLI.
 2. Asks which custom schema to install.
-3. If the schema is `nx-clean-architecture` and the current directory is not an Nx workspace, runs `pnpx create-nx-workspace@latest` and continues in the created workspace.
+3. If the schema is `nx-clean-architecture` and the current directory is not an Nx workspace, asks for a required workspace name (gum, or `OPENSPEC_NX_NAME` when non-interactive), then runs `pnpx create-nx-workspace@latest <name> --preset=apps --pm=pnpm --nxCloud=skip --analytics=false --interactive=false` under a spinner and continues in the created workspace.
 4. Runs `openspec init --tools none --no-animation` so OpenSpec does not write skills.
 5. Quietly runs `npx skills add Fission-AI/OpenSpec --copy --skill '*' -p -y -q` so all OpenSpec skills install into the project for the default (detected) agents. For `nx-clean-architecture`, also installs the `design-system` and `ui-ux-pro-max` skills the same way. Skills stay in the project; the step uses a spinner and suppresses skills.sh noise.
 6. Copies the selected schema, sets `schema:` in `openspec/config.yaml`, keeps any other existing keys, adds the `nx-clean-architecture` stack to `context` when that marker is missing, and writes `rules`, `operations` and `lifecycle` when those keys are absent.
 7. Validates the installed schema.
 
-Non-interactive overrides: `OPENSPEC_SCHEMA`, `OPENSPEC_SCHEMAS_REF`, `OPENSPEC_YES=1`.
+Non-interactive overrides: `OPENSPEC_SCHEMA`, `OPENSPEC_SCHEMAS_REF`, `OPENSPEC_YES=1`, `OPENSPEC_NX_NAME` (required when creating an Nx workspace without a TTY prompt).
 
 ## Manual path
 
