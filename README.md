@@ -18,7 +18,7 @@ The installer uses [Gum](https://github.com/charmbracelet/gum) for prompts and s
 2. Asks which custom schema to install.
 3. If the schema is `nx-clean-architecture` and the current directory is not an Nx workspace, runs `pnpx create-nx-workspace@latest` and continues in the created workspace.
 4. Runs `openspec init --tools none --no-animation` so OpenSpec does not write skills.
-5. Runs `npx skills add Fission-AI/OpenSpec` so skills.sh can ask which tools to configure. For `nx-clean-architecture`, also installs the `design-system` and `ui-ux-pro-max` skills. Skills stay in the project.
+5. Quietly runs `npx skills add Fission-AI/OpenSpec --copy --skill '*' -p -y -q` so all OpenSpec skills install into the project for the default (detected) agents. For `nx-clean-architecture`, also installs the `design-system` and `ui-ux-pro-max` skills the same way. Skills stay in the project; the step uses a spinner and suppresses skills.sh noise.
 6. Copies the selected schema, sets `schema:` in `openspec/config.yaml`, keeps any other existing keys, adds the `nx-clean-architecture` stack to `context` when that marker is missing, and writes `rules`, `operations` and `lifecycle` when those keys are absent.
 7. Validates the installed schema.
 
@@ -28,7 +28,7 @@ Non-interactive overrides: `OPENSPEC_SCHEMA`, `OPENSPEC_SCHEMAS_REF`, `OPENSPEC_
 
 1. Copy `openspec/schemas/nx-clean-architecture/` into the consumer at the same relative path.
 2. Merge `examples/config.yaml` into `openspec/config.yaml`. Keep any other existing keys. If `context:` already exists, keep it and add the stack block when the `nx-clean-architecture stack` marker is missing. Add `rules`, `operations` and `lifecycle` only when those keys are absent.
-3. Install `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill design-system --copy` and `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy`.
+3. Install `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill design-system --copy -p -y -q` and `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy -p -y -q`.
 4. Run `openspec schema which nx-clean-architecture` and `openspec schema validate nx-clean-architecture`.
 5. Create a change with `openspec new change <name>`. Do not pass `--schema` when the consumer config already selects this schema.
 6. Request artifacts in order: proposal, impact, scope-approval, specs, design, verification, tasks, implementation-approval. The CLI blocks later work until `scope-approval.md` and `implementation-approval.md` exist. Apply runs `bin/check-change.mjs` and archive uses `bin/archive-change.mjs` from the installed schema path.

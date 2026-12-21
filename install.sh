@@ -297,25 +297,21 @@ init_openspec() {
 }
 
 run_skills_add() {
-  local skills_args=("$@")
-  if [[ "${OPENSPEC_YES:-}" == "1" || -z "${TTY_IN}" ]]; then
-    skills_args+=(-y)
-  fi
-  if [[ -n "${TTY_IN}" && "${OPENSPEC_YES:-}" != "1" ]]; then
-    npx "${skills_args[@]}" < "${TTY_IN}"
-  else
-    npx "${skills_args[@]}"
-  fi
+  local title="$1"
+  shift
+  local skills_args=("$@" -p -y -q)
+  run_step "${title}" npx "${skills_args[@]}"
 }
 
 install_skills() {
   have npx || die "npx is required to install OpenSpec skills from skills.sh"
-  log "Installing OpenSpec skills from skills.sh into this project..."
-  run_skills_add skills add Fission-AI/OpenSpec --copy
+  run_skills_add "Installing OpenSpec skills from skills.sh..." \
+    skills add Fission-AI/OpenSpec --copy --skill '*'
   if [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]]; then
-    log "Installing design-system and ui-ux-pro-max skills into this project..."
-    run_skills_add skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill design-system --copy
-    run_skills_add skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy
+    run_skills_add "Installing design-system skill..." \
+      skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill design-system --copy
+    run_skills_add "Installing ui-ux-pro-max skill..." \
+      skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy
   fi
 }
 

@@ -190,9 +190,18 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
   assert.equal(existsSync(join(root, '.agents/skills/ui-ux-pro-max/SKILL.md')), true);
 
   const commands = readFileSync(log, 'utf8');
-  assert.match(commands, /npx skills add Fission-AI\/OpenSpec/);
-  assert.match(commands, /npx skills add https:\/\/github.com\/nextlevelbuilder\/ui-ux-pro-max-skill --skill design-system --copy/);
-  assert.match(commands, /npx skills add https:\/\/github.com\/nextlevelbuilder\/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy/);
+  assert.match(
+    commands,
+    /npx skills add Fission-AI\/OpenSpec --copy --skill \* -p -y -q/
+  );
+  assert.match(
+    commands,
+    /npx skills add https:\/\/github.com\/nextlevelbuilder\/ui-ux-pro-max-skill --skill design-system --copy -p -y -q/
+  );
+  assert.match(
+    commands,
+    /npx skills add https:\/\/github.com\/nextlevelbuilder\/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy -p -y -q/
+  );
   assert.match(commands, /^gum /m);
   assert.doesNotMatch(commands, /pnpx create-nx-workspace/);
   assert.match(result.stdout, /nx-clean-architecture/);
