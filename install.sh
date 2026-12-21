@@ -112,12 +112,25 @@ ensure_path() {
 run_step() {
   local title="$1"
   shift
+  local outfile status
+  outfile="$(mktemp "${TMPDIR:-/tmp}/openspec-step.XXXXXX")"
+  set +e
   if use_gum_ui; then
-    gum spin --spinner dot --title "${title}" --show-error -- "$@"
+    gum spin --spinner dot --title "${title}" -- \
+      bash -c 'outfile="$1"; shift; "$@" >"${outfile}" 2>&1' bash "${outfile}" "$@"
+    status=$?
   else
     log "${title}"
-    "$@"
+    "$@" >"${outfile}" 2>&1
+    status=$?
   fi
+  set -e
+  if [[ "${status}" -ne 0 ]]; then
+    cat "${outfile}" >&2
+    rm -f "${outfile}"
+    return "${status}"
+  fi
+  rm -f "${outfile}"
 }
 
 gum_os_arch() {
@@ -188,7 +201,6 @@ install_openspec_cli() {
     ensure_path
   fi
   have openspec || die "openspec is not on PATH after installation"
-  openspec --version
 }
 
 fetch_schemas() {
@@ -279,7 +291,6 @@ enter_created_workspace() {
 
   if [[ "${#matches[@]}" -eq 1 ]]; then
     cd "${matches[0]}"
-    log "Continuing in Nx workspace: $(pwd)"
     return
   fi
 
@@ -306,7 +317,6 @@ ensure_nx_workspace() {
       --interactive=false
   if [[ -d "${name}" ]]; then
     cd "${name}"
-    log "Continuing in Nx workspace: $(pwd)"
   else
     enter_created_workspace "${existing_nx}"
   fi
@@ -476,16 +486,38 @@ set_schema_config() {
   ensure_schema_guidance
 }
 
+run_captured() {
+  local output status
+  set +e
+  output="$("$@" 2>&1)"
+  status=$?
+  set -e
+  if [[ "${status}" -ne 0 ]]; then
+    printf '%s\n' "${output}" >&2
+    return "${status}"
+  fi
+}
+
+validate_installed_schema() {
+  if use_gum_ui; then
+    log "Validating schema ${SELECTED_SCHEMA}..."
+  fi
+  run_captured openspec schema which "${SELECTED_SCHEMA}"
+  run_captured openspec schema validate "${SELECTED_SCHEMA}"
+}
+
 verify_install() {
-  openspec schema which "${SELECTED_SCHEMA}"
-  openspec schema validate "${SELECTED_SCHEMA}"
-  local summary
+  validate_installed_schema
+  local version summary
+  version="$(openspec --version 2>/dev/null | awk 'NF { print; exit }')"
   summary="$(cat <<EOF
 OpenSpec install complete
-  CLI: $(openspec --version)
-  Schema: ${SELECTED_SCHEMA}
-  Root: $(pwd)
-Next: openspec new change <name>
+
+CLI      ${version}
+Schema   ${SELECTED_SCHEMA}
+Root     $(pwd)
+
+Next     openspec new change <name>
 EOF
 )"
   if use_gum; then

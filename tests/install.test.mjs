@@ -207,6 +207,11 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
   assert.match(commands, /^gum /m);
   assert.doesNotMatch(commands, /pnpx create-nx-workspace/);
   assert.match(result.stdout, /nx-clean-architecture/);
+  assert.match(result.stdout, /OpenSpec install complete/);
+  assert.doesNotMatch(result.stdout, /Schema commands are experimental/);
+  assert.doesNotMatch(`${result.stdout}\n${result.stderr}`, /Continuing in Nx workspace/);
+  assert.doesNotMatch(result.stdout, /^\s*\d+\.\d+\.\d+\s*$/m);
+  assert.doesNotMatch(result.stdout, /OpenSpec Setup Complete/);
 });
 
 test('nx-clean-architecture creates an Nx workspace when the current directory is not Nx', t => {
@@ -220,6 +225,10 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
     })
   );
   assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.doesNotMatch(result.stdout, /Schema commands are experimental/);
+  assert.doesNotMatch(`${result.stdout}\n${result.stderr}`, /Continuing in Nx workspace/);
+  assert.doesNotMatch(result.stdout, /^\s*\d+\.\d+\.\d+\s*$/m);
+  assert.doesNotMatch(result.stdout, /OpenSpec Setup Complete/);
 
   const created = join(root, 'created-workspace');
   assert.equal(existsSync(join(created, 'nx.json')), true);
