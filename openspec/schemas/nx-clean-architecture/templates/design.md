@@ -4,7 +4,7 @@
 <!-- Existing behavior, implementation patterns and selected schema-relative references. Always write this section. -->
 
 ## Architecture
-<!-- Explain boundaries, allowed dependencies and composition roots. Always write this section. When Angular UI is in scope, record the decided design system, packages/frontend/ui, and that applications import that library. Angular domains compose with provide-<domain>.ts. -->
+<!-- Explain boundaries, allowed dependencies and composition roots. Always write this section. When Angular UI is in scope, record the decided design system, primitive packages/frontend/ui components, and that applications import those primitives. Angular modules compose with provide-<module>.ts. Pages live under apps/<app>/src/app/pages/<page>/. -->
 
 ## Affected Components
 <!-- Map each impacted project to its layers, changes or verification-only obligations. Always write this section. -->
@@ -25,7 +25,7 @@
 <!-- Entities, mappers, transaction limits and rollback behavior. Omit this section when it does not apply. -->
 
 ## Design System
-<!-- When Angular UI is in scope: reuse or decide packages/frontend/design-system, consume it from packages/frontend/ui, and keep application UI on that library. Omit this section when it does not apply. -->
+<!-- When Angular UI is in scope: reuse or decide packages/frontend/design-system, consume it from primitive packages/frontend/ui components, and keep product UI in modules/<module>/infrastructure/ui. Omit this section when it does not apply. -->
 
 ## State Management
 <!-- Facade actions, read-only state and presentation responsibilities. Omit this section when it does not apply. -->

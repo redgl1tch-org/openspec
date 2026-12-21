@@ -4,7 +4,7 @@
 Consult `references/change-types/refactor.md`, `references/architecture/microservices.md` and `references/conventions/typescript.md`. The repository already converts domain and persistence values inline.
 
 ## Architecture
-Keep `customer.mapper.ts` private to `customers-service` under `domains/customers/infrastructure/persistence/`. Do not import ORM types into the domain.
+Keep `customer.mapper.ts` private to `customers-service` under `modules/customers/infrastructure/persistence/`. Do not import ORM types into the domain.
 
 ## Affected Components
 Replace inline transformations in `customer.mikro-orm-repository.ts` with `toDomain` and `toPersistence`. Verify consumers through the same repository contract.

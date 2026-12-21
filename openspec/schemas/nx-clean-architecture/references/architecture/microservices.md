@@ -1,6 +1,6 @@
 # NestJS microservices
 
-Keep each service independently deployable. Use the following layout as needed, excluding tests:
+Keep each service independently deployable. Use the following layout as needed, excluding tests. Group feature code under `modules/`, not `domains/`. Keep the inner DDD layer named `domain/`.
 
 ```text
 microservices/<service-name>/src/
@@ -8,14 +8,14 @@ microservices/<service-name>/src/
 ├── app.module.ts
 ├── config/
 ├── migrations/
-└── domains/<domain>/
+└── modules/<module>/
     ├── index.ts
-    ├── <domain>.module.ts
+    ├── <module>.module.ts
     ├── domain/
     │   ├── <entity>.ts
     │   ├── <value-object>.vo.ts
     │   ├── <entity>.repository.ts
-    │   └── <domain>.errors.ts
+    │   └── <module>.errors.ts
     ├── application/
     │   ├── <command>/<command>.cmd.ts
     │   └── <query>/<query>.qry.ts
@@ -35,4 +35,4 @@ microservices/<service-name>/src/
 - Keep MikroORM metadata, relations, indexes and constraints on separate persistence entities. Fulfill repository contracts through explicit `toDomain` and `toPersistence` mappers. Never expose ORM types inward.
 - Isolate the persistence context per request. Express atomic operations through an ORM-independent boundary. A failed `Result` returns normally: explicitly prevent commits for business failures **and** technical exceptions. Verify both against PostgreSQL.
 - Review and version every structural migration. Disable production schema synchronization. Document recovery before destructive changes. Each service owns its tables; communicate via HTTP contracts or events only. Follow [events.md](events.md).
-- In `<domain>.module.ts`, register controllers and persistence entities with `@Module`, bind repository implementations, build use cases with `useFactory` and `inject`, and export only public providers consistent with `index.ts`.
+- In `<module>.module.ts`, register controllers and persistence entities with `@Module`, bind repository implementations, build use cases with `useFactory` and `inject`, and export only public providers consistent with `index.ts`.

@@ -4,7 +4,7 @@
 <!-- Write approved only after a human explicitly approves design.md, verification.md and tasks.md. -->
 
 ## Approved by
-<!-- Human name. Never the agent. Do not invent this value. -->
+<!-- GitHub login of the human approver. Never the agent. Do not invent this value. -->
 
 ## Plan
 <!-- Short summary of the approved design, verification plan and tasks. -->

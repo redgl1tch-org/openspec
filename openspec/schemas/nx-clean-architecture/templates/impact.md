@@ -4,7 +4,7 @@
 <!-- Name each Nx project, its tags, evidence from the graph or code, and edit vs verification-only scope. -->
 
 ## Affected Domains
-<!-- Identify owners and public entry points. -->
+<!-- Identify module owners and public entry points. -->
 
 ## Affected Layers
 <!-- Identify layers touched in each project and the reason. -->
@@ -13,7 +13,7 @@
 <!-- Existing, new and removed edges; check import policy and cycles. -->
 
 ## Shared Packages
-<!-- Cite whether a Result package already exists. Consumers, public surface, reuse or extraction rationale. Create a new Result package only when this change needs it and none can be reused. When Angular UI is in scope, cite whether packages/frontend/design-system and packages/frontend/ui exist. -->
+<!-- Cite whether packages/shared/arch or another Result package already exists. Consumers, public surface, reuse or extraction rationale. Create packages/shared/arch only when this change needs Result or another generic primitive and none can be reused. Do not create packages/shared/result. When Angular UI is in scope, cite whether packages/frontend/design-system and packages/frontend/ui exist, and keep ui limited to primitives. -->
 
 ## API Contracts
 <!-- HTTP operations, event name, version, producer, consumers, broker and generated clients. Propose a new generated client only when a frontend in this change consumes the service. Reuse an existing client. -->

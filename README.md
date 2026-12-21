@@ -1,6 +1,6 @@
 # nx-clean-architecture
 
-Portable OpenSpec schemas for consumer repositories. The current catalog contains `nx-clean-architecture`, a schema for one business change across an Nx and pnpm workspace. That schema is Angular applications, NestJS microservices, MikroORM, PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients generated from OpenAPI. A TypeScript-only Nx workspace is not an open stack choice. An Angular application is not created or extended with new UI until `packages/frontend/design-system` and `packages/frontend/ui` exist.
+Portable OpenSpec schemas for consumer repositories. The current catalog contains `nx-clean-architecture`, a schema for one business change across an Nx and pnpm workspace. That schema is Angular applications, NestJS microservices, MikroORM, PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients generated from OpenAPI. A TypeScript-only Nx workspace is not an open stack choice. Shared primitives live in `packages/shared/arch`. An Angular application is not created or extended with new UI until `packages/frontend/design-system` and primitive `packages/frontend/ui` exist.
 
 Verified CLI baseline: OpenSpec 2.4.1. Schema commands are experimental on that version.
 

@@ -2,9 +2,9 @@
 
 This folder is the installable unit. Tests, examples and repository notes are not runtime dependencies.
 
-This schema is Angular applications, NestJS microservices, MikroORM, PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients generated from OpenAPI. Do not ask which framework or database to use. Reuse existing Result packages and generated clients. A TypeScript-only Nx workspace still uses this stack; missing plugins or projects are work to plan.
+This schema is Angular applications, NestJS microservices, MikroORM, PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients generated from OpenAPI. Do not ask which framework or database to use. Reuse `packages/shared/arch` or another existing Result package and generated clients. A TypeScript-only Nx workspace still uses this stack; missing plugins or projects are work to plan.
 
-Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist. Decide the design system with the `design-system` skill. Frontend interface tasks use `ui-ux-pro-max` with `--stack angular`. If a required skill is missing, report the install command and pause. Angular domains compose with `provide-<domain>.ts`. Nest unit tests follow the project's Nx `test` target. Events follow `references/architecture/events.md`. Redis is the default broker only when a change needs events and the workspace has none.
+Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist. Decide the design system with the `design-system` skill. Keep `packages/frontend/ui` limited to primitive components. Frontend interface tasks use `ui-ux-pro-max` with `--stack angular`. If a required skill is missing, report the install command and pause. Angular modules compose with `provide-<module>.ts`. Pages live under `apps/<app>/src/app/pages/<page>/`. Nest and Angular feature code lives under `modules/<module>/`. Nest unit tests follow the project's Nx `test` target. Events follow `references/architecture/events.md`. Redis is the default broker only when a change needs events and the workspace has none.
 
 ## Resolve guidance
 
@@ -46,5 +46,6 @@ Keep consumer-specific paths, service names and extra constraints in `openspec/c
 | Specs are `skipped` | Confirm `skip_specs: true` and the absence of delta files |
 | Specs, design or apply stay `blocked` | Write `scope-approval.md` after proposal and impact, and `implementation-approval.md` after tasks. Withhold those files until a human explicitly approves |
 | Apply starts with an empty approval file | Run `node <schema-path>/bin/check-change.mjs --change <id>` and repair Decision, Approved by, summary and Date |
+| Approval asks for a human name | After explicit chat approval, write `Approved by` with `gh api user --jq .login`. Ask for the name only if `gh` cannot return a login |
 | Archive wrapper refuses the change | Fill both approval files and record PASSED or justified NOT_APPLICABLE in verification.md |
 | Archive wrapper asks to confirm spec updates | In a non-TTY, rerun `node <schema-path>/bin/archive-change.mjs --change <id> --yes`. Do not use native `openspec archive --yes` as the close path |

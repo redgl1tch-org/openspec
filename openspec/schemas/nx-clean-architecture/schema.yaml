@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 5
+version: 6
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -59,15 +59,19 @@ artifacts:
       verification-only consumers. Include HTTP and event consumers even if Nx has no edge.
       When this change publishes or consumes events, read references/architecture/events.md.
       Cite workspace evidence for each project: it exists or it does not. Reuse an
-      existing Result package and an existing generated client. Propose a new Result
-      package only when this change adds use-case contracts and no reusable Result
-      package exists. Propose a generated client only when a frontend in this change
-      consumes that HTTP service. Do not copy example project names or tags as if
-      they were discovered in the workspace.
+      existing packages/shared/arch package, another existing Result package, and
+      an existing generated client. Propose packages/shared/arch only when this
+      change needs Result or another generic primitive and no reusable arch or
+      Result package exists. Do not propose packages/shared/result. Propose a
+      generated client only when a frontend in this change consumes that HTTP
+      service. Do not copy example project names or tags as if they were
+      discovered in the workspace.
       If this change creates an Angular application or extends one with new UI, cite
       whether packages/frontend/design-system and packages/frontend/ui exist.
       Reuse them when present. If either is missing, include it in this change.
-      Do not plan the Angular application UI before those libraries.
+      Keep packages/frontend/ui limited to primitive components. Do not plan the
+      Angular application UI before those libraries. Place pages under
+      apps/<app>/src/app/pages/<page>/ and feature code under modules/.
       Identify contract and data risks. Resolve material product ambiguities one
       question at a time.
       Present proposal.md and impact.md and stop for scope approval before drafting further.
@@ -81,8 +85,12 @@ artifacts:
     instruction: |
       Write this file only after a human explicitly approves the scope in proposal.md
       and impact.md. If that approval is missing, present those artifacts and stop.
-      Do not self-approve. Never invent Approved by. The agent is not an approver.
-      Record Decision: approved, the human name, a short summary of the approved
+      Do not self-approve. The agent is not an approver.
+      After that approval, resolve the GitHub login with `gh api user --jq .login`
+      and write that login in Approved by. Do not ask the human for the name.
+      If `gh` is missing, unauthenticated, or the login is empty, ask the human
+      for the name and stop. Never invent Approved by.
+      Record Decision: approved, that login, a short summary of the approved
       scope, the date, and an empty Renewal section unless scope was renewed.
       File existence is not consent. Later artifacts stay blocked until this file exists.
 
@@ -139,8 +147,10 @@ artifacts:
       - Failure paths: references/conventions/error-handling.md
       Read each selected guide. Report missing paths and pause affected work.
       When this change creates or extends Angular UI, record the decided design
-      system, the UI library that consumes it, and that applications import that
-      library. If a required skill is missing, report its install command and pause.
+      system, the primitive UI library that consumes it, and that applications
+      import those primitives. Record pages under apps/<app>/src/app/pages/<page>/
+      and modules under modules/<module>/ with provide-<module>.ts. If a required
+      skill is missing, report its install command and pause.
       For an architectural conflict, explain the impact and propose the smallest compatible
       change. Record alternatives and deviations. Omit irrelevant sections.
       Always write Context, Architecture, Affected Components, Decisions, and Risks and Trade-offs.
@@ -187,7 +197,7 @@ artifacts:
       bullets in an optional `## Workflow follow-up` section. Those bullets are
       outside tracked task progress.
       When this change creates or extends Angular UI, order tasks so the design
-      system comes first, then packages/frontend/ui, then the application.
+      system comes first, then packages/frontend/ui primitives, then the application.
       Interface tasks use the ui-ux-pro-max skill with --stack angular and the
       decided design system. If that skill is missing, report
       npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy
@@ -203,8 +213,12 @@ artifacts:
     instruction: |
       Write this file only after a human explicitly approves the plan in design.md,
       verification.md and tasks.md. If that approval is missing, present those
-      artifacts and stop. Do not self-approve. Never invent Approved by. The agent
-      is not an approver. Record Decision: approved, the human name, a short summary
+      artifacts and stop. Do not self-approve. The agent is not an approver.
+      After that approval, resolve the GitHub login with `gh api user --jq .login`
+      and write that login in Approved by. Do not ask the human for the name.
+      If `gh` is missing, unauthenticated, or the login is empty, ask the human
+      for the name and stop. Never invent Approved by.
+      Record Decision: approved, that login, a short summary
       of the approved plan, the date, and an empty Renewal section unless the plan
       was renewed. File existence is not consent. Apply stays blocked until this file exists.
 
@@ -220,6 +234,10 @@ apply:
     Use the nx-clean-architecture stack from project context. Do not introduce another stack.
     Do not create or extend an Angular application UI before
     packages/frontend/design-system and packages/frontend/ui exist.
+    Keep packages/frontend/ui limited to primitive components. Place pages under
+    apps/<app>/src/app/pages/<page>/ and feature code under modules/<module>/.
+    Reuse packages/shared/arch when Result or another generic primitive is needed.
+    Do not create packages/shared/result.
     Read the artifacts, select the next unblocked task and inspect existing code.
     Load only the guides selected in design.md and verification.md for this task,
     relative to that path. Report missing paths and pause affected work.

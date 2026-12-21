@@ -7,14 +7,16 @@ import { fileURLToPath } from 'node:url';
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
 const text = readFileSync(join(repo, 'tests/acceptance.md'), 'utf8');
 
-test('acceptance procedure follows schema revision 5', () => {
+test('acceptance procedure follows schema revision 6', () => {
   assert.match(text, /create-nx-workspace@24\.1\.1/);
   assert.match(text, /proposal, impact, scope-approval, specs, design, verification, tasks, implementation-approval/);
   assert.match(text, /bin\/check-change\.mjs/);
   assert.match(text, /bin\/archive-change\.mjs/);
   assert.match(text, /packages\/frontend\/design-system/);
   assert.match(text, /packages\/frontend\/ui/);
-  assert.match(text, /provide-<domain>\.ts/);
+  assert.match(text, /provide-<module>\.ts/);
+  assert.match(text, /src\/app\/pages\/<page>\//);
+  assert.match(text, /packages\/shared\/arch/);
   assert.match(text, /@nx\/nest/);
   assert.match(text, /Docker/);
   assert.doesNotMatch(text, /openspec archive change-email/);

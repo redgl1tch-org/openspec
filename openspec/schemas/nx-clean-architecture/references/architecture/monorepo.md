@@ -21,6 +21,7 @@ For impact analysis, inspect `nx.json`, pnpm workspace globs, project configurat
     ├── frontend/ui/
     ├── frontend/<package-name>/
     ├── backend/<package-name>/
+    ├── shared/arch/
     └── shared/<package-name>/
 ```
 

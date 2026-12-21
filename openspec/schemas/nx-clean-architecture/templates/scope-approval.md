@@ -4,7 +4,7 @@
 <!-- Write approved only after a human explicitly approves proposal.md and impact.md. -->
 
 ## Approved by
-<!-- Human name. Never the agent. Do not invent this value. -->
+<!-- GitHub login of the human approver. Never the agent. Do not invent this value. -->
 
 ## Scope
 <!-- Short summary of the approved proposal and impact. -->
