@@ -1,9 +1,10 @@
 # Changelog
 
-Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `6`.
+Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `7`.
 
 ## Unreleased
 
+- Align `nx-clean-architecture` with schema revision `7`. MikroORM service wiring lives under `src/core/persistence/`. Integration and e2e use Testcontainers or real PostgreSQL. OpenAPI uses `@nestjs/swagger` and Angular clients use `ng-openapi`. User-facing Angular text uses `@angular/localize`.
 - Align `nx-clean-architecture` with schema revision `6` after the org simulation. Feature code lives under `modules/`, Angular pages live under `apps/<app>/src/app/pages/<page>/`, shared primitives live in `packages/shared/arch`, and `packages/frontend/ui` holds primitive components only. After explicit human approval, write `Approved by` with `gh api user --jq .login`.
 - Revalidate the ten `nx-clean-architecture` acceptance scenarios on Nx 24.1.1 against schema revision 5. Recorded result: 10 passed, 0 failed, 0 blocked.
 - Make `bin/check-change.mjs --for archive` read verification result statuses, so restored evidence can mention a former `BLOCKED` check. Document Playwright config repair, Nest Vitest decorator metadata, OpenAPI workspace-package resolution, and wrapper `--yes` for non-TTY spec updates.

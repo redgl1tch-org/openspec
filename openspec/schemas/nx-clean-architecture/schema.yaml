@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 6
+version: 7
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:

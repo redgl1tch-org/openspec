@@ -7,6 +7,10 @@ microservices/<service-name>/src/
 ├── main.ts
 ├── app.module.ts
 ├── config/
+├── core/
+│   └── persistence/
+│       ├── mikro-orm.config.ts
+│       └── unit-of-work.interceptor.ts
 ├── migrations/
 └── modules/<module>/
     ├── index.ts
@@ -31,8 +35,9 @@ microservices/<service-name>/src/
 
 - Keep `domain/` flat and framework-free. Entity classes enforce invariants. Use value objects for concepts with their own rules, abstract classes with abstract methods for repositories and typed business errors. Follow the [use-case contract](../conventions/typescript.md).
 - Each HTTP operation has exactly two implementation files. One controller exposes one endpoint and invokes one use case. Convert inputs and map results without business logic or repository access. Keep request and response DTOs, `class-validator`, optional `class-transformer` transformations and OpenAPI metadata in the DTO file.
-- Generate OpenAPI from NestJS. If generation cannot resolve a workspace package, register that package path for the generator. Verify compatibility before regenerating Angular clients. Never export DTO classes to the frontend.
-- Keep MikroORM metadata, relations, indexes and constraints on separate persistence entities. Fulfill repository contracts through explicit `toDomain` and `toPersistence` mappers. Never expose ORM types inward.
+- Generate OpenAPI from NestJS with `@nestjs/swagger`. If generation cannot resolve a workspace package, register that package path for the generator. Verify compatibility before regenerating Angular clients with `ng-openapi`. Never export DTO classes to the frontend.
+- Keep service-wide MikroORM wiring in `src/core/persistence/`: MikroORM config, request persistence context, unit of work and the PostgreSQL switch. Keep module entities, repositories and mappers under `modules/<module>/infrastructure/persistence/`. Keep MikroORM metadata, relations, indexes and constraints on separate persistence entities. Fulfill repository contracts through explicit `toDomain` and `toPersistence` mappers. Never expose ORM types inward.
+- Prove repository queries, constraints, migrations and rollback with Testcontainers and real PostgreSQL. Do not treat an in-memory fake as integration evidence.
 - Isolate the persistence context per request. Express atomic operations through an ORM-independent boundary. A failed `Result` returns normally: explicitly prevent commits for business failures **and** technical exceptions. Verify both against PostgreSQL.
 - Review and version every structural migration. Disable production schema synchronization. Document recovery before destructive changes. Each service owns its tables; communicate via HTTP contracts or events only. Follow [events.md](events.md).
 - In `<module>.module.ts`, register controllers and persistence entities with `@Module`, bind repository implementations, build use cases with `useFactory` and `inject`, and export only public providers consistent with `index.ts`.

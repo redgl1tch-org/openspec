@@ -4,4 +4,6 @@ Identify the new app, service or library, its owner, path, Nx tags and consumers
 
 Specify the smallest useful initial behavior and smoke tests. Confirm project discovery, import boundaries, build and integration with the workspace. Do not generate unused layers, packages or dependencies. Create `packages/shared/arch` or a generated client only when this change has real consumers for them. Do not create `packages/shared/result`.
 
-When this change creates an Angular application, first reuse or create `packages/frontend/design-system` with the `design-system` skill, then `packages/frontend/ui` with primitive components only, then the application. Place pages under `apps/<app-name>/src/app/pages/<page>/` and feature code under `modules/<module>/`. Do not scaffold the application UI before those libraries exist.
+When this change creates an Angular application, first reuse or create `packages/frontend/design-system` with the `design-system` skill, then `packages/frontend/ui` with primitive components only, then the application. Place pages under `apps/<app-name>/src/app/pages/<page>/` and feature code under `modules/<module>/`. Enable `@angular/localize` for user-facing text. Do not scaffold the application UI before those libraries exist.
+
+When this change creates a NestJS service, put service-wide MikroORM wiring under `src/core/persistence/`, generate OpenAPI with `@nestjs/swagger`, and add Testcontainers integration against PostgreSQL.
