@@ -2,6 +2,13 @@
 
 Enable `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes` and `noImplicitOverride`. Reject explicit and implicit `any` in authored code. Narrow external `unknown` data. Prefer `readonly`, discriminated unions and explicit public return types. Justify assertions and non-null assertions.
 
+## Nx and tsconfig
+
+- Angular application libraries under `packages/frontend/` are usually not TypeScript project-reference composite packages. Do not treat `@nx/js:typescript-sync` adding `references` to those libs as a finished typecheck setup.
+- For Angular apps that import path-mapped workspace packages, override the Nx `typecheck` target to plain `tsc -p <tsconfig.typecheck.json> --noEmit`. Keep that tsconfig free of non-composite `references`, set `rootDir` wide enough for path-mapped sources (often the workspace root relative to the app), and avoid `declarationMap` without `declaration`.
+- When emitting declarations for libraries or generated clients under TypeScript 6+, set explicit `rootDir` and `sourceMap`. Align Angular client tsconfigs with DOM libs and declaration emit used by `packages/frontend/ui`.
+- Do not use `noEmit: true` in Storybook's Angular `tsconfig` as the fix for emitted story duplicates; that empties the webpack module. Point `outDir` outside `src` instead. Follow [design-system.md](../architecture/design-system.md).
+
 ## Shared application contract
 
 - One folder and one implementation file per use case. Commands change state (`.cmd.ts`); queries read it (`.qry.ts`). Colocated tests do not count toward this limit.

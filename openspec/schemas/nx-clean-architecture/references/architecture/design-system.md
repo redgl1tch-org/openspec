@@ -11,6 +11,13 @@ Inspect the workspace first. Reuse both libraries when they exist. Do not regene
 2. Create `packages/frontend/ui` consuming that library.
 3. Only then create or extend the Angular application.
 
+Scaffold `packages/frontend/ui` with the Nx library and Storybook recipes in [monorepo.md](monorepo.md). After generation:
+
+- Declare peers the primitives actually import (`tslib`, and `@angular/router` when a primitive uses `RouterLink`).
+- Configure Storybook with `--tsConfiguration=true`. Keep only `main.ts` / `preview.ts` under `.storybook`; delete emitted `main.js` / `preview.js` duplicates.
+- Set Storybook `tsconfig` `outDir` outside `src` (for example `dist/out-tsc/ui-storybook`). Emitting `.stories.js` beside `.stories.ts` produces duplicate story IDs. Do not set `noEmit: true` on that tsconfig; Angular Storybook then ships empty story modules.
+- Ignore stories and `.storybook` in ESLint dependency-checks, and ignore `@storybook/angular` as a library dependency noise source.
+
 A backend-only change does not create these libraries. A change that creates the first Angular application includes both libraries, in that order. Angular applications import `packages/frontend/ui` primitives. Product UI lives in `modules/<module>/infrastructure/ui/` and is composed by pages under `apps/<app-name>/src/app/pages/`. Do not copy tokens into an app or duplicate design-system primitives locally. Components use token variables; do not hardcode raw hex values.
 
 Frontend tasks that change interface, layout, accessibility or interaction use the `ui-ux-pro-max` skill with `--stack angular`. Install with `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy`. Read the decided design system first. Do not replace it with a new system.

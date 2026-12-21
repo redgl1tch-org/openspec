@@ -43,6 +43,11 @@ Keep consumer-specific paths, service names and extra constraints in `openspec/c
 | An Angular app is planned before a design system | Create or reuse `packages/frontend/design-system` and `packages/frontend/ui` first. Read `references/architecture/design-system.md` |
 | A required UI skill is missing | Install `design-system` or `ui-ux-pro-max` from `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` and pause until it is present |
 | A change invents a docs site outside `docs/` | Create or reuse the Zensical project at `docs/`. Read `references/architecture/docs.md` |
+| Angular `typecheck` fails after `nx sync` | Override app typecheck to `tsc --noEmit` without non-composite lib `references`. Read `references/conventions/typescript.md` |
+| SPA reload of `/dashboard` returns API JSON | Add HTML `bypass` on the proxy. Read `references/architecture/frontend.md` |
+| Storybook shows duplicate or empty stories | Point Storybook `outDir` outside `src`; do not use `noEmit: true`. Read `references/architecture/design-system.md` |
+| Playwright `.mts` fails loading `@nx/playwright` | Use a plain Playwright config and start API + PostgreSQL + proxied web. Read `references/testing/frontend.md` |
+| Testcontainers still hit `localhost:5432` | Use MikroORM `forRootAsync` so DB env is read at runtime. Read `references/architecture/microservices.md` |
 | A required check has no target | Record `BLOCKED`. Do not treat the missing target as passed |
 | Specs are `skipped` | Confirm `skip_specs: true` and the absence of delta files |
 | Specs, design or apply stay `blocked` | Write `scope-approval.md` after proposal and impact, and `implementation-approval.md` after tasks. Withhold those files until a human explicitly approves |

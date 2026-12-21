@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 8
+version: 9
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -251,6 +251,8 @@ apply:
     packages/frontend/design-system and packages/frontend/ui exist.
     Keep packages/frontend/ui limited to primitive components. Place pages under
     apps/<app>/src/app/pages/<page>/ and feature code under modules/<module>/.
+    When scaffolding projects, follow references/architecture/monorepo.md recipes
+    and complete the post-generate checklist before claiming targets are ready.
     Reuse packages/shared/arch when Result or another generic primitive is needed.
     Do not create packages/shared/result.
     If docs/ is missing, create or reuse the Zensical project at docs/ before
