@@ -19,7 +19,7 @@ When scaffolding new projects in the same feature, use the Nx recipes and post-g
 | Angular UI is added or extended | `references/architecture/design-system.md` |
 | Any feature | `references/architecture/docs.md` |
 
-When this change adds or extends Angular UI, reuse an existing design system and UI library. If either is missing, create `packages/frontend/design-system` and then `packages/frontend/ui` before application UI work. Keep `packages/frontend/ui` limited to primitive components. Put product UI in the owning module and pages under `apps/<app-name>/src/app/pages/<page>/`. Internationalize new user-facing text with `@angular/localize`. Interface tasks use the `ui-ux-pro-max` skill with `--stack angular`.
+When this change adds or extends Angular UI, reuse an existing design system and UI library. If either is missing, create `packages/frontend/design-system` and then `packages/frontend/ui` before application UI work. Keep `packages/frontend/ui` limited to primitive components and complete the minimum catalog from `references/architecture/design-system.md`. Put product UI in the owning module and pages under `apps/<app-name>/src/app/pages/<page>/`. Internationalize new user-facing text with `@angular/localize`. Interface tasks use the `ui-ux-pro-max` skill with `--stack angular`.
 
 Cite whether `docs/` exists and create or reuse it when missing. When this change alters observable product behavior, a public contract, setup, or the way a person works in an app, service or the workspace, update the matching Zensical pages under `docs/content/` in the same task groups as that work. Follow `references/architecture/docs.md`.
 

@@ -10,7 +10,7 @@
 
 ## Storybook
 
-- Storybook: document reusable primitive component states and test interactions in `packages/frontend/ui`. Check that application and library UI use design-system tokens rather than hardcoded values. Product screens stay in the application, not in `packages/frontend/ui`. Confirm stories render in the preview iframe, not only that `index.json` lists them. Follow [design-system.md](../architecture/design-system.md) for Storybook emit rules.
+- Storybook: document reusable primitive component states and test interactions in `packages/frontend/ui`. When this change creates or extends Angular UI, confirm the minimum catalog from [design-system.md](../architecture/design-system.md) exists: each named primitive, Storybook states that render in the preview iframe, an interaction and keyboard test, and design-system tokens rather than hardcoded hex. A missing catalog primitive is not PASSED. Product screens stay in the application, not in `packages/frontend/ui`. Confirm stories render in the preview iframe, not only that `index.json` lists them. Follow [design-system.md](../architecture/design-system.md) for Storybook emit rules.
 
 ## Playwright
 

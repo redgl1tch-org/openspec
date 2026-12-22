@@ -18,7 +18,7 @@ Compare selected tasks with `impact.md`. Explicitly run omitted required consume
 
 ## Platform confirmations
 
-For Angular apps, confirm `typecheck` is the overridden `tsc --noEmit` target from [typescript.md](../conventions/typescript.md), not a broken `tsc --build` after `@nx/js:typescript-sync`. For `packages/frontend/ui`, confirm peer declarations (`tslib`, router when used) and that Storybook/build-storybook succeed with stories rendering. For e2e, confirm the suite starts API + PostgreSQL + proxied web, not only the frontend serve target.
+For Angular apps, confirm `typecheck` is the overridden `tsc --noEmit` target from [typescript.md](../conventions/typescript.md), not a broken `tsc --build` after `@nx/js:typescript-sync`. For `packages/frontend/ui`, confirm peer declarations (`tslib`, router when used) and that Storybook/build-storybook succeed with stories rendering. When this change creates or extends Angular UI, confirm the minimum catalog from [design-system.md](../architecture/design-system.md) is present and complete. A missing catalog primitive is not PASSED. For e2e, confirm the suite starts API + PostgreSQL + proxied web, not only the frontend serve target.
 
 When this change creates `docs/` or updates Zensical pages, run `pnpm nx build docs`, or the project's actual `build` target if the workspace named it differently. Confirm that target exists. Name the `docs/content/` paths that had to change. Missing `uv`, Python, Zensical or the `build` target is `BLOCKED`. A failed build is `FAILED`. If documentation was assessed and left unchanged, record `NOT_APPLICABLE` with the reason. Do not invent a successful docs build.
 

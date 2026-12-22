@@ -7,7 +7,8 @@ context: |
   Result package and generated clients. A missing plugin or project is work to
   plan, not a reason to choose another stack. Do not create or extend Angular UI
   before a decided packages/frontend/design-system and packages/frontend/ui
-  exist. Keep packages/frontend/ui limited to primitive components. Decide the
+  exist. Keep packages/frontend/ui limited to primitive components and include
+  the minimum primitive catalog from design-system.md. Decide the
   design system with the design-system skill. Frontend interface tasks use
   the ui-ux-pro-max skill with --stack angular. Generate OpenAPI with
   @nestjs/swagger and Angular clients with ng-openapi. Keep MikroORM wiring

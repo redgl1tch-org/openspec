@@ -116,6 +116,8 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   const frontendTesting = readFileSync(join(root, schema, 'references/testing/frontend.md'), 'utf8');
   assert.match(frontendTesting, /playwright\.config/);
   assert.match(frontendTesting, /primitive/i);
+  assert.match(frontendTesting, /minimum catalog/);
+  assert.match(frontendTesting, /design-system\.md/);
   assert.match(frontendTesting, /PostgreSQL/);
   assert.match(frontendTesting, /DATABASE_URL/);
   const microservices = readFileSync(join(root, schema, 'references/architecture/microservices.md'), 'utf8');
@@ -164,6 +166,18 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(packages, /@nestjs\/swagger/);
   assert.match(designSystem, /primitive/i);
   assert.match(designSystem, /product/i);
+  assert.match(designSystem, /## Minimum primitives/);
+  for (const name of ['Button', 'Link', 'Card', 'Input', 'Textarea', 'Select', 'Checkbox', 'Radio', 'Alert']) {
+    assert.match(designSystem, new RegExp(`\\b${name}\\b`));
+  }
+  assert.match(designSystem, /OnPush/);
+  assert.match(designSystem, /WCAG 2\.2 AA/);
+  assert.match(designSystem, /interaction and keyboard test/);
+  assert.match(designSystem, /missing or is a stub/);
+  assert.match(designSystem, /Dialog or Tabs/);
+  assert.match(prompts.impact, /minimum catalog from references\/architecture\/design-system\.md/);
+  assert.match(prompts.design, /minimum catalog from references\/architecture\/design-system\.md/);
+  assert.match(prompts.tasks, /minimum catalog from references\/architecture\/design-system\.md/);
   assert.match(naming, /@angular\/localize/);
   assert.match(frontend, /@angular\/localize/);
   assert.match(frontend, /modules\/<module>\//);
@@ -186,18 +200,20 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(designSystem, /noEmit: true/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 10$/m);
+  assert.match(schemaYaml, /^version: 11$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');
   assert.match(typescript, /typescript-sync/);
   assert.match(typescript, /tsconfig\.typecheck\.json|typecheck/);
   assert.match(qualityGates, /typecheck/);
+  assert.match(qualityGates, /minimum catalog/);
   assert.match(events, /Redis/);
   assert.match(events, /NestJS microservices/);
   assert.match(prompts.tasks, /ui-ux-pro-max/);
   assert.match(prompts.tasks, /packages\/frontend\/ui/);
   assert.match(apply.instruction, /packages\/frontend\/design-system/);
+  assert.match(apply.instruction, /minimum catalog from references\/architecture\/design-system\.md/);
   assert.match(apply.instruction, /ui-ux-pro-max/);
   assert.match(apply.instruction, /Do not invent tokens or UI/);
   assert.match(apply.instruction, /bin\/check-change\.mjs/);

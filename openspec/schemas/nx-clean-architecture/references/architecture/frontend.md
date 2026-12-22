@@ -52,7 +52,7 @@ apps/<app-name>/src/app/
 ## Pages and UI
 
 - Pages own routes, navigation, presentation validation and forms. Consume facade state and delegate events; never call use cases directly. Register `provide-<module>.ts` from the page route or `app.config.ts`. Compose module UI and `packages/frontend/ui` primitives. Do not import another module's internals.
-- Standalone `OnPush` UI receives `input()` and emits `output()`. Allow local visual state only. Support semantic HTML and keyboard navigation. No business, facade or data dependencies. Module UI lives under `modules/<module>/infrastructure/ui/` and uses primitive components from `packages/frontend/ui`. Do not put product screens, forms or boards in `packages/frontend/ui`. Do not duplicate design-system primitives in the application.
+- Standalone `OnPush` UI receives `input()` and emits `output()`. Allow local visual state only. Support semantic HTML and keyboard navigation. No business, facade or data dependencies. Module UI lives under `modules/<module>/infrastructure/ui/` and uses primitive components from `packages/frontend/ui`. `packages/frontend/ui` includes at least the minimum catalog from [design-system.md](design-system.md). Do not put product screens, forms or boards in `packages/frontend/ui`. Do not duplicate design-system primitives in the application.
 
 ## i18n
 

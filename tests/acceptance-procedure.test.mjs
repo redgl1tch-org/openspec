@@ -14,6 +14,9 @@ test('acceptance procedure follows schema revision 7', () => {
   assert.match(text, /bin\/archive-change\.mjs/);
   assert.match(text, /packages\/frontend\/design-system/);
   assert.match(text, /packages\/frontend\/ui/);
+  for (const name of ['Button', 'Link', 'Card', 'Input', 'Textarea', 'Select', 'Checkbox', 'Radio', 'Alert']) {
+    assert.match(text, new RegExp(`\\b${name}\\b`));
+  }
   assert.match(text, /provide-<module>\.ts/);
   assert.match(text, /src\/app\/pages\/<page>\//);
   assert.match(text, /packages\/shared\/arch/);
