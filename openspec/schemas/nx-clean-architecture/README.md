@@ -2,7 +2,24 @@
 
 This folder is the installable unit. Tests, examples and repository notes are not runtime dependencies.
 
-This schema is Angular applications, NestJS microservices, MikroORM, PostgreSQL, strict TypeScript, typed Result contracts, and Angular clients generated from OpenAPI. Do not ask which framework or database to use. Reuse `packages/shared/arch` or another existing Result package and generated clients. Generate OpenAPI with `@nestjs/swagger` and Angular clients with `ng-openapi`. Keep service-wide MikroORM wiring under `src/core/persistence/`. Prove integration and e2e against PostgreSQL with Testcontainers where the service owns persistence. Internationalize Angular user-facing text with `@angular/localize`. A TypeScript-only Nx workspace still uses this stack; missing plugins or projects are work to plan.
+## Stack at a glance
+
+| Area | Tools, libraries and frameworks | Use |
+| --- | --- | --- |
+| Workspace | Nx, pnpm | Monorepo and package management |
+| Language and quality | Strict TypeScript, ESLint, Prettier | Application code and workspace checks |
+| Frontend | Angular, `@angular/localize` | Applications and user-facing localization |
+| UI | `packages/frontend/design-system`, `packages/frontend/ui`, Storybook | Shared design tokens and primitive components |
+| Backend and persistence | NestJS, MikroORM, PostgreSQL | Microservices and relational persistence |
+| API contracts and clients | `@nestjs/swagger`, OpenAPI, `ng-openapi` | Generate service contracts and Angular clients |
+| Architecture | Typed `Result` contracts | Represent expected success and failure; reuse `packages/shared/arch` or an existing equivalent |
+| Testing | Nx project `test` targets, Testcontainers, Playwright | Unit tests, PostgreSQL integration tests, and browser e2e |
+| Documentation | Zensical, Python, `uv` | Workspace documentation under `docs/` |
+| Events | Redis transporter | Only when events are needed and the workspace has no broker |
+
+Vitest or Jest follows the runner already configured for each Nx project; do not introduce a second runner. `design-system` and `ui-ux-pro-max` are supporting skills for UI work, not runtime dependencies.
+
+Do not ask which framework or database to use. Reuse generated clients. Keep service-wide MikroORM wiring under `src/core/persistence/`. Prove integration and e2e against PostgreSQL with Testcontainers where the service owns persistence. A TypeScript-only Nx workspace still uses this stack; missing plugins or projects are work to plan.
 
 Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist. Decide the design system with the `design-system` skill. Keep `packages/frontend/ui` limited to primitive components. Frontend interface tasks use `ui-ux-pro-max` with `--stack angular`. If a required skill is missing, report the install command and pause. Angular modules compose with `provide-<module>.ts`. Pages live under `apps/<app>/src/app/pages/<page>/`. Nest and Angular feature code lives under `modules/<module>/`. Nest unit tests follow the project's Nx `test` target. Events follow `references/architecture/events.md`. Redis is the default broker only when a change needs events and the workspace has none. Workspace documentation uses Zensical in `docs/`. Follow `references/architecture/docs.md`. Do not create `packages/docs` or choose another generator.
 
