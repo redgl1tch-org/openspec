@@ -1,6 +1,6 @@
 # Nx workspace
 
-For impact analysis, inspect `nx.json`, pnpm workspace globs, project configuration and actual imports.
+## Layout
 
 ```text
 ├── nx.json
@@ -26,15 +26,23 @@ For impact analysis, inspect `nx.json`, pnpm workspace globs, project configurat
     └── shared/<package-name>/
 ```
 
-Pin Node and pnpm. Commit the lockfile, install with `pnpm install --frozen-lockfile` for verification and inherit strict TypeScript, ESLint and Prettier settings. When pnpm ignores native optional builds that a dependency needs, set explicit `pnpm.onlyBuiltDependencies` or `allowBuilds` entries in the workspace config instead of leaving silent install gaps.
+`docs/` is the Zensical workspace documentation project. It declares `platform:docs`, `type:docs` and `scope:shared`. Follow [docs.md](docs.md).
+
+## Inspection
+
+For impact analysis, inspect `nx.json`, pnpm workspace globs, project configuration and actual imports.
 
 Use `pnpm nx show projects` and `pnpm nx show project <name> --json` to confirm roots, targets and tags. Inspect the project graph and check consumers outside static imports, especially generated clients and events. Follow [events.md](events.md) for event consumers.
 
+## Tags
+
 Each project declares a platform (`platform:frontend`, `platform:backend`, `platform:shared`), a type (`type:app`, `type:microservice`, `type:library`) and a business scope (`scope:<business-context>` or `scope:shared`). Apply the [dependency rules](../conventions/dependencies.md).
 
-`docs/` is the Zensical workspace documentation project. It declares `platform:docs`, `type:docs` and `scope:shared`. Follow [docs.md](docs.md).
+## Toolchain
 
-## Scaffolding with Nx
+Pin Node and pnpm. Commit the lockfile, install with `pnpm install --frozen-lockfile` for verification and inherit strict TypeScript, ESLint and Prettier settings. When pnpm ignores native optional builds that a dependency needs, set explicit `pnpm.onlyBuiltDependencies` or `allowBuilds` entries in the workspace config instead of leaving silent install gaps.
+
+## Scaffolding
 
 Always use `pnpm nx g … --no-interactive`. Prefer these recipes, then complete the post-generate checklist. Generators fix layout and tags; they do not finish proxy, typecheck, e2e or Storybook runtime contracts.
 
@@ -68,7 +76,7 @@ pnpm nx g @nx/angular:application \
 
 `--backendProject=<service>` or Nest `--frontendProject=<app>` creates a proxy stub. Treat that as incomplete until the [frontend proxy rules](frontend.md) are applied. Pass explicit serve ports when defaults are occupied, for example `pnpm nx serve <app> --port=4300 --proxyConfig=apps/<app>/proxy.conf.mjs` and `PORT=3100 pnpm nx serve <service>`.
 
-### Post-generate checklist
+## Post-generate checklist
 
 1. Override Angular app `typecheck` so it does not rely on `tsc --build` project references to non-composite libs. Follow [typescript.md](../conventions/typescript.md).
 2. Replace JSON proxy stubs with an `.mjs` proxy that bypasses HTML navigations. Follow [frontend.md](frontend.md).
