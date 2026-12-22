@@ -1,8 +1,10 @@
 # NestJS verification
 
+Read when this change touches a backend service.
+
 ## Unit
 
-- Unit tests: use the NestJS project's Nx `test` target runner. Cover entity invariants, value objects, command effects and query results, including expected business failures. If that runner is Vitest, keep decorator metadata available so constructor injection resolves. When Vitest is the Nest runner, keep decorator metadata available with the transform this workspace already uses, such as `unplugin-swc`. Do not switch an existing Jest project to Vitest, or the reverse, unless this change's approved scope includes that migration.
+- Unit tests: use the NestJS project's Nx `test` target runner. Cover entity invariants, value objects, command effects and query results, including expected business failures. If that runner is Vitest, keep decorator metadata available with the transform this workspace already uses, such as `unplugin-swc`. Do not switch an existing Jest project to Vitest, or the reverse, unless this change's approved scope includes that migration.
 
 ## HTTP and Supertest
 

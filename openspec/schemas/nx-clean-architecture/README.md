@@ -69,9 +69,9 @@ openspec preset add nx-clean-architecture https://github.com/redgl1tch-org/opens
 
 ### Resolve guidance
 
-Resolve the installed schema directory with `openspec schema which nx-clean-architecture --json` and read `references/` relative to its `path`. `references/` is not loaded automatically. Read only the guides selected for the current change type, platform and task. If a required file is missing, report its path and pause the affected work.
+Resolve the installed schema directory with `openspec schema which nx-clean-architecture --json` and read `references/` relative to its `path`. `references/` is not loaded automatically. Read only the guides selected for the current change type, platform and task. `references/README.md` is a routing index for humans and agents that need the file list. If a required file is missing, report its path and pause the affected work.
 
-The full stack lives in consumer `openspec/config.yaml` `context`, or in the `nx-clean-architecture` preset. Schema instructions keep a short reminder and still assume that stack.
+The full stack lives in consumer `openspec/config.yaml` `context`, or in the `nx-clean-architecture` preset. Schema instructions assume that stack.
 
 ### Local overrides
 

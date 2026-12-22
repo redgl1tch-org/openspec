@@ -1,10 +1,12 @@
 # Workspace documentation
 
+Read when `docs/` is missing or this change may affect Zensical pages.
+
 ## Project
 
-Every consumer workspace documents itself in one Zensical Nx project named `docs` with root `docs/`. Do not create `packages/docs`. Do not choose MkDocs, VitePress, Docusaurus or another generator. Python, `uv` and Zensical stay inside `docs/`. The rest of the workspace stays on pnpm, Nx, Angular, NestJS, MikroORM and PostgreSQL.
+Every consumer workspace documents itself in one Zensical Nx project named `docs` with root `docs/`. Do not create `packages/docs`. Do not choose MkDocs, VitePress, Docusaurus or another generator. Python, `uv` and Zensical stay inside `docs/`.
 
-Inspect the workspace first. Cite whether `docs/` exists. If it is missing, create or reuse it in this change, including a backend-only change. Do not pick another generator.
+Inspect the workspace first. Cite whether `docs/` exists. If it is missing, create or reuse it in this change, including a backend-only change.
 
 Gitignore `site/`, `.venv/` and other generated Python or Zensical output. `package.json` exists so Nx and pnpm can discover the project. Scripts delegate to `uv` and `zensical`. Nx `serve` runs `zensical serve`. Nx `build` runs `zensical build`. Add `docs` to `pnpm-workspace.yaml`.
 
@@ -56,7 +58,7 @@ Write every page in English.
 - `docs/content/index.md`: site home. Point to workspace, apps and microservices.
 - `docs/content/workspace/`: monorepo setup, contribution, `packages/shared/*`, `packages/frontend/*`, `packages/backend/*`, design system and `packages/frontend/ui`.
 - `docs/content/apps/<app-name>/technical/`, `engineering/` and `product/`: architecture and consumed APIs; setup, tests and contribution; usage of that app.
-- `docs/content/microservices/<service-name>/technical/`, `engineering/` and `product/`: architecture, HTTP/OpenAPI, events and persistence; setup, tests and contribution; observable service behavior for a person who uses or integrates it.
+- `docs/content/microservices/<service-name>/technical/`, `engineering/` and `product/`: architecture, HTTP/OpenAPI, events and persistence; setup, tests and contribution; observable service behavior.
 
 Libraries have no product section. Document them under `docs/content/workspace/`, or in the technical section of the app or service that consumes them. Zensical navigation follows Workspace, then each app, then each microservice.
 

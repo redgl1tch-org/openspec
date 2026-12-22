@@ -1,5 +1,7 @@
 # Refactor
 
+Read when the proposal change type is `refactor`.
+
 ## Internal problem
 
 Identify the internal design problem, transformation and externally observable behavior to preserve.
@@ -14,4 +16,4 @@ Run or supply passing characterization tests before changing internals. Compare 
 
 ## Docs
 
-Cite whether `docs/` exists and create or reuse it when missing. A pure internal refactor may leave Zensical pages unchanged when observable behavior, public contracts and setup stay the same. Record that decision. If setup or documented architecture changes, update `docs/content/`. Follow `references/architecture/docs.md`.
+Cite whether `docs/` exists and create or reuse it when missing. A pure internal refactor may leave Zensical pages unchanged when observable behavior, public contracts and setup stay the same. Record that decision. If setup or documented architecture changes, update `docs/content/`. Follow [docs.md](../architecture/docs.md).

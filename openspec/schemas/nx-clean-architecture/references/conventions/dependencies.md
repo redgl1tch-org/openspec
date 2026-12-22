@@ -1,5 +1,7 @@
 # Dependency checks
 
+Read during impact analysis or when a new import edge is proposed.
+
 ## Tags and platforms
 
 Apply `@nx/enforce-module-boundaries` to the project's platform and type tags. No project imports an app or microservice. For workspace libraries:

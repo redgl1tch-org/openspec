@@ -5,7 +5,7 @@ import test from 'node:test';
 import { consumer, schema } from './consumer.mjs';
 
 const routes = {
-  proposal: ['change-types/bootstrap', 'change-types/feature', 'change-types/bugfix', 'change-types/refactor'],
+  proposal: [],
   impact: ['architecture/monorepo', 'architecture/packages', 'architecture/design-system', 'architecture/docs', 'architecture/events', 'conventions/dependencies'],
   'scope-approval': [],
   specs: [],
@@ -16,6 +16,8 @@ const routes = {
   'implementation-approval': [],
 };
 
+const changeTypeGuides = ['change-types/bootstrap', 'change-types/feature', 'change-types/bugfix', 'change-types/refactor'];
+
 test('rendered prompts route to guidance in the installed schema and preserve approval gates', t => {
   const { root, json, put } = consumer(t, 'routing');
   const prompts = {};
@@ -25,7 +27,10 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
     prompts[id] = rendered.instruction;
     contexts[id] = rendered.context;
     assert.equal(rendered.template.match(/^# /gm)?.length, 1, `${id} has one document title`);
-    if (keys.length > 0) {
+    if (id === 'proposal') {
+      assert.match(rendered.instruction, /openspec schema which nx-clean-architecture --json/);
+      assert.match(rendered.instruction, /references\/change-types\//);
+    } else if (keys.length > 0) {
       assert.match(rendered.instruction, /openspec schema which nx-clean-architecture --json/);
     }
     for (const key of keys) {
@@ -36,8 +41,13 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
     const file = id === 'specs' ? 'specs/customers/spec.md' : `${id}.md`;
     put(file, id === 'tasks' ? '- [ ] 1.1 Check routing\n' : rendered.template);
   }
+  for (const key of changeTypeGuides) {
+    const path = `references/${key}.md`;
+    assert.match(readFileSync(join(root, schema, path), 'utf8'), /^# .+\n[\s\S]*\S/);
+  }
+  assert.match(readFileSync(join(root, schema, 'references/README.md'), 'utf8'), /openspec schema which nx-clean-architecture --json/);
   assert.match(prompts.impact, /scope approval/i);
-  assert.match(prompts.impact, /Do not write scope-approval\.md/);
+  assert.match(prompts.impact, /Do not write `?scope-approval\.md`?/);
   assert.match(prompts['scope-approval'], /Do not self-approve/);
   assert.match(prompts['scope-approval'], /Never invent Approved by/);
   assert.match(prompts['scope-approval'], /gh api user --jq \.login/);
@@ -45,7 +55,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(prompts.specs, /scope-approval\.md/);
   assert.match(prompts.design, /scope-approval\.md/);
   assert.match(prompts.tasks, /implementation approval/i);
-  assert.match(prompts.tasks, /Do not write implementation-approval\.md/);
+  assert.match(prompts.tasks, /Do not write `?implementation-approval\.md`?/);
   assert.match(prompts['implementation-approval'], /Do not self-approve/);
   assert.match(prompts['implementation-approval'], /Never invent Approved by/);
   assert.match(prompts['implementation-approval'], /gh api user --jq \.login/);
@@ -56,13 +66,12 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(apply.instruction, /verification\.md/);
   assert.match(apply.instruction, /archive approval/i);
   assert.match(apply.instruction, /openspec schema which nx-clean-architecture --json/);
-  assert.match(apply.instruction, /Do not introduce another stack/);
+  assert.match(apply.instruction, /stack from project context/);
   assert.match(apply.context, /Angular applications/);
   assert.match(apply.context, /NestJS microservices/);
 
+  assert.match(prompts.proposal, /stack from project context/);
   for (const id of ['proposal', 'impact', 'design']) {
-    assert.match(prompts[id], /nx-clean-architecture stack from project context/);
-    assert.match(prompts[id], /Do not ask which\s+framework/);
     assert.match(contexts[id], /Angular applications/);
     assert.match(contexts[id], /NestJS microservices/);
     assert.match(contexts[id], /MikroORM/);
@@ -82,10 +91,8 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(prompts.specs, /WHEN or GIVEN/);
   assert.match(prompts.tasks, /Workflow follow-up/);
   assert.match(prompts.tasks, /final group is\s+for integration checks only/i);
-  assert.match(prompts.impact, /packages\/shared\/arch/);
-  assert.match(prompts.impact, /existing Result package|reusable Result|arch package/i);
-  assert.match(prompts.impact, /Do not propose packages\/shared\/result/);
-  assert.match(prompts.impact, /generated client/);
+  assert.match(prompts.impact, /Result packages/);
+  assert.match(prompts.impact, /generated clients/);
   assert.match(prompts.impact, /Do not copy example project names/);
   assert.match(prompts.impact, /packages\/frontend\/design-system/);
   assert.match(prompts.impact, /packages\/frontend\/ui/);
@@ -98,7 +105,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(prompts.design, /design-system/);
   assert.match(prompts.impact, /references\/architecture\/events\.md/);
   assert.match(prompts.design, /references\/architecture\/events\.md/);
-  assert.match(prompts.design, /Omit sections that do not apply/);
+  assert.match(prompts.design, /Omit empty sections/);
   const tdd = readFileSync(join(root, schema, 'references/testing/tdd.md'), 'utf8');
   const backend = readFileSync(join(root, schema, 'references/testing/backend.md'), 'utf8');
   const frontend = readFileSync(join(root, schema, 'references/architecture/frontend.md'), 'utf8');
@@ -124,7 +131,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   const packages = readFileSync(join(root, schema, 'references/architecture/packages.md'), 'utf8');
   const designSystem = readFileSync(join(root, schema, 'references/architecture/design-system.md'), 'utf8');
   const naming = readFileSync(join(root, schema, 'references/conventions/naming.md'), 'utf8');
-  assert.match(microservices, /workspace package/);
+  assert.match(packages, /workspace package/);
   assert.match(microservices, /modules\/<module>\//);
   assert.match(microservices, /core\/persistence\//);
   assert.match(microservices, /@nestjs\/swagger/);
@@ -134,7 +141,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(microservices, /setGlobalPrefix/);
   const bootstrap = readFileSync(join(root, schema, 'references/change-types/bootstrap.md'), 'utf8');
   assert.match(bootstrap, /\/docs/);
-  assert.match(bootstrap, /\/docs-json/);
+  assert.match(bootstrap, /microservices\.md/);
   assert.doesNotMatch(microservices, /domains\/<domain>\//);
   assert.match(packages, /packages\/shared\/arch/);
   assert.match(packages, /primitive/i);
@@ -175,9 +182,9 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(designSystem, /interaction and keyboard test/);
   assert.match(designSystem, /missing or is a stub/);
   assert.match(designSystem, /Dialog or Tabs/);
-  assert.match(prompts.impact, /minimum catalog from references\/architecture\/design-system\.md/);
-  assert.match(prompts.design, /minimum catalog from references\/architecture\/design-system\.md/);
-  assert.match(prompts.tasks, /minimum catalog from references\/architecture\/design-system\.md/);
+  assert.match(prompts.impact, /minimum catalog/);
+  assert.match(prompts.design, /minimum catalog/);
+  assert.match(prompts.tasks, /catalog from `references\/architecture\/design-system\.md`/);
   assert.match(naming, /@angular\/localize/);
   assert.match(frontend, /@angular\/localize/);
   assert.match(frontend, /modules\/<module>\//);
@@ -200,7 +207,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(designSystem, /noEmit: true/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 11$/m);
+  assert.match(schemaYaml, /^version: 12$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');
@@ -212,14 +219,11 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(events, /NestJS microservices/);
   assert.match(prompts.tasks, /ui-ux-pro-max/);
   assert.match(prompts.tasks, /packages\/frontend\/ui/);
-  assert.match(apply.instruction, /packages\/frontend\/design-system/);
-  assert.match(apply.instruction, /minimum catalog from references\/architecture\/design-system\.md/);
   assert.match(apply.instruction, /ui-ux-pro-max/);
   assert.match(apply.instruction, /Do not invent tokens or UI/);
   assert.match(apply.instruction, /bin\/check-change\.mjs/);
   assert.match(apply.instruction, /bin\/archive-change\.mjs/);
-  assert.match(apply.instruction, /docs\//);
-  assert.match(apply.instruction, /Zensical/);
+  assert.match(apply.instruction, /guides selected in `design\.md` and `verification\.md`/);
   assert.match(apply.context, /Zensical/);
 
   const archive = json('instructions', 'archive', '--change', 'routing');

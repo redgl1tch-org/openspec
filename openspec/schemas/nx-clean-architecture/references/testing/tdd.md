@@ -1,5 +1,7 @@
 # Test-first changes
 
+Read when writing tasks, verification or implementing a behavior change.
+
 ## Cycle
 
 1. RED: exercise the requested behavior through a public interface. Confirm the intended assertion fails, not test setup. Record the observation.

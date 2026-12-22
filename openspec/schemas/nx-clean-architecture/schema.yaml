@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 11
+version: 12
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -9,40 +9,18 @@ artifacts:
     description: Define intent, constraints and capabilities
     requires: []
     instruction: |
-      Select one change type for one objective, even when several projects participate.
-      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`
-      and read references relative to its `path`. Read only the matching guide:
-      - bootstrap: references/change-types/bootstrap.md
-      - feature: references/change-types/feature.md
-      - bugfix: references/change-types/bugfix.md
-      - refactor: references/change-types/refactor.md
-      If a required guide is missing, report its path and pause affected work.
-      Use the nx-clean-architecture stack from project context. Do not ask which
-      framework, ORM or database to use. Reuse existing matching projects. A missing
-      plugin or project is work to plan, not a reason to choose another stack.
-      Ask only about observable product behavior when the request is materially ambiguous.
-      Inspect the workspace, tool versions and existing behavior before proposing changes.
-      If this change creates an Angular application or extends one with new UI, the
-      workspace needs a decided design system and an Angular UI library first. Read
-      references/architecture/design-system.md. A backend-only change does not create
-      those libraries.
-      Cite whether docs/ exists. If it is missing, this change creates or reuses
-      the Zensical project at docs/. Read references/architecture/docs.md through
-      the matching change-type guide. Do not ask which documentation generator to use.
-      Write in English. Resolve routine choices using existing conventions. For a material
-      product ambiguity, explain why it matters, recommend an answer and wait for one decision.
-      Research existing specs before filling Capabilities: run `openspec list --specs`,
-      then `openspec show "<spec-id>" --type spec --json --no-scenarios` for related
-      capabilities, and read each relevant spec in full, including scenarios, with
-      `openspec show "<spec-id>" --type spec`. Append `--store "<id>"` only for a
-      registered standalone store. `openspec list` without `--specs` lists in-flight
-      changes, not specs. Name each new capability for a durable system behavior,
-      not the work in this change. Keep existing capability paths; use kebab-case
-      for new path segments. Reuse an existing capability's exact path instead of
-      introducing a near-duplicate name.
+      Select one change type for one objective: bootstrap, feature, bugfix or refactor.
+      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`.
+      Read only the matching guide under `references/change-types/`. If it is missing, report the path and pause.
+      Use the stack from project context. Inspect the workspace, tool versions and existing behavior. Reuse matching projects; a missing plugin or project is work to plan.
+      Ask only about materially ambiguous observable product behavior. Explain why it matters, recommend an answer and wait.
+      If this change creates or extends Angular UI, read `references/architecture/design-system.md`. A backend-only change does not create those libraries.
+      Cite whether `docs/` exists. If it is missing, this change creates or reuses the Zensical project at `docs/`. Read `references/architecture/docs.md` when `docs/` is missing or this change can affect pages.
+      Write in English.
+      Research specs before Capabilities: `openspec list --specs`, then `openspec show "<spec-id>" --type spec --json --no-scenarios` and full `openspec show "<spec-id>" --type spec` for related capabilities. Append `--store "<id>"` only for a registered standalone store. `openspec list` without `--specs` lists in-flight changes.
+      Name each new capability for a durable system behavior. Keep existing capability paths, use kebab-case for new segments, and reuse exact paths.
       Flag breaking changes with BREAKING. Keep implementation choices out of this document.
-      When no specification-level behavior changes, explain why, set skip_specs: true
-      in the change's .openspec.yaml and create no delta files. Never invent a requirement.
+      When no specification-level behavior changes, explain why, set `skip_specs: true` in `.openspec.yaml` and create no delta files. Never invent a requirement.
 
   - id: impact
     generates: impact.md
@@ -50,41 +28,18 @@ artifacts:
     description: Identify direct changes and downstream consumers
     requires: [proposal]
     instruction: |
-      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`
-      and read references relative to its `path`:
-      references/architecture/monorepo.md, references/architecture/packages.md,
-      references/architecture/design-system.md, references/architecture/docs.md,
-      references/architecture/events.md
-      and references/conventions/dependencies.md.
-      Report missing paths and pause affected work.
-      Use the nx-clean-architecture stack from project context. Do not ask which
-      framework, ORM or database to use.
-      Inspect the Nx graph and actual code. Separate projects that need edits from
-      verification-only consumers. Include HTTP and event consumers even if Nx has no edge.
-      When this change publishes or consumes events, read references/architecture/events.md.
-      Cite workspace evidence for each project: it exists or it does not. Reuse an
-      existing packages/shared/arch package, another existing Result package, and
-      an existing generated client. Propose packages/shared/arch only when this
-      change needs Result or another generic primitive and no reusable arch or
-      Result package exists. Do not propose packages/shared/result. Propose a
-      generated client only when a frontend in this change consumes that HTTP
-      service. Do not copy example project names or tags as if they were
-      discovered in the workspace.
-      If this change creates an Angular application or extends one with new UI, cite
-      whether packages/frontend/design-system and packages/frontend/ui exist.
-      Reuse them when present. If either is missing, include it in this change.
-      Keep packages/frontend/ui limited to primitive components and include the
-      minimum catalog from references/architecture/design-system.md. Do not plan
-      the Angular application UI before those libraries and that catalog. Place pages under
-      apps/<app>/src/app/pages/<page>/ and feature code under modules/.
-      Cite whether docs/ exists. Reuse it when present. If it is missing, include
-      the Zensical project at docs/ in this change. Follow references/architecture/docs.md.
-      Do not propose packages/docs or another generator. When this change touches
-      an app, a microservice or the workspace, assess whether Zensical pages must change.
-      Identify contract and data risks. Resolve material product ambiguities one
-      question at a time.
-      Present proposal.md and impact.md and stop for scope approval before drafting further.
-      Do not write scope-approval.md until a human explicitly approves the scope.
+      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`.
+      Always read `references/architecture/monorepo.md`, `references/architecture/packages.md` and `references/conventions/dependencies.md`.
+      Read `references/architecture/design-system.md` only when this change creates or extends Angular UI.
+      Read `references/architecture/docs.md` when `docs/` is missing or this change touches an app, microservice, shared library, design system or workspace setup.
+      Read `references/architecture/events.md` only when this change publishes or consumes events.
+      If a required file is missing, report the path and pause.
+      Inspect the Nx graph and actual code. Separate edit projects from verification-only consumers. Include HTTP and event consumers even if Nx has no edge.
+      Cite whether each named project exists. Reuse existing Result packages and generated clients per `packages.md`. Do not copy example project names as discovered workspace facts.
+      If Angular UI is in scope, cite whether `packages/frontend/design-system` and `packages/frontend/ui` exist, include any missing library, and do not plan application UI before those libraries and the minimum catalog.
+      Cite whether `docs/` exists. If it is missing, include the Zensical project at `docs/`. Do not propose `packages/docs`.
+      Identify contract and data risks. Resolve material product ambiguities one question at a time.
+      Present `proposal.md` and `impact.md` and stop for scope approval. Do not write `scope-approval.md` until a human explicitly approves the scope.
 
   - id: scope-approval
     generates: scope-approval.md
@@ -92,16 +47,12 @@ artifacts:
     description: Record explicit human approval of proposal and impact
     requires: [proposal, impact]
     instruction: |
-      Write this file only after a human explicitly approves the scope in proposal.md
-      and impact.md. If that approval is missing, present those artifacts and stop.
-      Do not self-approve. The agent is not an approver.
-      After that approval, resolve the GitHub login with `gh api user --jq .login`
-      and write that login in Approved by. Do not ask the human for the name.
-      If `gh` is missing, unauthenticated, or the login is empty, ask the human
-      for the name and stop. Never invent Approved by.
-      Record Decision: approved, that login, a short summary of the approved
-      scope, the date, and an empty Renewal section unless scope was renewed.
-      File existence is not consent. Later artifacts stay blocked until this file exists.
+      Write this file only after a human explicitly approves `proposal.md` and `impact.md`. If that approval is missing, present those artifacts and stop.
+      Do not self-approve. The agent is not an approver. File existence is not consent.
+      After approval, resolve the GitHub login with `gh api user --jq .login` and write it in Approved by. Do not ask the human for the name.
+      If `gh` is missing, unauthenticated, or the login is empty, ask the human for the name and stop. Never invent Approved by.
+      Record Decision: approved, that login, a short scope summary, the date, and an empty Renewal section unless scope was renewed.
+      Later artifacts stay blocked until this file exists.
 
   - id: specs
     generates: "specs/**/spec.md"
@@ -109,30 +60,22 @@ artifacts:
     description: Specify observable changes per capability
     requires: [scope-approval]
     instruction: |
-      Confirm scope-approval.md exists and records a human approver. If it is missing,
-      stop. Write one native delta per changed capability
-      at specs/<capability-path>/spec.md. Preserve the proposal's exact capability paths.
-      Run `openspec list --specs` to confirm a modified capability path before writing
-      the delta. Do not move or rename the capability.
-      Keep only applicable sections. Describe behavior, not implementation. Do not
-      rename requirements for local IDs.
-      Format requirements:
-      - Each requirement: `### Requirement: <name>` followed by description
-      - Use SHALL or MUST for normative requirements
-      - Each scenario: `#### Scenario: <name>` with exactly four hashtags
+      Confirm `scope-approval.md` exists and records a human approver. If it is missing, stop.
+      Write one native delta per changed capability at `specs/<capability-path>/spec.md`. Preserve the proposal's exact capability paths.
+      Run `openspec list --specs` to confirm a modified capability path before writing the delta. Do not move or rename the capability.
+      Describe behavior, not implementation. Keep only applicable sections. Do not rename requirements for local IDs.
+      Format:
+      - `### Requirement: <name>` then the description
+      - Use SHALL or MUST
+      - `#### Scenario: <name>` with exactly four hashtags
       - Every added or modified requirement MUST have at least one scenario
       - Every scenario MUST have a WHEN or GIVEN step and a THEN step
-      - Keep each ADDED requirement description to 500 characters or fewer; put
-        examples and edge cases in scenarios
-      New capabilities only: the first section is `## Purpose`, one or two sentences
-      of 50+ characters. Do not add `## Purpose` to a delta for an existing capability.
-      To change an existing Purpose, edit
-      `<planningHome.root>/openspec/specs/<capability-path>/spec.md`. Use
-      `planningHome.root` from the `openspec instructions ... --json` response.
-      MODIFIED requirements: copy the entire requirement block from the main spec,
-      then edit it. Include the complete updated requirement and all retained scenarios.
-      REMOVED requirements need Reason and Migration. RENAMED requirements use FROM: and TO:.
-      If the proposal lists no capabilities and skip_specs is not set, revisit the proposal.
+      - Keep each ADDED requirement description to 500 characters or fewer; put examples in scenarios
+      New capabilities only: first section is `## Purpose`, one or two sentences of 50+ characters. Do not add Purpose to a delta for an existing capability.
+      To change an existing Purpose, edit `<planningHome.root>/openspec/specs/<capability-path>/spec.md`. Use `planningHome.root` from `openspec instructions ... --json`.
+      MODIFIED: copy the entire requirement block from the main spec, then edit it, including retained scenarios.
+      REMOVED needs Reason and Migration. RENAMED uses FROM: and TO:.
+      If the proposal lists no capabilities and `skip_specs` is not set, revisit the proposal.
 
   - id: design
     generates: design.md
@@ -140,37 +83,24 @@ artifacts:
     description: Define layer boundaries, decisions and trade-offs
     requires: [scope-approval, specs]
     instruction: |
-      Confirm scope-approval.md exists and records a human approver, even when specs
-      were skipped. If it is missing, stop. Inspect existing
-      implementations. Cover every impacted project, including verification-only consumers.
-      Use the nx-clean-architecture stack from project context. Do not ask which
-      framework, ORM or database to use.
-      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`
-      and record relevant paths relative to its `path`:
-      - Frontend applications: references/architecture/frontend.md
-      - Design system and UI library: references/architecture/design-system.md
-      - Backend services: references/architecture/microservices.md
-      - Libraries and generated clients: references/architecture/packages.md
-      - Workspace documentation: references/architecture/docs.md
-      - Events: references/architecture/events.md
-      - TypeScript code: references/conventions/typescript.md and references/conventions/naming.md
-      - Failure paths: references/conventions/error-handling.md
-      Read each selected guide. Report missing paths and pause affected work.
-      When this change creates or extends Angular UI, record the decided design
-      system, the primitive UI library that consumes it including the minimum catalog from references/architecture/design-system.md, and that
-      applications import those primitives. Record pages under apps/<app>/src/app/pages/<page>/
-      and modules under modules/<module>/ with provide-<module>.ts. If a required
-      skill is missing, report its install command and pause.
-      Record whether docs/ is reused or created, the Zensical layout under
-      docs/content/, and which pages this change updates or leaves unchanged.
-      For an architectural conflict, explain the impact and propose the smallest compatible
-      change. Record alternatives and deviations. Omit irrelevant sections.
+      Confirm `scope-approval.md` exists and records a human approver, even when specs were skipped. If it is missing, stop.
+      Inspect existing implementations. Cover every impacted project, including verification-only consumers.
+      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`. Record selected reference paths in Context.
+      Read only the guides this change needs:
+      - Angular UI: `references/architecture/frontend.md` and `references/architecture/design-system.md`
+      - NestJS services: `references/architecture/microservices.md`
+      - Libraries, contracts or generated clients: `references/architecture/packages.md`
+      - `docs/` missing or pages may change: `references/architecture/docs.md`
+      - Events published or consumed: `references/architecture/events.md`
+      - New or changed TypeScript use cases: `references/conventions/typescript.md` and `references/conventions/naming.md`
+      - Failure paths: `references/conventions/error-handling.md`
+      If a selected guide is missing, report the path and pause.
+      When Angular UI is in scope, record the decided design system, the UI library and minimum catalog, that applications import those primitives, pages under `apps/<app>/src/app/pages/<page>/`, and modules under `modules/<module>/` with `provide-<module>.ts`. If a required skill is missing, report its install command and pause.
+      Record whether `docs/` is reused or created and which pages this change updates or leaves unchanged.
+      For an architectural conflict, propose the smallest compatible change. Record alternatives and deviations.
       Always write Context, Architecture, Affected Components, Decisions, and Risks and Trade-offs.
-      Write Domain Model, Use Cases, Data Flow, API Design, Persistence Design, Design System,
-      State Management, Error Handling and Migration Strategy only when that change needs them.
-      Bootstrap records layout, tags and targets. Feature covers the applicable flow across touched
-      projects. Bugfix covers cause, public boundary and regression. Refactor covers preserved
-      behavior and the internal change. Omit sections that do not apply. Do not invent empty sections.
+      Write Domain Model, Use Cases, Data Flow, API Design, Persistence Design, Design System, Documentation, State Management, Error Handling and Migration Strategy only when that change needs them.
+      Bootstrap records layout, tags and targets. Feature covers the applicable flow. Bugfix covers cause, public boundary and regression. Refactor covers preserved behavior and the internal change. Omit empty sections.
 
   - id: verification
     generates: verification.md
@@ -178,16 +108,14 @@ artifacts:
     description: Plan checks before coding and capture actual outcomes during execution
     requires: [specs, design]
     instruction: |
-      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`
-      and read references relative to its `path`: references/testing/tdd.md and
-      references/testing/quality-gates.md. Add references/testing/frontend.md when
-      this change touches a frontend application and references/testing/backend.md
-      when this change touches a backend service. Add references/architecture/docs.md when this change creates docs/ or
-      updates Zensical pages. Record selected paths.
-      If a required file is missing, report the path and pause affected work.
-      Trace each check to a scenario or preserved behavior. Include success, failure
-      and boundary cases. Confirm project targets exist. Record expected outcomes
-      separately from actual results. Start at PENDING and never invent evidence.
+      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`.
+      Always read `references/testing/tdd.md` and `references/testing/quality-gates.md`.
+      Add `references/testing/frontend.md` when this change touches a frontend application.
+      Add `references/testing/backend.md` when this change touches a backend service.
+      Add `references/architecture/docs.md` when this change creates `docs/` or updates Zensical pages.
+      Record selected paths. If a required file is missing, report the path and pause.
+      Trace each check to a scenario or preserved behavior. Include success, failure and boundary cases. Confirm project targets exist.
+      Record expected outcomes separately from actual results. Start at PENDING. Never invent evidence.
 
   - id: tasks
     generates: tasks.md
@@ -195,31 +123,15 @@ artifacts:
     description: Order test-first work by project and feature
     requires: [design, verification]
     instruction: |
-      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`
-      and read references/testing/tdd.md relative to its `path`.
-      If unavailable, report its path and pause affected work.
-      Group numbered checkboxes by project and feature. Give each a stable ID,
-      requirement or technical justification, prerequisites and a check for completion.
-      Each tracked task MUST state how to verify completion. Put that verification
-      in the checkbox description. Plan RED, GREEN and REFACTOR per behavior.
-      Each task group MUST land the tests and documentation its own work calls for.
-      When this change creates docs/ or updates Zensical pages, put those
-      docs/content edits in the same groups as the work that caused them.
-      Include the docs build check. Do not collect documentation into a final group.
-      Do not collect testing or documentation into a final group. A final group is
-      for integration checks only. Include affected consumers, client regeneration
-      and final evidence where relevant. Resolve traceability gaps.
-      If the requested workflow includes archive, preserve those steps as plain
-      bullets in an optional `## Workflow follow-up` section. Those bullets are
-      outside tracked task progress.
-      When this change creates or extends Angular UI, order tasks so the design
-      system comes first, then packages/frontend/ui with the minimum catalog from references/architecture/design-system.md, then the application.
-      Interface tasks use the ui-ux-pro-max skill with --stack angular and the
-      decided design system. If that skill is missing, report
-      npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy
-      and pause.
-      Present all applicable artifacts and stop for implementation approval.
-      Do not write implementation-approval.md until a human explicitly approves the plan.
+      Resolve this schema directory with `openspec schema which nx-clean-architecture --json` and read `references/testing/tdd.md`. If it is missing, report the path and pause.
+      Group numbered checkboxes by project and feature. Give each a stable ID, requirement or technical justification, prerequisites and a completion check in the checkbox description.
+      Plan RED, GREEN and REFACTOR per behavior. Each task group lands the tests and documentation its own work calls for.
+      When this change creates `docs/` or updates Zensical pages, put those `docs/content` edits in the same groups as the work that caused them, including the docs build check.
+      A final group is for integration checks only. Include affected consumers, client regeneration and final evidence where relevant. Resolve traceability gaps.
+      If the requested workflow includes archive, keep those steps as plain bullets in `## Workflow follow-up`. Those bullets are outside tracked progress.
+      When this change creates or extends Angular UI, order tasks so the design system comes first, then `packages/frontend/ui` with the catalog from `references/architecture/design-system.md`, then the application.
+      Interface tasks use `ui-ux-pro-max` with `--stack angular` and the decided design system. If that skill is missing, report `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy` and pause.
+      Present all applicable artifacts and stop for implementation approval. Do not write `implementation-approval.md` until a human explicitly approves the plan.
 
   - id: implementation-approval
     generates: implementation-approval.md
@@ -227,56 +139,30 @@ artifacts:
     description: Record explicit human approval of the implementation plan
     requires: [tasks]
     instruction: |
-      Write this file only after a human explicitly approves the plan in design.md,
-      verification.md and tasks.md. If that approval is missing, present those
-      artifacts and stop. Do not self-approve. The agent is not an approver.
-      After that approval, resolve the GitHub login with `gh api user --jq .login`
-      and write that login in Approved by. Do not ask the human for the name.
-      If `gh` is missing, unauthenticated, or the login is empty, ask the human
-      for the name and stop. Never invent Approved by.
-      Record Decision: approved, that login, a short summary
-      of the approved plan, the date, and an empty Renewal section unless the plan
-      was renewed. File existence is not consent. Apply stays blocked until this file exists.
+      Write this file only after a human explicitly approves `design.md`, `verification.md` and `tasks.md`. If that approval is missing, present those artifacts and stop.
+      Do not self-approve. The agent is not an approver. File existence is not consent.
+      After approval, resolve the GitHub login with `gh api user --jq .login` and write it in Approved by. Do not ask the human for the name.
+      If `gh` is missing, unauthenticated, or the login is empty, ask the human for the name and stop. Never invent Approved by.
+      Record Decision: approved, that login, a short plan summary, the date, and an empty Renewal section unless the plan was renewed.
+      Apply stays blocked until this file exists.
 
 apply:
   requires: [proposal, impact, scope-approval, specs, design, verification, tasks, implementation-approval]
   tracks: tasks.md
   instruction: |
-    Confirm implementation-approval.md exists and records a human approver; file
-    existence is not consent. Do not start apply if that file is missing.
+    Confirm `implementation-approval.md` exists and records a human approver. File existence is not consent. Do not start apply if that file is missing.
     Resolve this schema directory with `openspec schema which nx-clean-architecture --json`.
-    Run `node <path>/bin/check-change.mjs --change <id>` before writing code.
-    If that check fails, stop and repair the approval files. Do not start apply.
-    Use the nx-clean-architecture stack from project context. Do not introduce another stack.
-    Do not create or extend an Angular application UI before
-    packages/frontend/design-system and packages/frontend/ui exist.
-    Keep packages/frontend/ui limited to primitive components and include the
-    minimum catalog from references/architecture/design-system.md. Place pages
-    under apps/<app>/src/app/pages/<page>/ and feature code under modules/<module>/.
-    When scaffolding projects, follow references/architecture/monorepo.md recipes
-    and complete the post-generate checklist before claiming targets are ready.
-    Reuse packages/shared/arch when Result or another generic primitive is needed.
-    Do not create packages/shared/result.
-    If docs/ is missing, create or reuse the Zensical project at docs/ before
-    claiming the workspace layout is complete. Do not introduce another
-    documentation generator. Update docs/content when the approved plan requires
-    it. Run the docs build recorded in verification.md.
+    Run `node <path>/bin/check-change.mjs --change <id>` before writing code. If that check fails, stop and repair the approval files.
+    Use the stack from project context. Follow the approved plan.
+    If scaffolding is required, follow `references/architecture/monorepo.md` and finish its post-generate checklist before claiming targets are ready.
     Read the artifacts, select the next unblocked task and inspect existing code.
-    Load only the guides selected in design.md and verification.md for this task,
-    relative to that path. Report missing paths and pause affected work.
+    Load only the guides selected in `design.md` and `verification.md` for this task, relative to that schema path. If a required file is missing, report the path and pause.
     Use RED, GREEN and REFACTOR for each behavior change.
-    Frontend interface tasks use the ui-ux-pro-max skill with --stack angular and
-    the decided design system. If a required skill is missing, report its install
-    command and pause. Do not invent tokens or UI.
+    Frontend interface tasks use `ui-ux-pro-max` with `--stack angular` and the decided design system. If a required skill is missing, report its install command and pause. Do not invent tokens or UI.
     Do not expand scope, introduce unnecessary dependencies or copy existing violations.
-    Explain architectural deviations in design.md and propose a minimal compatible fix.
-    Reuse contracts and preserve unrelated changes. Record actual results in verification.md
-    before checking a task in tasks.md. Continue without requesting per-file approval.
-    On a scope change, update affected artifacts, reopen invalidated work and retain valid
-    evidence. For material decisions ask one focused question, wait for renewed human
-    approval, and update implementation-approval.md before continuing. Do not self-approve.
-    Stop affected work on unsafe operations or blockers. Never weaken checks, suppress errors
-    or claim completion while mandatory evidence is missing. Present final results and
-    stop for archive approval. Do not archive automatically.
-    After a human approves archive, run `node <path>/bin/archive-change.mjs --change <id>`.
-    Do not use `openspec archive --yes` as the close path for this schema.
+    Explain architectural deviations in `design.md` and propose a minimal compatible fix.
+    Reuse contracts and preserve unrelated changes. Record actual results in `verification.md` before checking a task in `tasks.md`. Continue without requesting per-file approval.
+    On a scope change, update affected artifacts, reopen invalidated work and retain valid evidence. For material decisions ask one focused question, wait for renewed human approval, and update `implementation-approval.md` before continuing. Do not self-approve.
+    Stop affected work on unsafe operations or blockers. Never weaken checks, suppress errors or claim completion while mandatory evidence is missing.
+    Present final results and stop for archive approval. Do not archive automatically.
+    After a human approves archive, run `node <path>/bin/archive-change.mjs --change <id>`. Do not use `openspec archive --yes` as the close path for this schema.

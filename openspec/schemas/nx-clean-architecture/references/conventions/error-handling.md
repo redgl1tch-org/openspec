@@ -1,10 +1,12 @@
 # Failure boundaries
 
+Read when a use case, HTTP adapter, facade or atomic write can fail.
+
 For each operation distinguish expected business failures from unexpected technical exceptions.
 
 ## Result in inner layers
 
-- Return a typed `Result` with the applicable business errors. Keep HTTP codes and presentation messages outside the inner layers. Reuse an existing `packages/shared/arch` package or another Result package. Whether to add `packages/shared/arch` is an impact decision based on real consumers, not a textual requirement of this contract. Do not create `packages/shared/result`.
+- Return a typed `Result` with the applicable business errors. Keep HTTP codes and presentation messages outside the inner layers. Reuse an existing `packages/shared/arch` package or another Result package. Whether to add `packages/shared/arch` is an impact decision based on real consumers. Do not create `packages/shared/result`.
 
 ## NestJS
 

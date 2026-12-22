@@ -1,9 +1,11 @@
 # TypeScript and use cases
 
+Read when creating or changing TypeScript use cases, compiler settings, or Angular/Nx typecheck targets.
+
 ## Use-case contract
 
 - One folder and one implementation file per use case. Commands change state (`.cmd.ts`); queries read it (`.qry.ts`). Colocated tests do not count toward this limit.
-- Define `<UseCase>Input` and `<UseCase>Output` in that file. The sole public operation is `exec`, e.g. `exec(input: CreateCustomerInput): Promise<Result<CreateCustomerOutput, BusinessError>>`. The `Result` type is this contract. Reuse an existing `packages/shared/arch` package or another Result package. Creating `packages/shared/arch` is an impact decision, not part of this signature. Do not create `packages/shared/result`.
+- Define `<UseCase>Input` and `<UseCase>Output` in that file. The sole public operation is `exec`, e.g. `exec(input: CreateCustomerInput): Promise<Result<CreateCustomerOutput, BusinessError>>`. Reuse an existing `packages/shared/arch` package or another Result package. Creating `packages/shared/arch` is an impact decision. Do not create `packages/shared/result`.
 - Inject dependencies by constructor into a plain TypeScript class. Orchestrate domain behavior via contracts and platform-independent primitives. No decorators, containers, concrete repositories, navigation, UI, reactive state, HTTP or ORM.
 
 ## Compiler

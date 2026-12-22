@@ -1,5 +1,7 @@
 # Events
 
+Read only when this change publishes or consumes events.
+
 ## When to use
 
 HTTP remains the request/response contract. Use events only for asynchronous collaboration between bounded contexts or services.
@@ -8,7 +10,7 @@ HTTP remains the request/response contract. Use events only for asynchronous col
 
 Inspect the workspace first. If a broker already exists, reuse it. Do not introduce a second broker.
 
-If this change needs events and the workspace has no broker, plan Redis with the NestJS microservices Redis transporter. Record that choice in design.md. A backend change with no asynchronous consumers does not add Redis.
+If this change needs events and the workspace has no broker, plan Redis with the NestJS microservices Redis transporter. Record that choice in `design.md`. A backend change with no asynchronous consumers does not add Redis.
 
 ## Payload
 

@@ -1,13 +1,13 @@
 # Spec Delta
 
 ## Purpose
-<!-- New capabilities only: one or two sentences (50+ characters) on what this capability is for. Delete this section for an existing capability. -->
+<!-- New capabilities only: one or two sentences (50+ characters). Delete this section for an existing capability. -->
 
-<!-- Keep only applicable operations. Repeat requirements and scenarios as needed. -->
 ## ADDED Requirements
+<!-- Keep only applicable operations. Repeat requirements and scenarios as needed. -->
 
 ### Requirement: <!-- requirement name -->
-<!-- State one observable guarantee with SHALL or MUST. Keep this description to 500 characters or fewer. -->
+<!-- One observable guarantee with SHALL or MUST. Keep this description to 500 characters or fewer. -->
 
 #### Scenario: <!-- scenario name -->
 - **GIVEN** <!-- optional precondition -->
@@ -16,10 +16,10 @@
 - **AND** <!-- additional observable effect, if any -->
 
 ## MODIFIED Requirements
-<!-- Preserve the exact name. Copy the entire existing requirement block, then edit it. Include the full updated requirement and all retained scenarios. -->
+<!-- Preserve the exact name. Copy the entire existing requirement block, then edit it, including retained scenarios. -->
 
 ## REMOVED Requirements
-<!-- Use the original requirement heading followed by **Reason** and **Migration**. -->
+<!-- Original requirement heading followed by **Reason** and **Migration**. -->
 
 ## RENAMED Requirements
-<!-- For name-only changes use FROM: and TO: with the exact requirement headings. -->
+<!-- Name-only changes: FROM: and TO: with the exact requirement headings. -->

@@ -1,10 +1,10 @@
 # Quality gates
 
-## Baseline and targets
-
-Record the actual Git baseline and include all changed inputs. Confirm configured targets before running the applicable checks:
+Read when planning or closing verification.
 
 ## Commands
+
+Confirm configured targets before running the applicable checks. Record the actual Git baseline and include all changed inputs.
 
 ```sh
 pnpm nx affected -t lint typecheck test build
@@ -18,9 +18,9 @@ Compare selected tasks with `impact.md`. Explicitly run omitted required consume
 
 ## Platform confirmations
 
-For Angular apps, confirm `typecheck` is the overridden `tsc --noEmit` target from [typescript.md](../conventions/typescript.md), not a broken `tsc --build` after `@nx/js:typescript-sync`. For `packages/frontend/ui`, confirm peer declarations (`tslib`, router when used) and that Storybook/build-storybook succeed with stories rendering. When this change creates or extends Angular UI, confirm the minimum catalog from [design-system.md](../architecture/design-system.md) is present and complete. A missing catalog primitive is not PASSED. For e2e, confirm the suite starts API + PostgreSQL + proxied web, not only the frontend serve target.
+For Angular apps, confirm `typecheck` is the overridden `tsc --noEmit` target from [typescript.md](../conventions/typescript.md). For `packages/frontend/ui`, confirm peer declarations and that Storybook/build-storybook succeed with stories rendering. When this change creates or extends Angular UI, confirm the minimum catalog from [design-system.md](../architecture/design-system.md) is present and complete. A missing catalog primitive is not PASSED. For e2e, confirm the suite starts API + PostgreSQL + proxied web.
 
-When this change creates `docs/` or updates Zensical pages, run `pnpm nx build docs`, or the project's actual `build` target if the workspace named it differently. Confirm that target exists. Name the `docs/content/` paths that had to change. Missing `uv`, Python, Zensical or the `build` target is `BLOCKED`. A failed build is `FAILED`. If documentation was assessed and left unchanged, record `NOT_APPLICABLE` with the reason. Do not invent a successful docs build.
+When this change creates `docs/` or updates Zensical pages, run `pnpm nx build docs`, or the project's actual `build` target. Follow [docs.md](../architecture/docs.md) for BLOCKED, FAILED and NOT_APPLICABLE recording.
 
 ## Close
 

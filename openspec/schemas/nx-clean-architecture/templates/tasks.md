@@ -1,11 +1,9 @@
 # Tasks
 
 <!-- Order groups by dependencies. Repeat per behavior. Keep stable IDs when reordering.
-     Replace each comment with an action, prerequisites, requirement or reason, and completion check.
+     Each checkbox is an action with prerequisites, a requirement or reason, and a completion check.
      Each group lands the tests and documentation its own work calls for.
-     When docs/content pages change, land those edits in the same group as the work that caused them.
-     A final group is for integration checks only.
-     For justified TDD exceptions specify the alternative proof. -->
+     A final group is for integration checks only. -->
 
 ## 1. <!-- Nx project / domain / layer / feature -->
 
@@ -15,7 +13,7 @@
 
 ## 2. <!-- Integration checks -->
 
-<!-- Add numbered tasks only for checks that span earlier groups. Do not defer tests or docs an earlier group owed. -->
+<!-- Numbered tasks only for checks that span earlier groups. Do not defer tests or docs an earlier group owed. -->
 
 ## Workflow follow-up
 

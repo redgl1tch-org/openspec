@@ -1,5 +1,7 @@
 # NestJS microservices
 
+Read when this change creates or touches a NestJS service, OpenAPI runtime, or MikroORM persistence.
+
 ## Layout
 
 Keep each service independently deployable. Use the following layout as needed, excluding tests. Group feature code under `modules/`, not `domains/`. Keep the inner DDD layer named `domain/`.
@@ -37,14 +39,14 @@ microservices/<service-name>/src/
 
 ## Domain
 
-- Keep `domain/` flat and framework-free. Entity classes enforce invariants. Use value objects for concepts with their own rules, abstract classes with abstract methods for repositories and typed business errors. Follow the [use-case contract](../conventions/typescript.md).
+- Keep `domain/` flat and framework-free. Entity classes enforce invariants. Use value objects for concepts with their own rules, abstract classes with abstract methods for repositories and typed business errors. Follow [typescript.md](../conventions/typescript.md).
 
 ## HTTP and OpenAPI
 
 - Each HTTP operation has exactly two implementation files. One controller exposes one endpoint and invokes one use case. Convert inputs and map results without business logic or repository access. Keep request and response DTOs, `class-validator`, optional `class-transformer` transformations and OpenAPI metadata in the DTO file.
-- Generate OpenAPI from NestJS with `@nestjs/swagger`. If generation cannot resolve a workspace package, register that package path for the generator. Prefer a compiled Nest entry for generation over ad-hoc `tsx`. Verify compatibility before regenerating Angular clients with `ng-openapi`. Never export DTO classes to the frontend. Follow [packages.md](packages.md).
+- Generate OpenAPI from NestJS with `@nestjs/swagger`. Follow [packages.md](packages.md) for compiled generation and client pitfalls. Never export DTO classes to the frontend.
 - Outside production, serve Swagger UI at `/docs` and the OpenAPI JSON at `/docs-json`. Mount them in `main.ts` with `SwaggerModule.setup('docs', …)` after the Nest app is created and before `listen`. Treat unset `NODE_ENV` as non-production. When `NODE_ENV` is `production`, do not call `SwaggerModule.setup`; `GET /docs` and `GET /docs-json` return 404. If the service uses `setGlobalPrefix`, mount Swagger outside that prefix so the paths stay `/docs` and `/docs-json`. Serve the same OpenAPI document generated for clients. Runtime Swagger does not replace the compiled generation target. Do not add `/docs` to a module controller or to the service OpenAPI paths.
-- A change that touches a NestJS service mounts these routes when they are missing. Do not require a separate bootstrap change.
+- A change that touches a NestJS service mounts these routes when they are missing.
 
 ## Module persistence
 
@@ -56,7 +58,7 @@ microservices/<service-name>/src/
 
 ## Transactions and RequestContext
 
-- Isolate the persistence context per request. `RequestContext` forks the EntityManager; assert request isolation, not identity equality with the root EM. Express atomic operations through an ORM-independent boundary. A failed `Result` returns normally: explicitly prevent commits for business failures **and** technical exceptions. Verify both against PostgreSQL.
+- Isolate the persistence context per request. `RequestContext` forks the EntityManager; assert request isolation, not identity equality with the root EM. Express atomic operations through an ORM-independent boundary. A failed `Result` returns normally: explicitly prevent commits for business failures and technical exceptions. Verify both against PostgreSQL.
 
 ## Migrations and service boundaries
 

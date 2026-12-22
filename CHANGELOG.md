@@ -1,9 +1,10 @@
 # Changelog
 
-Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `11`.
+Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `12`.
 
 ## Unreleased
 
+- Align `nx-clean-architecture` with schema revision `12`. Artifact instructions and templates are shorter. References stay on demand, with conditional routing and `references/README.md` as the index. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `11`. `packages/frontend/ui` includes a minimum primitive catalog: Button, Link, Card, Input, Textarea, Select, Checkbox, Radio and Alert. Creating or extending Angular UI fills missing catalog primitives before application screens. `references/architecture/design-system.md` owns the catalog.
 - Align `nx-clean-architecture` with schema revision `10`. NestJS microservices serve Swagger UI at `/docs` and OpenAPI JSON at `/docs-json` outside production. Production does not mount those routes. Compiled OpenAPI generation for Angular clients is unchanged.
 - Align `nx-clean-architecture` with schema revision `9`. Record concrete `pnpm nx g` scaffolding recipes and a post-generate checklist for Angular typecheck overrides, HTML proxy bypass, Playwright without the Nx `.mts` preset, Storybook emit outside `src`, MikroORM `forRootAsync`, and OpenAPI/`ng-openapi` generation pitfalls learned from the first NEXUS slice.

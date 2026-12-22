@@ -1,5 +1,7 @@
 # Nx workspace
 
+Read for impact analysis, project tags, scaffolding or the post-generate checklist.
+
 ## Layout
 
 ```text
@@ -30,21 +32,21 @@
 
 ## Inspection
 
-For impact analysis, inspect `nx.json`, pnpm workspace globs, project configuration and actual imports.
+Inspect `nx.json`, pnpm workspace globs, project configuration and actual imports.
 
 Use `pnpm nx show projects` and `pnpm nx show project <name> --json` to confirm roots, targets and tags. Inspect the project graph and check consumers outside static imports, especially generated clients and events. Follow [events.md](events.md) for event consumers.
 
 ## Tags
 
-Each project declares a platform (`platform:frontend`, `platform:backend`, `platform:shared`), a type (`type:app`, `type:microservice`, `type:library`) and a business scope (`scope:<business-context>` or `scope:shared`). Apply the [dependency rules](../conventions/dependencies.md).
+Each project declares a platform (`platform:frontend`, `platform:backend`, `platform:shared`), a type (`type:app`, `type:microservice`, `type:library`) and a business scope (`scope:<business-context>` or `scope:shared`). Apply [dependencies.md](../conventions/dependencies.md).
 
 ## Toolchain
 
-Pin Node and pnpm. Commit the lockfile, install with `pnpm install --frozen-lockfile` for verification and inherit strict TypeScript, ESLint and Prettier settings. When pnpm ignores native optional builds that a dependency needs, set explicit `pnpm.onlyBuiltDependencies` or `allowBuilds` entries in the workspace config instead of leaving silent install gaps.
+Pin Node and pnpm. Commit the lockfile, install with `pnpm install --frozen-lockfile` for verification and inherit strict TypeScript, ESLint and Prettier settings. When pnpm ignores native optional builds that a dependency needs, set explicit `pnpm.onlyBuiltDependencies` or `allowBuilds` entries instead of leaving silent install gaps.
 
 ## Scaffolding
 
-Always use `pnpm nx g … --no-interactive`. Prefer these recipes, then complete the post-generate checklist. Generators fix layout and tags; they do not finish proxy, typecheck, e2e or Storybook runtime contracts.
+Always use `pnpm nx g … --no-interactive`. Prefer these recipes, then complete the post-generate checklist.
 
 ```sh
 # Primitive UI library
@@ -74,14 +76,14 @@ pnpm nx g @nx/angular:application \
   --linter=eslint --no-interactive
 ```
 
-`--backendProject=<service>` or Nest `--frontendProject=<app>` creates a proxy stub. Treat that as incomplete until the [frontend proxy rules](frontend.md) are applied. Pass explicit serve ports when defaults are occupied, for example `pnpm nx serve <app> --port=4300 --proxyConfig=apps/<app>/proxy.conf.mjs` and `PORT=3100 pnpm nx serve <service>`.
+`--backendProject=<service>` or Nest `--frontendProject=<app>` creates a proxy stub. Treat that as incomplete until [frontend.md](frontend.md) proxy rules are applied. Pass explicit serve ports when defaults are occupied.
 
 ## Post-generate checklist
 
 1. Override Angular app `typecheck` so it does not rely on `tsc --build` project references to non-composite libs. Follow [typescript.md](../conventions/typescript.md).
 2. Replace JSON proxy stubs with an `.mjs` proxy that bypasses HTML navigations. Follow [frontend.md](frontend.md).
 3. Repair Playwright so e2e starts the real API, PostgreSQL and the proxied web app. Follow [frontend testing](../testing/frontend.md).
-4. Point Storybook `tsconfig` `outDir` outside `src` and declare UI peers (`tslib`, `@angular/router` when used). Follow [design-system.md](design-system.md).
+4. Point Storybook `tsconfig` `outDir` outside `src` and declare UI peers. Follow [design-system.md](design-system.md).
 5. Wire MikroORM with `forRootAsync` and runtime env. Follow [microservices.md](microservices.md).
 6. Automate OpenAPI + `ng-openapi` generation without editing generated client sources. Follow [packages.md](packages.md).
 7. Mount Swagger UI at `/docs` and OpenAPI JSON at `/docs-json` outside production. Follow [microservices.md](microservices.md).
