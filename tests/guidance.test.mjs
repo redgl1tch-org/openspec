@@ -135,6 +135,9 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(docs, /Zensical/);
   assert.match(docs, /docs_dir/);
   assert.match(docs, /content/);
+  assert.match(docs, /scheme = "slate"/);
+  assert.match(docs, /first-visit default/);
+  assert.match(docs, /Do not select the first palette from `prefers-color-scheme`/);
   assert.match(docs, /platform:docs/);
   assert.match(docs, /technical\//);
   assert.match(docs, /engineering\//);
