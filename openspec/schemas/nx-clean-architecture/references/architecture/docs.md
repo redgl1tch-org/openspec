@@ -66,7 +66,7 @@ When `docs/` is first created, the minimum content is `index.md` and `workspace/
 
 ## Related artifacts
 
-Package READMEs stay required. Storybook stays required for `packages/frontend/ui`. OpenAPI stays generated with `@nestjs/swagger`. A technical page may summarize or link that contract. It does not replace it. Write Markdown by hand. Do not generate pages from OpenAPI or source code.
+Package READMEs stay required. Storybook stays required for `packages/frontend/ui`. OpenAPI stays generated with `@nestjs/swagger`. A technical page may summarize or link that contract, and may link `/docs` for non-production Swagger UI. Those links do not replace the generated OpenAPI contract or the Zensical page. Write Markdown by hand. Do not generate pages from OpenAPI or source code.
 
 ## Tags and isolation
 

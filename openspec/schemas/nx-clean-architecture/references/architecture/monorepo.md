@@ -84,3 +84,4 @@ pnpm nx g @nx/angular:application \
 4. Point Storybook `tsconfig` `outDir` outside `src` and declare UI peers (`tslib`, `@angular/router` when used). Follow [design-system.md](design-system.md).
 5. Wire MikroORM with `forRootAsync` and runtime env. Follow [microservices.md](microservices.md).
 6. Automate OpenAPI + `ng-openapi` generation without editing generated client sources. Follow [packages.md](packages.md).
+7. Mount Swagger UI at `/docs` and OpenAPI JSON at `/docs-json` outside production. Follow [microservices.md](microservices.md).

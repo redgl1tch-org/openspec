@@ -1,9 +1,10 @@
 # Changelog
 
-Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `9`.
+Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `10`.
 
 ## Unreleased
 
+- Align `nx-clean-architecture` with schema revision `10`. NestJS microservices serve Swagger UI at `/docs` and OpenAPI JSON at `/docs-json` outside production. Production does not mount those routes. Compiled OpenAPI generation for Angular clients is unchanged.
 - Align `nx-clean-architecture` with schema revision `9`. Record concrete `pnpm nx g` scaffolding recipes and a post-generate checklist for Angular typecheck overrides, HTML proxy bypass, Playwright without the Nx `.mts` preset, Storybook emit outside `src`, MikroORM `forRootAsync`, and OpenAPI/`ng-openapi` generation pitfalls learned from the first NEXUS slice.
 - Align `nx-clean-architecture` with schema revision `8`. Consumer workspaces document themselves in one Zensical Nx project at `docs/`. Apps and microservices have technical, engineering and product sections. Shared libraries, design system and setup live under `docs/content/workspace/`. If `docs/` is missing, the current change creates or reuses it.
 - Align `nx-clean-architecture` with schema revision `7`. MikroORM service wiring lives under `src/core/persistence/`. Integration and e2e use Testcontainers or real PostgreSQL. OpenAPI uses `@nestjs/swagger` and Angular clients use `ng-openapi`. User-facing Angular text uses `@angular/localize`.

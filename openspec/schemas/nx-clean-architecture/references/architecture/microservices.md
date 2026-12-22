@@ -43,6 +43,8 @@ microservices/<service-name>/src/
 
 - Each HTTP operation has exactly two implementation files. One controller exposes one endpoint and invokes one use case. Convert inputs and map results without business logic or repository access. Keep request and response DTOs, `class-validator`, optional `class-transformer` transformations and OpenAPI metadata in the DTO file.
 - Generate OpenAPI from NestJS with `@nestjs/swagger`. If generation cannot resolve a workspace package, register that package path for the generator. Prefer a compiled Nest entry for generation over ad-hoc `tsx`. Verify compatibility before regenerating Angular clients with `ng-openapi`. Never export DTO classes to the frontend. Follow [packages.md](packages.md).
+- Outside production, serve Swagger UI at `/docs` and the OpenAPI JSON at `/docs-json`. Mount them in `main.ts` with `SwaggerModule.setup('docs', …)` after the Nest app is created and before `listen`. Treat unset `NODE_ENV` as non-production. When `NODE_ENV` is `production`, do not call `SwaggerModule.setup`; `GET /docs` and `GET /docs-json` return 404. If the service uses `setGlobalPrefix`, mount Swagger outside that prefix so the paths stay `/docs` and `/docs-json`. Serve the same OpenAPI document generated for clients. Runtime Swagger does not replace the compiled generation target. Do not add `/docs` to a module controller or to the service OpenAPI paths.
+- A change that touches a NestJS service mounts these routes when they are missing. Do not require a separate bootstrap change.
 
 ## Module persistence
 

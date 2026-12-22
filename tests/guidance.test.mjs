@@ -110,6 +110,9 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(backend, /unplugin-swc/);
   assert.match(backend, /Testcontainers/);
   assert.match(backend, /PostgreSQL/);
+  assert.match(backend, /\/docs-json/);
+  assert.match(backend, /NODE_ENV=production/);
+  assert.match(backend, /404/);
   const frontendTesting = readFileSync(join(root, schema, 'references/testing/frontend.md'), 'utf8');
   assert.match(frontendTesting, /playwright\.config/);
   assert.match(frontendTesting, /primitive/i);
@@ -123,6 +126,13 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(microservices, /modules\/<module>\//);
   assert.match(microservices, /core\/persistence\//);
   assert.match(microservices, /@nestjs\/swagger/);
+  assert.match(microservices, /\/docs-json/);
+  assert.match(microservices, /SwaggerModule\.setup\('docs'/);
+  assert.match(microservices, /NODE_ENV/);
+  assert.match(microservices, /setGlobalPrefix/);
+  const bootstrap = readFileSync(join(root, schema, 'references/change-types/bootstrap.md'), 'utf8');
+  assert.match(bootstrap, /\/docs/);
+  assert.match(bootstrap, /\/docs-json/);
   assert.doesNotMatch(microservices, /domains\/<domain>\//);
   assert.match(packages, /packages\/shared\/arch/);
   assert.match(packages, /primitive/i);
@@ -144,6 +154,8 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(docs, /product\//);
   assert.match(docs, /docs\/content\/workspace\//);
   assert.match(docs, /Do not create `packages\/docs`/);
+  assert.match(docs, /may link `\/docs`/);
+  assert.match(docs, /non-production/);
   assert.doesNotMatch(docs, /root `packages\/docs`/);
   assert.match(monorepo, /docs\//);
   assert.match(dependencies, /platform:docs/);
@@ -166,11 +178,15 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.doesNotMatch(frontend, /<module>\.module\.ts/);
   assert.match(monorepo, /pnpm nx g @nx\/angular:application/);
   assert.match(monorepo, /Post-generate checklist/);
+  assert.match(monorepo, /\/docs-json/);
+  assert.match(monorepo, /outside production/);
   assert.match(frontendTesting, /@nx\/playwright/);
   assert.match(frontendTesting, /workers: 1/);
   assert.match(designSystem, /outDir/);
   assert.match(designSystem, /noEmit: true/);
   assert.match(microservices, /forRootAsync/);
+  const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
+  assert.match(schemaYaml, /^version: 10$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');
