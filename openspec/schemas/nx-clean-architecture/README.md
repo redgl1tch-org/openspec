@@ -2,7 +2,16 @@
 
 This folder is the installable unit. Tests, examples and repository notes are not runtime dependencies.
 
-## Stack at a glance
+## Contents
+
+- [Stack and workspace rules](#stack-and-workspace-rules)
+- [Install](#install)
+- [Configure OpenSpec](#configure-openspec)
+- [Plan and implement changes](#plan-and-implement-changes)
+- [Examples](#examples)
+- [Validate and troubleshoot](#validate-and-troubleshoot)
+
+## Stack and workspace rules
 
 | Area | Tools, libraries and frameworks | Use |
 | --- | --- | --- |
@@ -21,7 +30,9 @@ Vitest or Jest follows the runner already configured for each Nx project; do not
 
 Do not ask which framework or database to use. Reuse generated clients. Keep service-wide MikroORM wiring under `src/core/persistence/`. Prove integration and e2e against PostgreSQL with Testcontainers where the service owns persistence. A TypeScript-only Nx workspace still uses this stack; missing plugins or projects are work to plan.
 
-Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist. Decide the design system with the `design-system` skill. Keep `packages/frontend/ui` limited to primitive components. Frontend interface tasks use `ui-ux-pro-max` with `--stack angular`. If a required skill is missing, report the install command and pause. Angular modules compose with `provide-<module>.ts`. Pages live under `apps/<app>/src/app/pages/<page>/`. Nest and Angular feature code lives under `modules/<module>/`. Nest unit tests follow the project's Nx `test` target. Events follow `references/architecture/events.md`. Redis is the default broker only when a change needs events and the workspace has none. Workspace documentation uses Zensical in `docs/`. Follow `references/architecture/docs.md`. Do not create `packages/docs` or choose another generator.
+Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist. Decide the design system with the `design-system` skill. Keep `packages/frontend/ui` limited to primitive components. Frontend interface tasks use `ui-ux-pro-max` with `--stack angular`. If a required skill is missing, report the install command and pause.
+
+Angular modules compose with `provide-<module>.ts`. Pages live under `apps/<app>/src/app/pages/<page>/`. Nest and Angular feature code lives under `modules/<module>/`. Nest unit tests follow the project's Nx `test` target. Events follow `references/architecture/events.md`. Redis is the default broker only when a change needs events and the workspace has none. Workspace documentation uses Zensical in `docs/`. Follow `references/architecture/docs.md`. Do not create `packages/docs` or choose another generator.
 
 ## Install
 
@@ -44,7 +55,9 @@ For a non-interactive install, set `OPENSPEC_SCHEMA=nx-clean-architecture`, `OPE
 
 OpenSpec 2.4.1 is the verified CLI baseline. Schema commands are experimental on that version.
 
-## Preset
+## Configure OpenSpec
+
+### Preset
 
 OpenSpec 2.4 can link this repository as a preset collection:
 
@@ -54,13 +67,25 @@ openspec preset add nx-clean-architecture https://github.com/redgl1tch-org/opens
 
 `openspec preset add` records the collection commit in `openspec/config.yaml`. After the first published revision, pin that SHA for a reproducible install. The collection schema lives at `schemas/nx-clean-architecture` and points at `openspec/schemas/nx-clean-architecture`.
 
-## Change types
+### Resolve guidance
+
+Resolve the installed schema directory with `openspec schema which nx-clean-architecture --json` and read `references/` relative to its `path`. `references/` is not loaded automatically. Read only the guides selected for the current change type, platform and task. If a required file is missing, report its path and pause the affected work.
+
+The full stack lives in consumer `openspec/config.yaml` `context`, or in the `nx-clean-architecture` preset. Schema instructions keep a short reminder and still assume that stack.
+
+### Local overrides
+
+Keep consumer-specific paths, service names and extra constraints in `openspec/config.yaml`. Record the stack in `context` so an empty workspace still declares it. Keep archive review in `operations.archive` and the `review-verification` lifecycle action. Do not edit this folder for one workspace unless you intend to fork the schema.
+
+## Plan and implement changes
+
+### Change types
 
 Use one type per objective: `bootstrap`, `feature`, `bugfix`, or `refactor`.
 
 When observable behavior does not change, explain why in the proposal, set `skip_specs: true` in the change's `.openspec.yaml`, and create no delta files. OpenSpec 2.4.1 then reports specs as `skipped`.
 
-## Status words
+### Status words
 
 | Status | Meaning |
 | --- | --- |
@@ -72,13 +97,7 @@ When observable behavior does not change, explain why in the proposal, set `skip
 
 File existence is not approval and not evidence. The CLI stays blocked until `scope-approval.md` exists after proposal and impact, and until `implementation-approval.md` exists after the remaining planning artifacts. Write those files only after a human explicitly approves. Pause for archive approval after the recorded checks. Archive stays advisory through `operations.archive` and the `review-verification` lifecycle action.
 
-## Resolve guidance
-
-Resolve the installed schema directory with `openspec schema which nx-clean-architecture --json` and read `references/` relative to its `path`. `references/` is not loaded automatically. Read only the guides selected for the current change type, platform and task. If a required file is missing, report its path and pause the affected work.
-
-The full stack lives in consumer `openspec/config.yaml` `context`, or in the `nx-clean-architecture` preset. Schema instructions keep a short reminder and still assume that stack.
-
-## Outputs
+### Outputs and approval gates
 
 | Artifact | Path |
 | --- | --- |
@@ -93,10 +112,6 @@ The full stack lives in consumer `openspec/config.yaml` `context`, or in the `nx
 
 `apply.requires` lists all eight IDs. `apply.tracks` is `tasks.md`. Specs and design stay `blocked` until `scope-approval.md` exists. Apply stays `blocked` until `implementation-approval.md` exists, even when `tasks.md` already has checkboxes. Write those approval files only after a human explicitly approves. OpenSpec checks file existence; it does not read the approval contents. This schema adds `bin/check-change.mjs` and `bin/archive-change.mjs`. The planning check validates approval contents when those files exist. Archive through the wrapper also requires verification results with no `PENDING`, `BLOCKED` or `FAILED`. Native `openspec archive --yes` still bypasses the wrapper.
 
-## Local overrides
-
-Keep consumer-specific paths, service names and extra constraints in `openspec/config.yaml`. Record the stack in `context` so an empty workspace still declares it. Keep archive review in `operations.archive` and the `review-verification` lifecycle action. Do not edit this folder for one workspace unless you intend to fork the schema.
-
 ## Examples
 
 Reviewed plans, not successful runs:
@@ -104,18 +119,20 @@ Reviewed plans, not successful runs:
 - `examples/changes/change-email/` — feature with a `customer-email` delta
 - `examples/changes/extract-mapper/` — refactor that requires `skip_specs: true` and no `specs/` directory
 
-## Local checks
+## Validate and troubleshoot
+
+### Local checks
 
 ```sh
 node --test
 openspec schema validate nx-clean-architecture
 ```
 
-## Compatibility
+### Compatibility
 
 See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recorded acceptance scenarios passed on the verified baseline. v1 is not tagged or published.
 
-## Troubleshooting
+### Troubleshooting
 
 | Symptom | Check |
 | --- | --- |
