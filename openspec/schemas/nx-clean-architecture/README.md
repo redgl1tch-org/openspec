@@ -6,6 +6,55 @@ This schema is Angular applications, NestJS microservices, MikroORM, PostgreSQL,
 
 Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist. Decide the design system with the `design-system` skill. Keep `packages/frontend/ui` limited to primitive components. Frontend interface tasks use `ui-ux-pro-max` with `--stack angular`. If a required skill is missing, report the install command and pause. Angular modules compose with `provide-<module>.ts`. Pages live under `apps/<app>/src/app/pages/<page>/`. Nest and Angular feature code lives under `modules/<module>/`. Nest unit tests follow the project's Nx `test` target. Events follow `references/architecture/events.md`. Redis is the default broker only when a change needs events and the workspace has none. Workspace documentation uses Zensical in `docs/`. Follow `references/architecture/docs.md`. Do not create `packages/docs` or choose another generator.
 
+## Install
+
+From the consumer repository root, on macOS or Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/redgl1tch-org/openspec/main/install.sh | bash
+```
+
+Select `nx-clean-architecture` when prompted. The installer:
+
+1. Installs or updates the latest OpenSpec CLI.
+2. Creates an Nx workspace when the current directory is not already one.
+3. Runs `openspec init --tools none --no-animation`.
+4. Installs the OpenSpec, `design-system`, and `ui-ux-pro-max` skills.
+5. Copies this schema, updates `schema:` in `openspec/config.yaml`, preserves existing keys, and adds this schema's stack and guidance where absent.
+6. Validates the installed schema.
+
+For a non-interactive install, set `OPENSPEC_SCHEMA=nx-clean-architecture`, `OPENSPEC_SCHEMAS_REF` to the desired repository ref, and `OPENSPEC_YES=1`. Set `OPENSPEC_NX_NAME` when the installer must create an Nx workspace.
+
+OpenSpec 2.4.1 is the verified CLI baseline. Schema commands are experimental on that version.
+
+## Preset
+
+OpenSpec 2.4 can link this repository as a preset collection:
+
+```sh
+openspec preset add nx-clean-architecture https://github.com/redgl1tch-org/openspec
+```
+
+`openspec preset add` records the collection commit in `openspec/config.yaml`. After the first published revision, pin that SHA for a reproducible install. The collection schema lives at `schemas/nx-clean-architecture` and points at `openspec/schemas/nx-clean-architecture`.
+
+## Change types
+
+Use one type per objective: `bootstrap`, `feature`, `bugfix`, or `refactor`.
+
+When observable behavior does not change, explain why in the proposal, set `skip_specs: true` in the change's `.openspec.yaml`, and create no delta files. OpenSpec 2.4.1 then reports specs as `skipped`.
+
+## Status words
+
+| Status | Meaning |
+| --- | --- |
+| `ready` | The artifact can be written |
+| `blocked` | A prerequisite artifact is missing |
+| `skipped` | Specs were omitted through `skip_specs: true` |
+| `done` | The artifact file exists |
+| `all_done` | Tracked tasks are checked |
+
+File existence is not approval and not evidence. The CLI stays blocked until `scope-approval.md` exists after proposal and impact, and until `implementation-approval.md` exists after the remaining planning artifacts. Write those files only after a human explicitly approves. Pause for archive approval after the recorded checks. Archive stays advisory through `operations.archive` and the `review-verification` lifecycle action.
+
 ## Resolve guidance
 
 Resolve the installed schema directory with `openspec schema which nx-clean-architecture --json` and read `references/` relative to its `path`. `references/` is not loaded automatically. Read only the guides selected for the current change type, platform and task. If a required file is missing, report its path and pause the affected work.
@@ -30,6 +79,24 @@ The full stack lives in consumer `openspec/config.yaml` `context`, or in the `nx
 ## Local overrides
 
 Keep consumer-specific paths, service names and extra constraints in `openspec/config.yaml`. Record the stack in `context` so an empty workspace still declares it. Keep archive review in `operations.archive` and the `review-verification` lifecycle action. Do not edit this folder for one workspace unless you intend to fork the schema.
+
+## Examples
+
+Reviewed plans, not successful runs:
+
+- `examples/changes/change-email/` — feature with a `customer-email` delta
+- `examples/changes/extract-mapper/` — refactor that requires `skip_specs: true` and no `specs/` directory
+
+## Local checks
+
+```sh
+node --test
+openspec schema validate nx-clean-architecture
+```
+
+## Compatibility
+
+See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recorded acceptance scenarios passed on the verified baseline. v1 is not tagged or published.
 
 ## Troubleshooting
 
