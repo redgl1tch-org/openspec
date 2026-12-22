@@ -11,6 +11,7 @@ test('acceptance procedure follows schema revision 7', () => {
   assert.match(text, /create-nx-workspace@24\.1\.1/);
   assert.match(text, /proposal, impact, scope-approval, specs, design, verification, tasks, implementation-approval/);
   assert.match(text, /bin\/check-change\.mjs/);
+  assert.match(text, /bin\/check-tasks\.mjs/);
   assert.match(text, /bin\/archive-change\.mjs/);
   assert.match(text, /packages\/frontend\/design-system/);
   assert.match(text, /packages\/frontend\/ui/);

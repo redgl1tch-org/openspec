@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 12
+version: 13
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -120,14 +120,17 @@ artifacts:
   - id: tasks
     generates: tasks.md
     template: tasks.md
-    description: Order test-first work by project and feature
+    description: Plan test-first work as serial, parallel or hybrid waves
     requires: [design, verification]
     instruction: |
-      Resolve this schema directory with `openspec schema which nx-clean-architecture --json` and read `references/testing/tdd.md`. If it is missing, report the path and pause.
-      Group numbered checkboxes by project and feature. Give each a stable ID, requirement or technical justification, prerequisites and a completion check in the checkbox description.
-      Plan RED, GREEN and REFACTOR per behavior. Each task group lands the tests and documentation its own work calls for.
-      When this change creates `docs/` or updates Zensical pages, put those `docs/content` edits in the same groups as the work that caused them, including the docs build check.
-      A final group is for integration checks only. Include affected consumers, client regeneration and final evidence where relevant. Resolve traceability gaps.
+      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`. Read `references/testing/tdd.md` and `references/parallelization.md`. If either is missing, report the path and pause.
+      Classify the change as serial, parallel or hybrid. Do not split work only to raise the task count. Keep RED, GREEN and REFACTOR serial for each behavior.
+      Group tracked checkboxes into waves. Stabilize shared contracts, packages, design-system, generated clients, migrations and lockfile-owning work before independent project waves.
+      Give each task a stable `TASK-NNN` ID, a requirement or technical justification, and a completion check in the checkbox line. Immediately under that line, with no blank line inside the task, record `Depends on`, `Writes`, `Exclusive` and `Verify`. Use `none` when a field is empty.
+      Independent tasks in the same wave must not share write paths or exclusive resources. One owner for lockfiles, root manifests, OpenAPI documents, generated clients, migration sequences, design-system tokens, public package indexes and `docs/` project config.
+      Each wave lands the tests and documentation its own work calls for. When this change creates `docs/` or updates Zensical pages, put those `docs/content` edits in the same waves as the work that caused them, including the docs build check.
+      A final wave is for integration checks only. Include affected consumers, client regeneration after the contract is stable, and final evidence where relevant. Resolve traceability gaps.
+      After writing `tasks.md`, run `node <path>/bin/check-tasks.mjs --change <id>`. If that check fails, repair the task graph before presenting the artifacts.
       If the requested workflow includes archive, keep those steps as plain bullets in `## Workflow follow-up`. Those bullets are outside tracked progress.
       When this change creates or extends Angular UI, order tasks so the design system comes first, then `packages/frontend/ui` with the catalog from `references/architecture/design-system.md`, then the application.
       Interface tasks use `ui-ux-pro-max` with `--stack angular` and the decided design system. If that skill is missing, report `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy` and pause.
@@ -152,10 +155,14 @@ apply:
   instruction: |
     Confirm `implementation-approval.md` exists and records a human approver. File existence is not consent. Do not start apply if that file is missing.
     Resolve this schema directory with `openspec schema which nx-clean-architecture --json`.
-    Run `node <path>/bin/check-change.mjs --change <id>` before writing code. If that check fails, stop and repair the approval files.
+    Run `node <path>/bin/check-change.mjs --change <id>` and `node <path>/bin/check-tasks.mjs --change <id>` before writing code. If either check fails, stop and repair the approval files or the task graph.
+    Read `references/parallelization.md`. OpenSpec tracks checkboxes; it does not dispatch workers.
     Use the stack from project context. Follow the approved plan.
     If scaffolding is required, follow `references/architecture/monorepo.md` and finish its post-generate checklist before claiming targets are ready.
-    Read the artifacts, select the next unblocked task and inspect existing code.
+    Read the artifacts and the current wave. If the change is serial, or the runtime cannot isolate workspaces, execute one unblocked task at a time.
+    If the runtime can run workers, the coordinator assigns only compatible tasks from the current wave, each in an isolated worktree or branch. Workers return code, changed files and test evidence. Only the coordinator edits `tasks.md`, `verification.md`, `design.md` and other planning files.
+    Give each worker its task ID, acceptance check, owned writes, fixed contracts, allowed commands and the guides selected for that task.
+    Do not run two tasks that share a write path or exclusive resource. Integrate after each wave: merge, rerun focused then affected tests, then mark tasks complete only when combined evidence matches verification.
     Load only the guides selected in `design.md` and `verification.md` for this task, relative to that schema path. If a required file is missing, report the path and pause.
     Use RED, GREEN and REFACTOR for each behavior change.
     Frontend interface tasks use `ui-ux-pro-max` with `--stack angular` and the decided design system. If a required skill is missing, report its install command and pause. Do not invent tokens or UI.

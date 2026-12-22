@@ -110,7 +110,9 @@ File existence is not approval and not evidence. The CLI stays blocked until `sc
 | tasks | `tasks.md` |
 | implementation-approval | `implementation-approval.md` |
 
-`apply.requires` lists all eight IDs. `apply.tracks` is `tasks.md`. Specs and design stay `blocked` until `scope-approval.md` exists. Apply stays `blocked` until `implementation-approval.md` exists, even when `tasks.md` already has checkboxes. Write those approval files only after a human explicitly approves. OpenSpec checks file existence; it does not read the approval contents. This schema adds `bin/check-change.mjs` and `bin/archive-change.mjs`. The planning check validates approval contents when those files exist. Archive through the wrapper also requires verification results with no `PENDING`, `BLOCKED` or `FAILED`. Native `openspec archive --yes` still bypasses the wrapper.
+`apply.requires` lists all eight IDs. `apply.tracks` is `tasks.md`. Specs and design stay `blocked` until `scope-approval.md` exists. Apply stays `blocked` until `implementation-approval.md` exists, even when `tasks.md` already has checkboxes. Write those approval files only after a human explicitly approves. OpenSpec checks file existence; it does not read the approval contents. This schema adds `bin/check-change.mjs`, `bin/check-tasks.mjs` and `bin/archive-change.mjs`. The planning check validates approval contents when those files exist. `check-tasks.mjs` validates TASK IDs, dependencies, cycles and same-wave write conflicts. Archive through the wrapper also requires verification results with no `PENDING`, `BLOCKED` or `FAILED`. Native `openspec archive --yes` still bypasses the wrapper.
+
+OpenSpec does not dispatch workers. `tasks.md` records serial, parallel or hybrid waves so an agent runtime can run independent work. Follow `references/parallelization.md`.
 
 ## Examples
 
@@ -156,3 +158,4 @@ See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recor
 | Approval asks for a human name | After explicit chat approval, write `Approved by` with `gh api user --jq .login`. Ask for the name only if `gh` cannot return a login |
 | Archive wrapper refuses the change | Fill both approval files and record PASSED or justified NOT_APPLICABLE in verification.md |
 | Archive wrapper asks to confirm spec updates | In a non-TTY, rerun `node <schema-path>/bin/archive-change.mjs --change <id> --yes`. Do not use native `openspec archive --yes` as the close path |
+| `check-tasks.mjs` rejects the plan | Give every task `Depends on`, `Writes`, `Exclusive` and `Verify`. Keep same-wave independent tasks on disjoint writes. Read `references/parallelization.md` |

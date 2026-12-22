@@ -17,6 +17,7 @@
 | Names and comments | `conventions/naming.md` |
 | Failure mapping and atomicity | `conventions/error-handling.md` |
 | Any implementation or verification plan | `testing/tdd.md`, `testing/quality-gates.md` |
+| Writing tasks or applying a plan | `parallelization.md` |
 | Frontend tests | `testing/frontend.md` |
 | Backend tests | `testing/backend.md` |
 

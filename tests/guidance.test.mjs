@@ -12,7 +12,7 @@ const routes = {
   design: ['architecture/frontend', 'architecture/design-system', 'architecture/microservices', 'architecture/packages',
     'architecture/docs', 'architecture/events', 'conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
   verification: ['testing/frontend', 'testing/backend', 'testing/tdd', 'testing/quality-gates'],
-  tasks: ['testing/tdd'],
+  tasks: ['testing/tdd', 'parallelization'],
   'implementation-approval': [],
 };
 
@@ -90,7 +90,9 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(prompts.specs, /planningHome\.root/);
   assert.match(prompts.specs, /WHEN or GIVEN/);
   assert.match(prompts.tasks, /Workflow follow-up/);
-  assert.match(prompts.tasks, /final group is\s+for integration checks only/i);
+  assert.match(prompts.tasks, /final wave is\s+for integration checks only/i);
+  assert.match(prompts.tasks, /Depends on/);
+  assert.match(prompts.tasks, /check-tasks\.mjs/);
   assert.match(prompts.impact, /Result packages/);
   assert.match(prompts.impact, /generated clients/);
   assert.match(prompts.impact, /Do not copy example project names/);
@@ -207,7 +209,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(designSystem, /noEmit: true/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 12$/m);
+  assert.match(schemaYaml, /^version: 13$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');
@@ -222,7 +224,10 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(apply.instruction, /ui-ux-pro-max/);
   assert.match(apply.instruction, /Do not invent tokens or UI/);
   assert.match(apply.instruction, /bin\/check-change\.mjs/);
+  assert.match(apply.instruction, /bin\/check-tasks\.mjs/);
   assert.match(apply.instruction, /bin\/archive-change\.mjs/);
+  assert.match(apply.instruction, /does not dispatch workers/);
+  assert.match(apply.instruction, /references\/parallelization\.md/);
   assert.match(apply.instruction, /guides selected in `design\.md` and `verification\.md`/);
   assert.match(apply.context, /Zensical/);
 

@@ -175,7 +175,9 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
   assert.equal(existsSync(join(schema, 'references/architecture/events.md')), true);
   assert.equal(existsSync(join(schema, 'references/architecture/docs.md')), true);
   assert.equal(existsSync(join(schema, 'bin/check-change.mjs')), true);
+  assert.equal(existsSync(join(schema, 'bin/check-tasks.mjs')), true);
   assert.equal(existsSync(join(schema, 'bin/archive-change.mjs')), true);
+  assert.equal(existsSync(join(schema, 'references/parallelization.md')), true);
   assert.equal(existsSync(join(root, 'tests')), false);
   assert.equal(existsSync(join(root, 'examples')), false);
 

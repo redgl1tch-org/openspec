@@ -1,9 +1,10 @@
 # Changelog
 
-Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `12`.
+Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `13`.
 
 ## Unreleased
 
+- Align `nx-clean-architecture` with schema revision `13`. `tasks.md` records serial, parallel or hybrid waves with task IDs, dependencies, write sets and exclusive resources. `bin/check-tasks.mjs` validates that graph. Apply keeps a serial fallback and can dispatch compatible tasks from the current wave when the runtime isolates workspaces. OpenSpec still tracks Markdown checkboxes and does not dispatch workers. Approval gates and the eight-artifact graph are unchanged.
 - Align `nx-clean-architecture` with schema revision `12`. Artifact instructions and templates are shorter. References stay on demand, with conditional routing and `references/README.md` as the index. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `11`. `packages/frontend/ui` includes a minimum primitive catalog: Button, Link, Card, Input, Textarea, Select, Checkbox, Radio and Alert. Creating or extending Angular UI fills missing catalog primitives before application screens. `references/architecture/design-system.md` owns the catalog.
 - Align `nx-clean-architecture` with schema revision `10`. NestJS microservices serve Swagger UI at `/docs` and OpenAPI JSON at `/docs-json` outside production. Production does not mount those routes. Compiled OpenAPI generation for Angular clients is unchanged.
