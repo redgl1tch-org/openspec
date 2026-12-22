@@ -104,3 +104,30 @@ openspec instructions apply --change <change-id>
 - Do not assume schema `version` enables migrations or runtime compatibility selection.
 - Do not treat successful `schema validate` as proof that content quality, cross-file references, template intent, or task quality is correct.
 - Do not edit built-in package schemas in place. Fork/copy them into a project or user schema location first.
+
+## Task parallelization boundary
+
+The schema-level `artifacts[].requires` field defines dependencies between planning artifacts. It forms an artifact readiness DAG; it does not dispatch those artifacts to simultaneous agents.
+
+OpenSpec apply tracking reads Markdown checkbox tasks from `apply.tracks` and reports progress. It does not natively interpret arbitrary task `depends_on`, `reads`, `writes`, `owner`, or `parallel_group` metadata as a scheduler, and it does not launch worker agents or resolve code merge conflicts. Such metadata is an application convention for a consuming agent runtime/orchestrator, not a `schema.yaml` feature. Keep the Markdown checklist compatible with OpenSpec tracking.
+
+## Stores and parallel worktrees
+
+OpenSpec v2.4.0 introduced dedicated store checkouts; the v2.4.2 release is the latest listed in the official GitHub releases as of 2026-12-22. For a project configured to use an OpenSpec store, the following map form selects a separate store checkout for each Git worktree/clone:
+
+```yaml
+store:
+  id: team-plans
+  checkout: dedicated
+```
+
+`shared` is the default. `dedicated` isolates the store checkout for each worktree/clone so parallel sessions do not write to the same planning-store checkout. It does not create source-code worktrees, schedule implementation tasks, prevent source code conflicts, or perform branch synchronization/merging. Code workspace isolation and store checkout isolation are separate concerns. Branches in the code repository and the store repository need not match.
+
+Before recommending this setting, check `openspec version`, `openspec/config.yaml`, the store setup, and the documentation for the installed version. Older CLI versions do not support the map form. Refresh OpenSpec's installed skills when upgrading, following the installed version's official update guidance.
+
+Official references:
+
+- Schema task/artifact contract: https://openspec.dev/docs/schemas/schema-yaml
+- Default artifact DAG: https://openspec.dev/docs/schemas/spec-driven
+- Stores and dedicated worktree checkouts: https://openspec.dev/docs/stores
+- Release notes: https://github.com/Fission-AI/OpenSpec/releases

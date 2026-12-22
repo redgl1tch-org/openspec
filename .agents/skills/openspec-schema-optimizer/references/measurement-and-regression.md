@@ -118,3 +118,42 @@ An optimization is ready only when:
 - critical requirements and safeguards are preserved;
 - representative workflows produce usable artifacts and verified outcomes;
 - measured token savings are separated from estimates and do not conceal increased iteration/rework.
+
+## 8. Parallelization benchmark
+
+Only run this section when the environment has a real parallel executor or when the user explicitly wants a concurrency design. Compare the same change, repository snapshot, model, tools, and acceptance criteria in serial and parallel modes. Use multiple representative runs when possible.
+
+Record:
+
+| Metric | Meaning |
+|---|---|
+| Serial baseline wall time | Elapsed time for the same work with one worker |
+| Parallel wall time | End-to-end time, including setup and integration |
+| Planned/realized concurrency | Configured limit and actual peak/average active workers |
+| Critical path | Longest dependency chain in the task DAG |
+| Queue/dependency wait | Time workers are idle waiting on prerequisites or locks |
+| Coordination/integration time | Dispatch, context handoff, merge, review, and conflict resolution |
+| Conflicts/rework | Merge conflicts, overlapping edits, duplicate work, retries |
+| Total tokens | Coordinator plus all worker prompt/output/tool usage |
+| Verified completion | Tasks and acceptance criteria passing after integration |
+
+Useful calculations:
+
+- `speedup = serial_baseline_wall_time / parallel_wall_time`
+- `parallel_efficiency = speedup / worker_count` (state whether configured, average, or peak count is used)
+- `total_cost = coordinator_cost + sum(worker_costs) + integration_and_rework_cost`
+
+Compare both wall-clock time and total resource cost. Parallel runs may finish sooner while consuming more tokens because workers duplicate shared context. A plan with several independent tasks may still have a narrow critical path or heavy merge overhead.
+
+Do not present predicted speedup as measured. If no orchestrator or execution logs are available, report only structural indicators such as independent wave count, theoretical maximum width, conflict risks, and the assumptions used.
+
+### Parallelization regression checks
+
+- The task dependency graph is acyclic and every dependency refers to an existing task ID.
+- Tasks in the same proposed wave have no unresolved overlapping write paths or exclusive resource use.
+- Shared contracts/interfaces are finalized before dependent implementation waves.
+- Workers have isolated code workspaces, or shared-tree writes are deliberately serialized.
+- OpenSpec store checkout isolation is configured only when a store is in use and the installed version supports it.
+- The orchestrator's task parser and completion callback preserve task IDs and OpenSpec checkbox state.
+- Integration tests run against the combined result; per-worker tests alone are insufficient.
+- The final result is compared to the same acceptance criteria as the serial baseline.

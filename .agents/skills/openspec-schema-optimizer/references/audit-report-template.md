@@ -56,3 +56,26 @@
 - How to select it:
 - Config changes intentionally not made:
 - Remaining manual actions:
+
+## Parallelization assessment
+
+- Execution environment/orchestrator:
+- Parallel execution supported by runtime: yes / no / unknown
+- Workspace isolation: shared / per-worktree / other
+- OpenSpec store: none / shared checkout / dedicated checkout / unknown
+- Recommended mode: serial / parallel / hybrid
+- Task DAG / independent waves:
+- File and shared-resource conflicts:
+- Worker ownership and handoff rules:
+- Integration and final verification:
+- Structured execution manifest needed: yes / no; consumer:
+
+| Metric | Serial baseline | Parallel result | Measured / estimated |
+|---|---:|---:|---|
+| Wall-clock time | | | |
+| Peak / average workers | | | |
+| Critical path | | | |
+| Coordination + integration time | | | |
+| Conflicts / retries | | | |
+| Total tokens across all agents | | | |
+| Verified completion | | | |

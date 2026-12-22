@@ -148,3 +148,18 @@ Avoid:
 Do not shorten content when it is a critical invariant, safety/security constraint, compatibility rule, migration requirement, acceptance condition, or an ambiguity known to cause implementation errors. If one extra sentence prevents a repeated failed tool call or code change, it may reduce total tokens across the workflow.
 
 Do not optimize only for the smallest `SKILL.md`, prompt, or template. Optimize end-to-end tokens per successfully completed and verified change.
+
+## 9. Optimize the implementation graph for safe concurrency
+
+When the target runtime can execute multiple tasks concurrently, load `parallelization-playbook.md`. Do not assume parallel execution is available merely because task plans contain several checkboxes.
+
+- Classify each change as serial, parallel, or hybrid before rewriting its tasks.
+- Give tasks stable IDs, bounded deliverables, real prerequisites, affected paths/resources, and verification criteria.
+- Keep `tasks.md` as the OpenSpec progress checklist. Add task dependencies and file ownership in a compact, consistent format only if the target orchestrator can consume or agents can reliably follow it.
+- Use an additional structured execution-plan artifact only when an identified scheduler reads it. It must not duplicate task descriptions or task completion status.
+- Prefer one task owner per shared file, public interface, migration sequence, or generated output. A dependency edge is appropriate when one task must consume another's result; otherwise serialize only the conflicting resource or reassign ownership.
+- Make parallel work hybrid by default for substantial changes: stabilize shared contracts first, execute independent implementation waves, then integrate and verify.
+- Keep each worker's context focused on its task, relevant specs/design, owned paths, fixed interfaces, and test command.
+- Don't over-parallelize small work. Measure wall-clock speedup, coordination/merge cost, retries, defects, and total tokens across all workers.
+
+Use the exact distinctions and validation rules in `parallelization-playbook.md`; schema fields in OpenSpec do not become task-scheduler controls merely by adding similarly named YAML keys.
