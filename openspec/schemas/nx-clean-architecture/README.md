@@ -21,7 +21,7 @@ This folder is the installable schema unit. The four engineer skills live in the
 | Language and quality | Strict TypeScript, ESLint, Prettier | Application code and workspace checks |
 | Frontend | Angular 22, `@angular/localize` | Applications and user-facing localization |
 | UI | `packages/frontend/design-system`, `packages/frontend/ui`, Storybook | Shared design tokens and primitive components |
-| Backend and persistence | NestJS, MikroORM, PostgreSQL | Microservices and relational persistence |
+| Backend and persistence | NestJS 12, MikroORM 7, PostgreSQL | Microservices and relational persistence |
 | API contracts and clients | `@nestjs/swagger`, OpenAPI, `ng-openapi` | Generate service contracts and Angular clients |
 | Architecture | Typed `Result` contracts | Represent expected success and failure; reuse `packages/shared/arch` or an existing equivalent |
 | Testing | Nx project `test` targets, Testcontainers, Playwright | Unit tests, PostgreSQL integration tests, and browser e2e |
@@ -150,6 +150,9 @@ See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recor
 | An Angular app is planned before a design system | Create or reuse `packages/frontend/design-system` and `packages/frontend/ui` first. Consult `art-director` |
 | Angular UI is planned below Angular 22 | Pause and upgrade to Angular 22. Consult `frontend-engineer` |
 | A new form uses Reactive or template-driven Forms | Use Signal Forms from `@angular/forms/signals`. Consult `frontend-engineer` |
+| NestJS service work is planned below NestJS 12 | Pause and upgrade to NestJS 12. Consult `backend-engineer` |
+| A service uses MikroORM below 7 | Pause and upgrade to MikroORM 7. Consult `backend-engineer` |
+| A controller injects a repository or `EntityManager` | Invoke one use case from the controller. Consult `backend-engineer` |
 | A required UI skill is missing | Install `design-system` from `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` or `frontend-design` from `https://github.com/anthropics/skills` and pause until it is present |
 | A required engineer skill is missing | Copy `skills/<name>/` from this repository to `.agents/skills/<name>/`, or rerun `install.sh` |
 | A change invents a docs site outside `docs/` | Create or reuse the Zensical project at `docs/`. Consult `workspace-engineer` |

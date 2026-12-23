@@ -8,7 +8,7 @@
 | Impact analysis, scaffolding, tags, packages or import boundaries | `workspace-engineer` |
 | Angular application code, generated-client consumption or artifact cards | `frontend-engineer` |
 | Angular UI, design system, catalog or Storybook | `art-director` |
-| NestJS service, OpenAPI runtime, MikroORM or events | `backend-engineer` |
+| NestJS service, OpenAPI runtime, MikroORM, events or artifact cards | `backend-engineer` |
 | `docs/` missing or Zensical project/Home/Workspace pages may change | `workspace-engineer` |
 | App Zensical pages | `frontend-engineer` |
 | Service Zensical pages | `backend-engineer` |

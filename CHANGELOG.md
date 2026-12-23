@@ -1,9 +1,10 @@
 # Changelog
 
-Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `22`.
+Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `23`.
 
 ## Unreleased
 
+- Align `nx-clean-architecture` with schema revision `23`. `backend-engineer` requires NestJS 12 and MikroORM 7, keeps rich domain entities, and splits artifact cards for domain, application, HTTP, persistence and the Nest module. `events.md` gains payload, publisher and consumer snippets. `SKILL.md` stays a router. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `22`. `frontend-engineer` requires Angular 22, Signal Forms and a module Signals facade, and splits artifact cards for domain, application, infrastructure, state and UI. `SKILL.md` stays a router. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `21`. Domain decisions and actions move to four project skills: `frontend-engineer`, `backend-engineer`, `workspace-engineer` and `art-director`. The schema stays the OpenSpec orchestrator. Each tracked task records `Skill`. `art-director` uses `design-system`; `frontend-engineer` uses `frontend-design`. The installer copies the four skills into `.agents/skills/` and does not gitignore them. Approval gates and the eight-artifact graph are unchanged. `check-tasks.mjs` now requires a known `Skill`.
 - Align `nx-clean-architecture` with schema revision `20`. Frontend interface tasks use the `frontend-design` skill from `https://github.com/anthropics/skills` instead of `ui-ux-pro-max`. The installer installs `frontend-design` with `nx-clean-architecture`. The `design-system` skill and library-order rules are unchanged. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.

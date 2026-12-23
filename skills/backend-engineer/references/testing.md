@@ -6,6 +6,15 @@ Read when this change touches a backend service.
 
 - Unit tests: use the NestJS project's Nx `test` target runner. Cover entity invariants, value objects, command effects and query results, including expected business failures. If that runner is Vitest, keep decorator metadata available with the transform this workspace already uses, such as `unplugin-swc`. Do not switch an existing Jest project to Vitest, or the reverse, unless this change's approved scope includes that migration.
 
+## Domain and HTTP
+
+- Domain unit tests cover entity invariants and value-object rejection.
+- Controller tests or Supertest cover DTO validation failures. Do not assert repository calls from the controller.
+
+## Persistence mapping
+
+- Persistence integration tests round-trip `toDomain` / `toPersistence` against PostgreSQL.
+
 ## HTTP and Supertest
 
 - Supertest: send valid and invalid HTTP requests. Compare validation, status, error mapping and response shape to the OpenAPI contract. Check compatibility with existing consumers.

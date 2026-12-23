@@ -26,6 +26,9 @@ test('acceptance procedure follows schema revision 7', () => {
   assert.match(text, /packages\/shared\/arch/);
   assert.match(text, /@angular\/localize/);
   assert.match(text, /src\/core\/persistence\//);
+  assert.match(text, /NestJS 12/);
+  assert.match(text, /MikroORM 7/);
+  assert.match(text, /Controllers invoke use cases/);
   assert.match(text, /@nestjs\/swagger/);
   assert.match(text, /ng-openapi/);
   assert.match(text, /PostgreSQL/);

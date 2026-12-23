@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 22
+version: 23
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -97,6 +97,7 @@ artifacts:
       If a required skill or file is missing, report the path and pause.
       When Angular UI is in scope, record the decided design system, the UI library and minimum catalog, that applications import those primitives, pages under `apps/<app>/src/app/pages/<page>/`, and modules under `modules/<module>/` with `provide-<module>.ts`. If a required skill is missing, report its install command and pause.
       Consult `frontend-engineer` for the Angular 22 baseline, Signal Forms, the module facade and the artifact cards. If `@angular/core` is below 22, pause Angular UI work and require the upgrade.
+      When a NestJS service is in scope, consult `backend-engineer` for the NestJS 12 baseline, MikroORM 7 and the artifact cards. If `@nestjs/core` is below 12, pause service work and require the upgrade. If the service uses MikroORM below 7, pause and require the upgrade.
       Record whether `docs/` is reused or created and which pages this change updates or leaves unchanged.
       For an architectural conflict, propose the smallest compatible change. Record alternatives and deviations.
       Always write Context, Architecture, Affected Components, Decisions, and Risks and Trade-offs.
@@ -172,6 +173,7 @@ apply:
     Use RED, GREEN and REFACTOR for each behavior change.
     Frontend interface tasks use `frontend-engineer`, `frontend-design` and the decided design system. If a required skill is missing, report its install command and pause. Do not invent tokens or UI.
     Frontend application tasks follow `frontend-engineer` artifact cards. Do not introduce a new store, Reactive Forms or `httpResource` in pages or facades.
+    Backend service tasks follow `backend-engineer` artifact cards. Do not let controllers inject repositories or `EntityManager`. Do not put MikroORM decorators on domain entities.
     Do not expand scope, introduce unnecessary dependencies or copy existing violations.
     Explain architectural deviations in `design.md` and propose a minimal compatible fix.
     Reuse contracts and preserve unrelated changes. Continue without requesting per-file approval.

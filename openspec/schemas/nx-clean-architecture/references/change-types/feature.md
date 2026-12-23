@@ -23,6 +23,7 @@ When scaffolding new projects in the same feature, consult `workspace-engineer`.
 
 When this change adds or extends Angular UI, reuse an existing design system and UI library. If either is missing, create them in the order from `art-director` before application UI work. Interface tasks use `frontend-engineer` and `frontend-design`.
 Consult `frontend-engineer` for the Angular 22 baseline, Signal Forms and artifact cards.
+When this change creates or extends a NestJS service, consult `backend-engineer` for the NestJS 12 baseline, MikroORM 7 and artifact cards.
 
 Cite whether `docs/` exists and create or reuse it when missing. When this change alters observable product behavior, a public contract, setup, or the way a person works in an app, service or the workspace, update the matching Zensical pages under `docs/content/` in the same task groups as that work. Consult `workspace-engineer`.
 

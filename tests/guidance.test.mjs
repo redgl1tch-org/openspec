@@ -109,7 +109,7 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(apply.instruction, /openspec schema which nx-clean-architecture --json/);
   assert.match(apply.instruction, /stack from project context/);
   assert.match(apply.context, /Angular 22 applications/);
-  assert.match(apply.context, /NestJS microservices/);
+  assert.match(apply.context, /NestJS 12 microservices/);
   for (const name of skills) {
     assert.match(apply.instruction, new RegExp(name));
   }
@@ -118,12 +118,12 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(prompts.proposal, /stack from project context/);
   for (const id of ['proposal', 'impact', 'design']) {
     assert.match(contexts[id], /Angular 22 applications/);
-    assert.match(contexts[id], /NestJS microservices/);
+    assert.match(contexts[id], /NestJS 12 microservices/);
     assert.match(contexts[id], /MikroORM/);
     assert.match(contexts[id], /PostgreSQL/);
     assert.match(contexts[id], /typed Result\s+contracts/);
     assert.match(contexts[id], /generated from OpenAPI/);
-    assert.doesNotMatch(prompts[id], /Angular 22 applications, NestJS microservices/);
+    assert.doesNotMatch(prompts[id], /Angular 22 applications, NestJS 12 microservices/);
   }
   assert.match(prompts.proposal, /openspec list --specs/);
   assert.match(prompts.proposal, /openspec show/);
@@ -178,6 +178,12 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(frontendTesting, /PostgreSQL/);
   assert.match(frontendTesting, /DATABASE_URL/);
   const microservices = readFileSync(skillFile('backend-engineer', 'references/microservices.md'), 'utf8');
+  const backendSkill = readFileSync(skillFile('backend-engineer'), 'utf8');
+  const backendDomain = readFileSync(skillFile('backend-engineer', 'references/domain.md'), 'utf8');
+  const backendApplication = readFileSync(skillFile('backend-engineer', 'references/application.md'), 'utf8');
+  const backendHttp = readFileSync(skillFile('backend-engineer', 'references/http.md'), 'utf8');
+  const backendPersistence = readFileSync(skillFile('backend-engineer', 'references/persistence.md'), 'utf8');
+  const backendModule = readFileSync(skillFile('backend-engineer', 'references/module.md'), 'utf8');
   const packages = readFileSync(skillFile('workspace-engineer', 'references/packages.md'), 'utf8');
   const designSystem = readFileSync(skillFile('art-director', 'references/design-system.md'), 'utf8');
   const naming = readFileSync(join(root, schema, 'references/conventions/naming.md'), 'utf8');
@@ -192,6 +198,26 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(microservices, /@ApiTags\('<module>'\)/);
   assert.match(microservices, /auth/);
   assert.match(microservices, /organizations/);
+  for (const card of ['domain.md', 'application.md', 'http.md', 'persistence.md', 'module.md']) {
+    assert.equal(existsSync(skillFile('backend-engineer', `references/${card}`)), true, `${card} must exist`);
+    assert.match(backendSkill, new RegExp(card.replace('.', '\\.')));
+  }
+  assert.match(backendSkill, /NestJS 12/);
+  assert.match(backendSkill, /MikroORM 7/);
+  assert.match(backendSkill, /pause/);
+  assert.match(microservices, /NestJS 12/);
+  assert.match(microservices, /MikroORM 7/);
+  assert.match(backendDomain, /invariants/);
+  assert.match(backendDomain, /@mikro-orm/);
+  assert.match(backendApplication, /CreateCustomerCommand/);
+  assert.match(backendApplication, /GetCustomerByIdQuery/);
+  assert.match(backendHttp, /@ApiTags/);
+  assert.match(backendHttp, /one endpoint/);
+  assert.match(backendPersistence, /toDomain/);
+  assert.match(backendPersistence, /toPersistence/);
+  assert.match(backendModule, /useFactory/);
+  assert.match(events, /version/);
+  assert.match(events, /failed `Result`|failed Result/);
   const bootstrap = readFileSync(join(root, schema, 'references/change-types/bootstrap.md'), 'utf8');
   assert.match(bootstrap, /\/docs/);
   assert.match(bootstrap, /backend-engineer/);
@@ -328,7 +354,7 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(artTesting, /Storybook/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 22$/m);
+  assert.match(schemaYaml, /^version: 23$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');

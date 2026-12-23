@@ -245,7 +245,7 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
   assert.match(createdConfig, /^schema: nx-clean-architecture$/m);
   assert.match(createdConfig, /^context: \|$/m);
   assert.match(createdConfig, /Angular 22 applications/);
-  assert.match(createdConfig, /NestJS microservices/);
+  assert.match(createdConfig, /NestJS 12 microservices/);
   assert.match(createdConfig, /Do not ask which/);
   assert.match(createdConfig, /packages\/frontend\/design-system/);
   assert.match(createdConfig, /frontend-design/);

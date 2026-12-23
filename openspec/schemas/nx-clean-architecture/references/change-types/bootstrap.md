@@ -25,6 +25,6 @@ Consult `workspace-engineer` for `pnpm nx g … --no-interactive` recipes and th
 
 When this change creates an Angular application, reuse or create the design-system and UI libraries in the order from `art-director` before application UI. Consult `frontend-engineer` for Angular 22, pages, modules, Signal Forms, the module facade and `@angular/localize`.
 
-When this change creates a NestJS service, consult `backend-engineer` for layout, MikroORM `forRootAsync`, compiled OpenAPI, module tags and non-production `/docs`. Consult `workspace-engineer` for generated clients when a frontend in this change consumes the service. Add Testcontainers integration against PostgreSQL.
+When this change creates a NestJS service, consult `backend-engineer` for NestJS 12, layout, MikroORM 7 `forRootAsync`, compiled OpenAPI, module tags, artifact cards and non-production `/docs`. Consult `workspace-engineer` for generated clients when a frontend in this change consumes the service. Add Testcontainers integration against PostgreSQL.
 
 Cite whether `docs/` exists. If it is missing, create or reuse the Zensical project at `docs/` in this change. Consult `workspace-engineer`. Minimum first content is `docs/content/index.md` and `docs/content/workspace/`. Add app or microservice sections for projects that already exist or that this change creates. Write `nav` as a list under `[project]`. Do not write `[project.nav]`.

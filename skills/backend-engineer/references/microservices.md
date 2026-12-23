@@ -1,6 +1,13 @@
 # NestJS microservices
 
-Read when this change creates or touches a NestJS service, OpenAPI runtime, or MikroORM persistence. Shared TypeScript rules live in the installed schema at `references/conventions/typescript.md`.
+Read when this change creates or touches a NestJS service, OpenAPI runtime, or MikroORM persistence. Shared TypeScript rules live in the installed schema at `references/conventions/typescript.md`. Load [domain.md](domain.md), [application.md](application.md), [http.md](http.md), [persistence.md](persistence.md) and [module.md](module.md) only when those artifacts are in scope.
+
+## Baseline
+
+- Require NestJS 12 or later. Inspect `@nestjs/core`. Below NestJS 12, pause service work and require the upgrade.
+- Require MikroORM 7 or later when the service uses MikroORM. Inspect `@mikro-orm/core`. Below MikroORM 7, pause and require the upgrade.
+- On MikroORM 7, import entity decorators from `@mikro-orm/decorators/legacy` and set `ReflectMetadataProvider` unless the service has already migrated to the new decorator model.
+- New NestJS 12 apps keep the unit runner `@nx/nest` scaffolds, which is Vitest. Do not switch an existing Jest project to Vitest unless the approved scope includes that migration.
 
 ## Layout
 
@@ -37,20 +44,20 @@ microservices/<service-name>/src/
             └── <entity>.mapper.ts
 ```
 
-## Domain
+## Cards
 
-- Keep `domain/` flat and framework-free. Entity classes enforce invariants. Use value objects for concepts with their own rules, abstract classes with abstract methods for repositories and typed business errors. Follow the installed schema `references/conventions/typescript.md`.
+- Domain entities and repositories: [domain.md](domain.md)
+- Commands and queries: [application.md](application.md)
+- Controllers and DTOs: [http.md](http.md)
+- MikroORM adapters and mappers: [persistence.md](persistence.md)
+- Nest modules: [module.md](module.md)
 
 ## HTTP and OpenAPI
 
-- Each HTTP operation has exactly two implementation files. One controller exposes one endpoint and invokes one use case. Convert inputs and map results without business logic or repository access. Keep request and response DTOs, `class-validator`, optional `class-transformer` transformations and request or response OpenAPI metadata in the DTO file. Put `@ApiTags('<module>')` on the controller class. The tag is the kebab-case folder name under `modules/<module>/`, such as `auth` or `organizations`. Each controller declares exactly one module tag.
 - Generate OpenAPI from NestJS with `@nestjs/swagger`. Consult `workspace-engineer` for compiled generation and client pitfalls. Never export DTO classes to the frontend. Compiled generation and `/docs-json` use the same module tags. `/docs` groups operations by those tags. Do not change `ng-openapi` generation because of module tags. Do not add `/docs` or `/docs-json` as tagged business operations.
+- Put `@ApiTags('<module>')` on the controller class. The tag is the kebab-case folder name under `modules/<module>/`, such as `auth` or `organizations`. Each controller declares exactly one module tag.
 - Outside production, serve Swagger UI at `/docs` and the OpenAPI JSON at `/docs-json`. Mount them in `main.ts` with `SwaggerModule.setup('docs', …)` after the Nest app is created and before `listen`. Treat unset `NODE_ENV` as non-production. When `NODE_ENV` is `production`, do not call `SwaggerModule.setup`; `GET /docs` and `GET /docs-json` return 404. If the service uses `setGlobalPrefix`, mount Swagger outside that prefix so the paths stay `/docs` and `/docs-json`. Serve the same OpenAPI document generated for clients. Runtime Swagger does not replace the compiled generation target. Do not add `/docs` to a module controller or to the service OpenAPI paths.
 - A change that touches a NestJS service mounts these routes when they are missing. When module tags are missing, add `@ApiTags('<module>')` on each HTTP controller.
-
-## Module persistence
-
-- Keep module entities, repositories and mappers under `modules/<module>/infrastructure/persistence/`. Keep MikroORM metadata, relations, indexes and constraints on separate persistence entities. Fulfill repository contracts through explicit `toDomain` and `toPersistence` mappers. Never expose ORM types inward.
 
 ## MikroORM wiring
 
@@ -63,10 +70,6 @@ microservices/<service-name>/src/
 ## Migrations and service boundaries
 
 - Review and version every structural migration. Disable production schema synchronization. Document recovery before destructive changes. Each service owns its tables; communicate via HTTP contracts or events only. Follow [events.md](events.md).
-
-## Nest module
-
-- In `<module>.module.ts`, register controllers and persistence entities with `@Module`, bind repository implementations, build use cases with `useFactory` and `inject`, and export only public providers consistent with `index.ts`.
 
 ## Verification
 
