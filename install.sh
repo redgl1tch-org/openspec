@@ -344,8 +344,8 @@ install_skills() {
   if [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]]; then
     run_skills_add "Installing design-system skill..." \
       skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill design-system --copy
-    run_skills_add "Installing ui-ux-pro-max skill..." \
-      skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy
+    run_skills_add "Installing frontend-design skill..." \
+      skills add https://github.com/anthropics/skills --skill frontend-design --copy
   fi
 }
 

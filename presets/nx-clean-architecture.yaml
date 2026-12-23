@@ -10,7 +10,7 @@ context: |
   exist. Keep packages/frontend/ui limited to primitive components and include
   the minimum primitive catalog from design-system.md. Decide the
   design system with the design-system skill. Frontend interface tasks use
-  the ui-ux-pro-max skill with --stack angular. Generate OpenAPI with
+  the frontend-design skill. Generate OpenAPI with
   @nestjs/swagger and Angular clients with ng-openapi. Keep MikroORM wiring
   under src/core/persistence/. Use Testcontainers and PostgreSQL for
   integration and e2e. Internationalize Angular user-facing text with

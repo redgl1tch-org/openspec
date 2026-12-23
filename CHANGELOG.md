@@ -1,9 +1,10 @@
 # Changelog
 
-Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `19`.
+Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `20`.
 
 ## Unreleased
 
+- Align `nx-clean-architecture` with schema revision `20`. Frontend interface tasks use the `frontend-design` skill from `https://github.com/anthropics/skills` instead of `ui-ux-pro-max`. The installer installs `frontend-design` with `nx-clean-architecture`. The `design-system` skill and library-order rules are unchanged. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Add GitHub Actions CI for `node --test` and `openspec schema validate`, and show a status badge for the suite and for each schema on the README.
 - Align `nx-clean-architecture` with schema revision `19`. NestJS OpenAPI operations carry one `@ApiTags` value equal to the module folder name, such as `auth` or `organizations`. Swagger UI groups by those tags. `ng-openapi` client generation is unchanged.
 - Pass `--gitignore` on every installer `npx skills add` so skills.sh records installed project skill paths in the consumer `.gitignore`. Other files under agent directories stay visible to Git. `skills-lock.json` stays committable.

@@ -28,11 +28,11 @@ This folder is the installable unit. Tests, examples and repository notes are no
 | Documentation | Zensical, Python, `uv` | Workspace documentation under `docs/` |
 | Events | Redis transporter | Only when events are needed and the workspace has no broker |
 
-Vitest or Jest follows the runner already configured for each Nx project; do not introduce a second runner. `design-system` and `ui-ux-pro-max` are supporting skills for UI work, not runtime dependencies.
+Vitest or Jest follows the runner already configured for each Nx project; do not introduce a second runner. `design-system` and `frontend-design` are supporting skills for UI work, not runtime dependencies.
 
 Do not ask which framework or database to use. Reuse generated clients. Keep service-wide MikroORM wiring under `src/core/persistence/`. Prove integration and e2e against PostgreSQL with Testcontainers where the service owns persistence. A TypeScript-only Nx workspace still uses this stack; missing plugins or projects are work to plan.
 
-Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist. Decide the design system with the `design-system` skill. Keep `packages/frontend/ui` limited to primitive components and include the minimum primitive catalog from `references/architecture/design-system.md`. Frontend interface tasks use `ui-ux-pro-max` with `--stack angular`. If a required skill is missing, report the install command and pause.
+Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist. Decide the design system with the `design-system` skill. Keep `packages/frontend/ui` limited to primitive components and include the minimum primitive catalog from `references/architecture/design-system.md`. Frontend interface tasks use `frontend-design`. If a required skill is missing, report the install command and pause.
 
 Angular modules compose with `provide-<module>.ts`. Pages live under `apps/<app>/src/app/pages/<page>/`. Nest and Angular feature code lives under `modules/<module>/`. Nest unit tests follow the project's Nx `test` target. Events follow `references/architecture/events.md`. Redis is the default broker only when a change needs events and the workspace has none. Workspace documentation uses Zensical in `docs/`. Follow `references/documentation/docs.md`. Do not create `packages/docs` or choose another generator.
 
@@ -49,7 +49,7 @@ Select `nx-clean-architecture` when prompted. The installer:
 1. Installs or updates the latest OpenSpec CLI.
 2. Creates an Nx workspace when the current directory is not already one.
 3. Runs `openspec init --tools none --no-animation`.
-4. Installs the OpenSpec, `design-system`, and `ui-ux-pro-max` skills and adds the installed skill paths to `.gitignore`.
+4. Installs the OpenSpec, `design-system`, and `frontend-design` skills and adds the installed skill paths to `.gitignore`.
 5. Copies this schema, updates `schema:` in `openspec/config.yaml`, preserves existing keys, and adds this schema's stack and guidance where absent.
 6. Validates the installed schema.
 
@@ -148,7 +148,7 @@ See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recor
 | An agent asks which framework or database to use | The schema stack is Angular, NestJS, MikroORM and PostgreSQL. Record it in `openspec/config.yaml` `context`, including when that key already holds other notes |
 | Archive instructions omit verification evidence | Confirm `operations.archive` and the `review-verification` lifecycle action from `examples/config.yaml` |
 | An Angular app is planned before a design system | Create or reuse `packages/frontend/design-system` and `packages/frontend/ui` first. Read `references/architecture/design-system.md` |
-| A required UI skill is missing | Install `design-system` or `ui-ux-pro-max` from `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` and pause until it is present |
+| A required UI skill is missing | Install `design-system` from `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` or `frontend-design` from `https://github.com/anthropics/skills` and pause until it is present |
 | A change invents a docs site outside `docs/` | Create or reuse the Zensical project at `docs/`. Read `references/documentation/docs.md` |
 | The docs sidebar shows `none` or nav links use titles | Write `nav = [...]` under `[project]` in `docs/zensical.toml`. Do not use `[project.nav]`. After `pnpm nx build docs`, confirm sidebar labels and that each link resolves. Read `references/documentation/docs.md` |
 | Angular `typecheck` fails after `nx sync` | Override app typecheck to `tsc --noEmit` without non-composite lib `references`. Read `references/conventions/typescript.md` |

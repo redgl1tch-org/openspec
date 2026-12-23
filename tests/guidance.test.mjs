@@ -269,7 +269,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(designSystem, /noEmit: true/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 19$/m);
+  assert.match(schemaYaml, /^version: 20$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');
@@ -279,9 +279,11 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(qualityGates, /minimum catalog/);
   assert.match(events, /Redis/);
   assert.match(events, /NestJS microservices/);
-  assert.match(prompts.tasks, /ui-ux-pro-max/);
+  assert.match(prompts.tasks, /frontend-design/);
+  assert.doesNotMatch(prompts.tasks, /ui-ux-pro-max/);
   assert.match(prompts.tasks, /packages\/frontend\/ui/);
-  assert.match(apply.instruction, /ui-ux-pro-max/);
+  assert.match(apply.instruction, /frontend-design/);
+  assert.doesNotMatch(apply.instruction, /ui-ux-pro-max/);
   assert.match(apply.instruction, /Do not invent tokens or UI/);
   assert.match(apply.instruction, /bin\/check-change\.mjs/);
   assert.match(apply.instruction, /bin\/check-tasks\.mjs/);

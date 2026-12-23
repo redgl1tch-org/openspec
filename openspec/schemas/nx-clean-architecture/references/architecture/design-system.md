@@ -49,7 +49,7 @@ Angular applications import `packages/frontend/ui` primitives. Product UI lives 
 
 ## Skills
 
-Frontend tasks that change interface, layout, accessibility or interaction use the `ui-ux-pro-max` skill with `--stack angular`. Install with `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy`. Read the decided design system first.
+Frontend tasks that change interface, layout, accessibility or interaction use the `frontend-design` skill. Install with `npx skills add https://github.com/anthropics/skills --skill frontend-design --copy`. Read the decided design system first.
 
 If a required skill is missing, report the install command and pause. Do not invent tokens, primitives or UI.
 

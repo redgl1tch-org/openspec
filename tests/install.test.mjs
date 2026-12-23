@@ -50,9 +50,9 @@ if [[ "\${1:-}" == "skills" && "\${2:-}" == "add" ]]; then
     mkdir -p .agents/skills/design-system
     printf 'name: design-system\\n' > .agents/skills/design-system/SKILL.md
   fi
-  if [[ "$*" == *"--skill ui-ux-pro-max"* ]]; then
-    mkdir -p .agents/skills/ui-ux-pro-max
-    printf 'name: ui-ux-pro-max\\n' > .agents/skills/ui-ux-pro-max/SKILL.md
+  if [[ "$*" == *"--skill frontend-design"* ]]; then
+    mkdir -p .agents/skills/frontend-design
+    printf 'name: frontend-design\\n' > .agents/skills/frontend-design/SKILL.md
   fi
   exit 0
 fi
@@ -193,7 +193,7 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
   assert.equal(existsSync(join(root, 'openspec/specs/.gitkeep')), true);
   assert.equal(existsSync(join(root, '.agents/skills/openspec-propose/SKILL.md')), true);
   assert.equal(existsSync(join(root, '.agents/skills/design-system/SKILL.md')), true);
-  assert.equal(existsSync(join(root, '.agents/skills/ui-ux-pro-max/SKILL.md')), true);
+  assert.equal(existsSync(join(root, '.agents/skills/frontend-design/SKILL.md')), true);
 
   const commands = readFileSync(log, 'utf8');
   assert.match(
@@ -206,7 +206,7 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
   );
   assert.match(
     commands,
-    /npx skills add https:\/\/github.com\/nextlevelbuilder\/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy -p -y -q --gitignore/
+    /npx skills add https:\/\/github.com\/anthropics\/skills --skill frontend-design --copy -p -y -q --gitignore/
   );
   assert.match(commands, /^gum /m);
   assert.doesNotMatch(commands, /pnpx create-nx-workspace/);
@@ -244,7 +244,7 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
   assert.match(createdConfig, /NestJS microservices/);
   assert.match(createdConfig, /Do not ask which/);
   assert.match(createdConfig, /packages\/frontend\/design-system/);
-  assert.match(createdConfig, /ui-ux-pro-max/);
+  assert.match(createdConfig, /frontend-design/);
   assert.match(createdConfig, /Zensical/);
   assert.match(createdConfig, /docs\//);
   assert.match(createdConfig, /^rules:$/m);
@@ -254,7 +254,7 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
   assert.match(createdConfig, /^lifecycle:$/m);
   assert.match(createdConfig, /review-verification/);
   assert.equal(existsSync(join(created, '.agents/skills/design-system/SKILL.md')), true);
-  assert.equal(existsSync(join(created, '.agents/skills/ui-ux-pro-max/SKILL.md')), true);
+  assert.equal(existsSync(join(created, '.agents/skills/frontend-design/SKILL.md')), true);
   assert.equal(existsSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml')), false);
   assert.match(
     readFileSync(log, 'utf8'),
@@ -330,7 +330,9 @@ apply:
   assert.doesNotMatch(plainConfig, /Angular applications/);
   assert.doesNotMatch(readFileSync(log, 'utf8'), /pnpx create-nx-workspace/);
   assert.doesNotMatch(readFileSync(log, 'utf8'), /ui-ux-pro-max-skill/);
+  assert.doesNotMatch(readFileSync(log, 'utf8'), /anthropics\/skills/);
   assert.equal(existsSync(join(root, '.agents/skills/design-system/SKILL.md')), false);
+  assert.equal(existsSync(join(root, '.agents/skills/frontend-design/SKILL.md')), false);
 });
 
 test('non-interactive install succeeds when gum is missing and gum install is skipped', t => {

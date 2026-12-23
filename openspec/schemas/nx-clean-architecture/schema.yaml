@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 19
+version: 20
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -134,7 +134,7 @@ artifacts:
       After writing `tasks.md`, run `node <path>/bin/check-tasks.mjs --change <id>`. If that check fails, repair the task graph before presenting the artifacts.
       If the requested workflow includes archive, keep those steps as plain bullets in `## Workflow follow-up`. Those bullets are outside tracked progress.
       When this change creates or extends Angular UI, order tasks so the design system comes first, then `packages/frontend/ui` with the catalog from `references/architecture/design-system.md`, then the application.
-      Interface tasks use `ui-ux-pro-max` with `--stack angular` and the decided design system. If that skill is missing, report `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max --copy` and pause.
+      Interface tasks use `frontend-design` and the decided design system. If that skill is missing, report `npx skills add https://github.com/anthropics/skills --skill frontend-design --copy` and pause.
       Present all applicable artifacts and stop for implementation approval. Do not write `implementation-approval.md` until a human explicitly approves the plan.
 
   - id: implementation-approval
@@ -168,7 +168,7 @@ apply:
     Workers do not commit on the shared change branch. Only the coordinator commits, one integrated task at a time. Do not squash a wave into one commit.
     Load only the guides selected in `design.md` and `verification.md` for this task, relative to that schema path. If a required file is missing, report the path and pause.
     Use RED, GREEN and REFACTOR for each behavior change.
-    Frontend interface tasks use `ui-ux-pro-max` with `--stack angular` and the decided design system. If a required skill is missing, report its install command and pause. Do not invent tokens or UI.
+    Frontend interface tasks use `frontend-design` and the decided design system. If a required skill is missing, report its install command and pause. Do not invent tokens or UI.
     Do not expand scope, introduce unnecessary dependencies or copy existing violations.
     Explain architectural deviations in `design.md` and propose a minimal compatible fix.
     Reuse contracts and preserve unrelated changes. Continue without requesting per-file approval.
