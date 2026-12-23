@@ -25,6 +25,6 @@ Use the `pnpm nx g … --no-interactive` recipes and post-generate checklist in 
 
 When this change creates an Angular application, reuse or create the design-system and UI libraries in the order from [design-system.md](../architecture/design-system.md) before application UI. Follow [frontend.md](../architecture/frontend.md) for pages, modules and `@angular/localize`.
 
-When this change creates a NestJS service, follow [microservices.md](../architecture/microservices.md) for layout, MikroORM `forRootAsync`, compiled OpenAPI and non-production `/docs`. Follow [packages.md](../architecture/packages.md) for generated clients when a frontend in this change consumes the service. Add Testcontainers integration against PostgreSQL.
+When this change creates a NestJS service, follow [microservices.md](../architecture/microservices.md) for layout, MikroORM `forRootAsync`, compiled OpenAPI, module tags and non-production `/docs`. Follow [packages.md](../architecture/packages.md) for generated clients when a frontend in this change consumes the service. Add Testcontainers integration against PostgreSQL.
 
 Cite whether `docs/` exists. If it is missing, create or reuse the Zensical project at `docs/` in this change. Follow [docs.md](../documentation/docs.md). Minimum first content is `docs/content/index.md` and `docs/content/workspace/`. Add app or microservice sections for projects that already exist or that this change creates. Write `nav` as a list under `[project]`. Do not write `[project.nav]`.

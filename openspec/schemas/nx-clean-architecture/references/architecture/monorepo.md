@@ -85,5 +85,5 @@ pnpm nx g @nx/angular:application \
 3. Repair Playwright so e2e starts the real API, PostgreSQL and the proxied web app. Follow [frontend testing](../testing/frontend.md).
 4. Point Storybook `tsconfig` `outDir` outside `src` and declare UI peers. Follow [design-system.md](design-system.md).
 5. Wire MikroORM with `forRootAsync` and runtime env. Follow [microservices.md](microservices.md).
-6. Automate OpenAPI + `ng-openapi` generation without editing generated client sources. Follow [packages.md](packages.md).
+6. Automate OpenAPI + `ng-openapi` generation without editing generated client sources. Tag each OpenAPI business operation with its module folder name. Follow [packages.md](packages.md) and [microservices.md](microservices.md).
 7. Mount Swagger UI at `/docs` and OpenAPI JSON at `/docs-json` outside production. Follow [microservices.md](microservices.md).
