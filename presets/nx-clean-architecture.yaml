@@ -33,6 +33,8 @@ operations:
   apply:
     guidance:
       - Record actual results in verification.md before checking a task in tasks.md.
+      - After Verify passes, create one Git commit for that task before starting the next task.
+      - Stage only that task's writes, tests, docs and planning updates. Put TASK-NNN in the commit message. Do not skip hooks.
       - Do not invent evidence or mark a mandatory check PASSED without running it.
   archive:
     guidance:

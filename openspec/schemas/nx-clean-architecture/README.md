@@ -114,6 +114,8 @@ File existence is not approval and not evidence. The CLI stays blocked until `sc
 
 OpenSpec does not dispatch workers. `tasks.md` records serial, parallel or hybrid waves so an agent runtime can run independent work. Follow `references/parallelization.md`.
 
+Each tracked task is one Git commit. After `Verify` passes, record evidence, check the task, then commit only that task's files before the next task. Workers do not commit on the shared change branch. The coordinator commits each integrated task separately and does not squash a wave.
+
 ## Examples
 
 Reviewed plans, not successful runs:
@@ -159,3 +161,4 @@ See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recor
 | Archive wrapper refuses the change | Fill both approval files and record PASSED or justified NOT_APPLICABLE in verification.md |
 | Archive wrapper asks to confirm spec updates | In a non-TTY, rerun `node <schema-path>/bin/archive-change.mjs --change <id> --yes`. Do not use native `openspec archive --yes` as the close path |
 | `check-tasks.mjs` rejects the plan | Give every task `Depends on`, `Writes`, `Exclusive` and `Verify`. Keep same-wave independent tasks on disjoint writes. Read `references/parallelization.md` |
+| Apply leaves several tasks in one commit | After each task's `Verify` passes, commit that task before the next one. Read `references/parallelization.md` |

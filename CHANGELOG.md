@@ -1,9 +1,10 @@
 # Changelog
 
-Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `13`.
+Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `14`.
 
 ## Unreleased
 
+- Align `nx-clean-architecture` with schema revision `14`. Each tracked task is one Git commit. Apply records evidence, checks the task, then commits only that task's files before the next task. Workers do not commit on the shared change branch. The coordinator commits each integrated task separately and does not squash a wave. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `13`. `tasks.md` records serial, parallel or hybrid waves with task IDs, dependencies, write sets and exclusive resources. `bin/check-tasks.mjs` validates that graph. Apply keeps a serial fallback and can dispatch compatible tasks from the current wave when the runtime isolates workspaces. OpenSpec still tracks Markdown checkboxes and does not dispatch workers. Approval gates and the eight-artifact graph are unchanged.
 - Align `nx-clean-architecture` with schema revision `12`. Artifact instructions and templates are shorter. References stay on demand, with conditional routing and `references/README.md` as the index. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `11`. `packages/frontend/ui` includes a minimum primitive catalog: Button, Link, Card, Input, Textarea, Select, Checkbox, Radio and Alert. Creating or extending Angular UI fills missing catalog primitives before application screens. `references/architecture/design-system.md` owns the catalog.
