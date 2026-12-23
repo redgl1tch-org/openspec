@@ -32,7 +32,7 @@ The installer:
 1. Installs or updates the latest OpenSpec CLI.
 2. Detects available custom schemas and asks which one to install.
 3. Runs `openspec init --tools none --no-animation`.
-4. Installs OpenSpec project skills.
+4. Installs OpenSpec project skills and adds the installed skill paths to `.gitignore`.
 5. Copies the selected schema and updates `openspec/config.yaml`.
 6. Validates the installed schema.
 

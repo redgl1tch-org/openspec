@@ -333,7 +333,7 @@ init_openspec() {
 run_skills_add() {
   local title="$1"
   shift
-  local skills_args=("$@" -p -y -q)
+  local skills_args=("$@" -p -y -q --gitignore)
   run_step "${title}" npx "${skills_args[@]}"
 }
 

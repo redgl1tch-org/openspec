@@ -47,7 +47,7 @@ Select `nx-clean-architecture` when prompted. The installer:
 1. Installs or updates the latest OpenSpec CLI.
 2. Creates an Nx workspace when the current directory is not already one.
 3. Runs `openspec init --tools none --no-animation`.
-4. Installs the OpenSpec, `design-system`, and `ui-ux-pro-max` skills.
+4. Installs the OpenSpec, `design-system`, and `ui-ux-pro-max` skills and adds the installed skill paths to `.gitignore`.
 5. Copies this schema, updates `schema:` in `openspec/config.yaml`, preserves existing keys, and adds this schema's stack and guidance where absent.
 6. Validates the installed schema.
 
