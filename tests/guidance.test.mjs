@@ -12,7 +12,7 @@ const routes = {
   design: ['architecture/frontend', 'architecture/design-system', 'architecture/microservices', 'architecture/packages',
     'architecture/docs', 'architecture/events', 'conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
   verification: ['testing/frontend', 'testing/backend', 'testing/tdd', 'testing/quality-gates'],
-  tasks: ['testing/tdd', 'parallelization'],
+  tasks: ['testing/tdd', 'parallelization', 'conventions/git'],
   'implementation-approval': [],
 };
 
@@ -93,6 +93,8 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(prompts.tasks, /final wave is\s+for integration checks only/i);
   assert.match(prompts.tasks, /Depends on/);
   assert.match(prompts.tasks, /one Git commit boundary/);
+  assert.match(prompts.tasks, /references\/conventions\/git\.md/);
+  assert.match(prompts.tasks, /Conventional Commits/);
   assert.match(prompts.tasks, /check-tasks\.mjs/);
   assert.match(prompts.impact, /Result packages/);
   assert.match(prompts.impact, /generated clients/);
@@ -210,7 +212,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(designSystem, /noEmit: true/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 14$/m);
+  assert.match(schemaYaml, /^version: 15$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');
@@ -229,15 +231,26 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(apply.instruction, /bin\/archive-change\.mjs/);
   assert.match(apply.instruction, /does not dispatch workers/);
   assert.match(apply.instruction, /references\/parallelization\.md/);
+  assert.match(apply.instruction, /references\/conventions\/git\.md/);
   assert.match(apply.instruction, /guides selected in `design\.md` and `verification\.md`/);
   assert.match(apply.instruction, /one Git commit for that task/);
+  assert.match(apply.instruction, /Conventional Commits/);
   assert.match(apply.instruction, /Do not squash a wave into one commit/);
-  assert.match(apply.instruction, /Do not skip hooks/);
   assert.match(apply.operationGuidance.join('\n'), /one Git commit for that task/);
+  assert.match(apply.operationGuidance.join('\n'), /Conventional Commits/);
+  assert.match(apply.operationGuidance.join('\n'), /Nx project name/);
   assert.match(apply.context, /Zensical/);
   const parallelization = readFileSync(join(root, schema, 'references/parallelization.md'), 'utf8');
-  assert.match(parallelization, /Each tracked task is one Git commit/);
-  assert.match(parallelization, /Do not squash a wave/);
+  assert.match(parallelization, /conventions\/git\.md/);
+  const git = readFileSync(join(root, schema, 'references/conventions/git.md'), 'utf8');
+  assert.match(git, /^# .+\n[\s\S]*\S/);
+  assert.match(git, /Conventional Commits/);
+  assert.match(git, /<type>\(<nx-project>/);
+  assert.match(git, /comma-separated/);
+  assert.match(git, /Nx project `name`/);
+  assert.match(git, /Each tracked task is one Git commit/);
+  assert.match(git, /Do not squash a wave/);
+  assert.match(git, /Do not skip hooks/);
 
   const archive = json('instructions', 'archive', '--change', 'routing');
   assert.match(archive.context, /nx-clean-architecture stack/);

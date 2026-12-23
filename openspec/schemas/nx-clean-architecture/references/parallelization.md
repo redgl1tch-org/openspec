@@ -56,22 +56,8 @@ A worker receives only: task ID, checkbox outcome, relevant spec and design slic
 
 Workers return changed files, test evidence and blockers. They do not edit `tasks.md`, `verification.md`, `design.md` or other change artifacts.
 
-Use isolated Git worktrees or branches for concurrent code edits. Repo-local `openspec/` is not an OpenSpec store; do not add `store.checkout` to parallelize this schema. Dedicated store checkouts, when a store exists, isolate planning checkouts only.
-
-## Commits
-
-Each tracked task is one Git commit on the change branch.
-
-1. Finish the task and run `Verify`.
-2. Record actual results in `verification.md`.
-3. Check that task in `tasks.md`.
-4. Commit only that task's writes, tests, docs and those planning updates.
-5. Put `TASK-NNN` in the commit message. Confirm with `git log -1`.
-
-Do not skip hooks, amend, force-push or stage unrelated files. If the commit fails, stop and repair. A verification-only task still commits planning updates when those files changed. Do not create an empty commit.
-
-Workers return files and evidence. They do not commit on the shared change branch. The coordinator commits each integrated task separately. Do not squash a wave, a RED/GREEN/REFACTOR chain, or several tasks into one commit.
+Isolate concurrent code edits and commit each completed task per [git.md](conventions/git.md). Repo-local `openspec/` is not an OpenSpec store; do not add `store.checkout` to parallelize this schema.
 
 ## Integration
 
-Integrate one completed task at a time: merge, rerun focused tests, then affected tests, then record combined evidence. Per-worker passes are not completion. Mark a checkbox and create that task's commit only after the integrated result meets `Verify`. After the wave, rerun affected tests for the combined wave.
+Integrate one completed task at a time: merge, rerun focused tests, then affected tests, then record combined evidence. Per-worker passes are not completion. Mark a checkbox and create that task's commit only after the integrated result meets `Verify`. Follow [git.md](conventions/git.md). After the wave, rerun affected tests for the combined wave.

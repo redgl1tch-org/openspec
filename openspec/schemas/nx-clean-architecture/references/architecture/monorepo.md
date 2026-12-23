@@ -42,7 +42,7 @@ Each project declares a platform (`platform:frontend`, `platform:backend`, `plat
 
 ## Toolchain
 
-Pin Node and pnpm. Commit the lockfile, install with `pnpm install --frozen-lockfile` for verification and inherit strict TypeScript, ESLint and Prettier settings. When pnpm ignores native optional builds that a dependency needs, set explicit `pnpm.onlyBuiltDependencies` or `allowBuilds` entries instead of leaving silent install gaps.
+Pin Node and pnpm. Commit the lockfile with the task that changed it, following [git.md](../conventions/git.md). Install with `pnpm install --frozen-lockfile` for verification and inherit strict TypeScript, ESLint and Prettier settings. When pnpm ignores native optional builds that a dependency needs, set explicit `pnpm.onlyBuiltDependencies` or `allowBuilds` entries instead of leaving silent install gaps.
 
 ## Scaffolding
 

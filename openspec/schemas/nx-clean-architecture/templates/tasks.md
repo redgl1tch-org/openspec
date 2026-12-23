@@ -3,7 +3,7 @@
 <!-- Classify serial, parallel or hybrid. Waves follow real dependencies.
      Each tracked task is one checkbox plus wrapped Depends on, Writes, Exclusive and Verify lines.
      Keep TASK IDs stable. No blank line inside a task.
-     Each completed task becomes one Git commit, including the tests and documentation it owes.
+     Each completed task becomes one Conventional Commit scoped to the Nx project name, including the tests and documentation it owes.
      Each wave lands the tests and documentation its own work calls for.
      A final wave is for integration checks only. -->
 

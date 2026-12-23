@@ -4,7 +4,7 @@ Read when planning or closing verification.
 
 ## Commands
 
-Confirm configured targets before running the applicable checks. Record the actual Git baseline and include all changed inputs.
+Confirm configured targets before running the applicable checks. Record the actual Git baseline per [git.md](../conventions/git.md) and include all changed inputs.
 
 ```sh
 pnpm nx affected -t lint typecheck test build

@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 14
+version: 15
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -123,9 +123,9 @@ artifacts:
     description: Plan test-first work as serial, parallel or hybrid waves
     requires: [design, verification]
     instruction: |
-      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`. Read `references/testing/tdd.md` and `references/parallelization.md`. If either is missing, report the path and pause.
+      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`. Read `references/testing/tdd.md`, `references/parallelization.md` and `references/conventions/git.md`. If any is missing, report the path and pause.
       Classify the change as serial, parallel or hybrid. Do not split work only to raise the task count. Keep RED, GREEN and REFACTOR serial for each behavior.
-      Each tracked task is one Git commit boundary. Keep that task independently commitable, including the tests and documentation it owes.
+      Each tracked task is one Git commit boundary. Keep that task independently commitable, including the tests and documentation it owes. Follow `references/conventions/git.md` for Conventional Commits and Nx project scope.
       Group tracked checkboxes into waves. Stabilize shared contracts, packages, design-system, generated clients, migrations and lockfile-owning work before independent project waves.
       Give each task a stable `TASK-NNN` ID, a requirement or technical justification, and a completion check in the checkbox line. Immediately under that line, with no blank line inside the task, record `Depends on`, `Writes`, `Exclusive` and `Verify`. Use `none` when a field is empty.
       Independent tasks in the same wave must not share write paths or exclusive resources. One owner for lockfiles, root manifests, OpenAPI documents, generated clients, migration sequences, design-system tokens, public package indexes and `docs/` project config.
@@ -157,14 +157,14 @@ apply:
     Confirm `implementation-approval.md` exists and records a human approver. File existence is not consent. Do not start apply if that file is missing.
     Resolve this schema directory with `openspec schema which nx-clean-architecture --json`.
     Run `node <path>/bin/check-change.mjs --change <id>` and `node <path>/bin/check-tasks.mjs --change <id>` before writing code. If either check fails, stop and repair the approval files or the task graph.
-    Read `references/parallelization.md`. OpenSpec tracks checkboxes; it does not dispatch workers.
+    Read `references/parallelization.md` and `references/conventions/git.md`. OpenSpec tracks checkboxes; it does not dispatch workers.
     Use the stack from project context. Follow the approved plan.
     If scaffolding is required, follow `references/architecture/monorepo.md` and finish its post-generate checklist before claiming targets are ready.
     Read the artifacts and the current wave. If the change is serial, or the runtime cannot isolate workspaces, execute one unblocked task at a time.
     If the runtime can run workers, the coordinator assigns only compatible tasks from the current wave, each in an isolated worktree or branch. Workers return code, changed files and test evidence. Only the coordinator edits `tasks.md`, `verification.md`, `design.md` and other planning files.
     Give each worker its task ID, acceptance check, owned writes, fixed contracts, allowed commands and the guides selected for that task.
     Do not run two tasks that share a write path or exclusive resource. Integrate one completed task at a time: merge, rerun focused then affected tests, then mark that task complete only when combined evidence matches verification.
-    After Verify passes, record actual results in `verification.md`, check that task in `tasks.md`, then create one Git commit for that task before starting or integrating the next task. Stage only that task's writes, tests, docs and those planning updates. Put `TASK-NNN` in the commit message. Do not skip hooks, amend, force-push or commit unrelated files. If the commit fails, stop and repair. A verification-only task still commits its planning updates when those files changed. Do not create an empty commit.
+    After Verify passes, record actual results in `verification.md`, check that task in `tasks.md`, then create one Git commit for that task before starting or integrating the next task. Follow `references/conventions/git.md` for Conventional Commits, Nx project scope, staging and hooks.
     Workers do not commit on the shared change branch. Only the coordinator commits, one integrated task at a time. Do not squash a wave into one commit.
     Load only the guides selected in `design.md` and `verification.md` for this task, relative to that schema path. If a required file is missing, report the path and pause.
     Use RED, GREEN and REFACTOR for each behavior change.

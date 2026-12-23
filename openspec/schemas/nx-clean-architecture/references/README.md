@@ -15,6 +15,7 @@
 | Events published or consumed | `architecture/events.md` |
 | Use-case signatures or TypeScript/tsconfig | `conventions/typescript.md` |
 | Names and comments | `conventions/naming.md` |
+| Commits, branches, worktrees or Git baseline | `conventions/git.md` |
 | Failure mapping and atomicity | `conventions/error-handling.md` |
 | Any implementation or verification plan | `testing/tdd.md`, `testing/quality-gates.md` |
 | Writing tasks or applying a plan | `parallelization.md` |
