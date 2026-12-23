@@ -10,16 +10,25 @@ Consult this skill during planning and apply when the work owns an Angular appli
 ## Hard rules
 
 - Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist with the minimum catalog. Consult `art-director` first.
+- Inspect `@angular/core`. If the workspace is below Angular 22, pause Angular UI work and require an upgrade to Angular 22. Do not apply a compatibility subset.
 - Pages live under `apps/<app>/src/app/pages/<page>/`. Modules compose with `provide-<module>.ts`.
 - User-facing text uses `@angular/localize`.
 - Only infrastructure adapters import generated clients. Never edit generated code.
+- New and touched forms use Signal Forms. Application state uses the module facade unless that module already uses another store.
 - Interface, layout, accessibility or interaction work uses the `frontend-design` skill and the decided design system. If `frontend-design` is missing, report `npx skills add https://github.com/anthropics/skills --skill frontend-design --copy` and pause.
 - If this skill is missing from `.agents/skills/frontend-engineer/SKILL.md`, report that path and pause.
 - Do not invent tokens or UI.
 
 ## When to read references
 
-- Angular application code: [references/architecture.md](references/architecture.md)
+Load only the cards this change needs.
+
+- App layout, i18n, credentialed HTTP or proxy: [references/architecture.md](references/architecture.md)
+- Domain model, repository contract or module errors: [references/domain.md](references/domain.md)
+- Command or query: [references/application.md](references/application.md)
+- HTTP repository, mapper or generated-client adapter: [references/infrastructure.md](references/infrastructure.md)
+- Facade, Signals state or `provide-<module>.ts`: [references/state.md](references/state.md)
+- Page, module UI or form: [references/ui.md](references/ui.md)
 - Frontend tests: [references/testing.md](references/testing.md)
 - App docs pages: the matching template under [references/documentation/](references/documentation/)
 

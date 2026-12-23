@@ -19,7 +19,7 @@ This folder is the installable schema unit. The four engineer skills live in the
 | --- | --- | --- |
 | Workspace | Nx, pnpm | Monorepo and package management |
 | Language and quality | Strict TypeScript, ESLint, Prettier | Application code and workspace checks |
-| Frontend | Angular, `@angular/localize` | Applications and user-facing localization |
+| Frontend | Angular 22, `@angular/localize` | Applications and user-facing localization |
 | UI | `packages/frontend/design-system`, `packages/frontend/ui`, Storybook | Shared design tokens and primitive components |
 | Backend and persistence | NestJS, MikroORM, PostgreSQL | Microservices and relational persistence |
 | API contracts and clients | `@nestjs/swagger`, OpenAPI, `ng-openapi` | Generate service contracts and Angular clients |
@@ -148,6 +148,8 @@ See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recor
 | An agent asks which framework or database to use | The schema stack is Angular, NestJS, MikroORM and PostgreSQL. Record it in `openspec/config.yaml` `context`, including when that key already holds other notes |
 | Archive instructions omit verification evidence | Confirm `operations.archive` and the `review-verification` lifecycle action from `examples/config.yaml` |
 | An Angular app is planned before a design system | Create or reuse `packages/frontend/design-system` and `packages/frontend/ui` first. Consult `art-director` |
+| Angular UI is planned below Angular 22 | Pause and upgrade to Angular 22. Consult `frontend-engineer` |
+| A new form uses Reactive or template-driven Forms | Use Signal Forms from `@angular/forms/signals`. Consult `frontend-engineer` |
 | A required UI skill is missing | Install `design-system` from `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` or `frontend-design` from `https://github.com/anthropics/skills` and pause until it is present |
 | A required engineer skill is missing | Copy `skills/<name>/` from this repository to `.agents/skills/<name>/`, or rerun `install.sh` |
 | A change invents a docs site outside `docs/` | Create or reuse the Zensical project at `docs/`. Consult `workspace-engineer` |

@@ -108,7 +108,7 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(apply.instruction, /archive approval/i);
   assert.match(apply.instruction, /openspec schema which nx-clean-architecture --json/);
   assert.match(apply.instruction, /stack from project context/);
-  assert.match(apply.context, /Angular applications/);
+  assert.match(apply.context, /Angular 22 applications/);
   assert.match(apply.context, /NestJS microservices/);
   for (const name of skills) {
     assert.match(apply.instruction, new RegExp(name));
@@ -117,13 +117,13 @@ test('rendered prompts route to skills and shared schema guidance', t => {
 
   assert.match(prompts.proposal, /stack from project context/);
   for (const id of ['proposal', 'impact', 'design']) {
-    assert.match(contexts[id], /Angular applications/);
+    assert.match(contexts[id], /Angular 22 applications/);
     assert.match(contexts[id], /NestJS microservices/);
     assert.match(contexts[id], /MikroORM/);
     assert.match(contexts[id], /PostgreSQL/);
     assert.match(contexts[id], /typed Result\s+contracts/);
     assert.match(contexts[id], /generated from OpenAPI/);
-    assert.doesNotMatch(prompts[id], /Angular applications, NestJS microservices/);
+    assert.doesNotMatch(prompts[id], /Angular 22 applications, NestJS microservices/);
   }
   assert.match(prompts.proposal, /openspec list --specs/);
   assert.match(prompts.proposal, /openspec show/);
@@ -168,6 +168,12 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(backend, /\["auth"\]/);
   assert.match(backend, /\["organizations"\]/);
   const frontendTesting = readFileSync(skillFile('frontend-engineer', 'references/testing.md'), 'utf8');
+  const frontendSkill = readFileSync(skillFile('frontend-engineer'), 'utf8');
+  const frontendDomain = readFileSync(skillFile('frontend-engineer', 'references/domain.md'), 'utf8');
+  const frontendApplication = readFileSync(skillFile('frontend-engineer', 'references/application.md'), 'utf8');
+  const frontendInfrastructure = readFileSync(skillFile('frontend-engineer', 'references/infrastructure.md'), 'utf8');
+  const frontendState = readFileSync(skillFile('frontend-engineer', 'references/state.md'), 'utf8');
+  const frontendUi = readFileSync(skillFile('frontend-engineer', 'references/ui.md'), 'utf8');
   assert.match(frontendTesting, /playwright\.config/);
   assert.match(frontendTesting, /PostgreSQL/);
   assert.match(frontendTesting, /DATABASE_URL/);
@@ -287,6 +293,24 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(frontend, /Register each `provide-<module>\.ts` once/);
   assert.match(frontend, /withCredentials/);
   assert.match(frontend, /text\/html/);
+  for (const card of ['domain.md', 'application.md', 'infrastructure.md', 'state.md', 'ui.md']) {
+    assert.equal(existsSync(skillFile('frontend-engineer', `references/${card}`)), true, `${card} must exist`);
+    assert.match(frontendSkill, new RegExp(card.replace('.', '\\.')));
+  }
+  assert.match(frontendSkill, /Angular 22/);
+  assert.match(frontendSkill, /pause/);
+  assert.match(frontend, /Angular 22/);
+  assert.match(frontendUi, /Signal Forms/);
+  assert.match(frontendUi, /@angular\/forms\/signals/);
+  assert.match(frontendUi, /\[formField\]/);
+  assert.match(frontendState, /NgRx/);
+  assert.match(frontendState, /already uses/);
+  assert.match(frontendInfrastructure, /generated clients/);
+  assert.match(frontendInfrastructure, /httpResource/);
+  assert.match(frontendInfrastructure, /firstValueFrom/);
+  assert.match(frontendDomain, /Promise<Result/);
+  assert.match(frontendApplication, /CreateCustomerCommand/);
+  assert.match(frontendTesting, /Signal Form/);
   assert.doesNotMatch(frontend, /domains\/<domain>\//);
   assert.doesNotMatch(frontend, /provide-<domain>\.ts/);
   assert.doesNotMatch(frontend, /<domain>\.module\.ts/);
@@ -304,7 +328,7 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(artTesting, /Storybook/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 21$/m);
+  assert.match(schemaYaml, /^version: 22$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');

@@ -10,6 +10,12 @@ Read when this change touches a frontend application. Catalog and Storybook chec
 
 - Angular Testing Library: observe inputs and emitted events through user interaction. Check semantics, keyboard navigation, form feedback, route parameters and page integration with the facade.
 
+## Signal Forms
+
+- When this change adds or converts a form, page tests cover invalid Signal Form feedback, disabled submit while pending, and the facade action on valid submit.
+- Facade tests cover Signal Form submit → facade action → loading, success and error.
+- Do not assert private signals or form internals.
+
 ## Playwright
 
 - Playwright: run positive and negative critical paths against the real frontend and backend using isolated, reproducible data. Start the NestJS API with `DATABASE_URL` and real PostgreSQL (Testcontainers or an equivalent isolated instance). Confirm both visible feedback and lasting effects after reload. An in-memory backend does not prove e2e persistence.

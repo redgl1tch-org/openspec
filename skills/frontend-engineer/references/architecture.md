@@ -1,6 +1,14 @@
 # Angular applications
 
-Read when this change creates or extends an Angular application, page, module UI or generated-client HTTP. Consult `art-director` for the design-system catalog. Shared TypeScript rules live in the installed schema at `references/conventions/typescript.md`.
+Read when this change creates or extends an Angular application, page, module UI or generated-client HTTP. Consult `art-director` for the design-system catalog. Shared TypeScript rules live in the installed schema at `references/conventions/typescript.md`. Load [domain.md](domain.md), [application.md](application.md), [infrastructure.md](infrastructure.md), [state.md](state.md) and [ui.md](ui.md) only when those artifacts are in scope.
+
+## Baseline
+
+- Require Angular 22 or later. Inspect `@angular/core`. Below Angular 22, pause Angular UI work and require the upgrade.
+- New Angular apps stay zoneless when Nx scaffolds them that way. Do not add `zone.js` unless the workspace already requires it.
+- Angular classes use `inject()`. Use-case classes keep constructor injection, matching the installed schema `references/conventions/typescript.md`.
+- Components are standalone. Use `input()` / `output()`. Use `@if` / `@for` / `@switch`. Do not add `*ngIf`, `*ngFor` or `@Input()` / `@Output()` decorators in new or touched templates and components.
+- Declare `ChangeDetectionStrategy.OnPush` explicitly.
 
 ## Layout
 
@@ -36,24 +44,15 @@ apps/<app-name>/src/app/
             └── <component>.component.scss
 ```
 
-## Domain and use cases
+## Cards
 
-- Keep `domain/` flat. Define immutable interfaces and types, abstract repository classes with abstract methods and typed errors. No Angular, RxJS or transport types.
-- Follow the installed schema `references/conventions/typescript.md`. Only HTTP repository adapters access remote data, via generated clients. Map DTOs explicitly in both directions.
+- Domain contracts: [domain.md](domain.md)
+- Commands and queries: [application.md](application.md)
+- HTTP adapters and mappers: [infrastructure.md](infrastructure.md)
+- Facades and `provide-<module>.ts`: [state.md](state.md)
+- Pages, module UI and Signal Forms: [ui.md](ui.md)
 
-## Facade and state
-
-- One injectable facade per module invokes use cases, not repositories. Keep writable Angular Signals private. Expose `asReadonly()`, `computed()` and intent-based actions for loading, success, empty and error states. Keep any RxJS in outer layers.
-
-## Providers
-
-- `provide-<module>.ts` exports standalone provider configuration. Do not create an Angular `NgModule`. Bind repository contracts, build plain use cases via `useFactory` and `deps`, and scope the facade to the module.
-- Register each `provide-<module>.ts` once per injector tree, from the page route or `app.config.ts`. Do not re-provide the same module from both `app.config.ts` and lazy routes when the shell and pages must share one facade instance.
-
-## Pages and UI
-
-- Pages own routes, navigation, presentation validation and forms. Consume facade state and delegate events; never call use cases directly. Compose module UI and `packages/frontend/ui` primitives. Do not import another module's internals.
-- Standalone `OnPush` UI receives `input()` and emits `output()`. Allow local visual state only. Support semantic HTML and keyboard navigation. No business, facade or data dependencies. Module UI lives under `modules/<module>/infrastructure/ui/` and uses primitives from `packages/frontend/ui`. Consult `art-director` for the catalog and primitive bar.
+Register each `provide-<module>.ts` once per injector tree, from the page route or `app.config.ts`. Do not re-provide the same module from both `app.config.ts` and lazy routes when the shell and pages must share one facade instance.
 
 ## i18n
 

@@ -19,6 +19,9 @@ test('acceptance procedure follows schema revision 7', () => {
     assert.match(text, new RegExp(`\\b${name}\\b`));
   }
   assert.match(text, /provide-<module>\.ts/);
+  assert.match(text, /Angular 22/);
+  assert.match(text, /Signal Forms/);
+  assert.match(text, /module facade/);
   assert.match(text, /src\/app\/pages\/<page>\//);
   assert.match(text, /packages\/shared\/arch/);
   assert.match(text, /@angular\/localize/);

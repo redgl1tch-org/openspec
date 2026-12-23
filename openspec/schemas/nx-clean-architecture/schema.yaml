@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 21
+version: 22
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -96,6 +96,7 @@ artifacts:
       Read `references/conventions/error-handling.md` for failure paths.
       If a required skill or file is missing, report the path and pause.
       When Angular UI is in scope, record the decided design system, the UI library and minimum catalog, that applications import those primitives, pages under `apps/<app>/src/app/pages/<page>/`, and modules under `modules/<module>/` with `provide-<module>.ts`. If a required skill is missing, report its install command and pause.
+      Consult `frontend-engineer` for the Angular 22 baseline, Signal Forms, the module facade and the artifact cards. If `@angular/core` is below 22, pause Angular UI work and require the upgrade.
       Record whether `docs/` is reused or created and which pages this change updates or leaves unchanged.
       For an architectural conflict, propose the smallest compatible change. Record alternatives and deviations.
       Always write Context, Architecture, Affected Components, Decisions, and Risks and Trade-offs.
@@ -170,6 +171,7 @@ apply:
     Load only the skill named on the task and the shared guides selected in `design.md` and `verification.md`. If a required skill or file is missing, report the path and pause.
     Use RED, GREEN and REFACTOR for each behavior change.
     Frontend interface tasks use `frontend-engineer`, `frontend-design` and the decided design system. If a required skill is missing, report its install command and pause. Do not invent tokens or UI.
+    Frontend application tasks follow `frontend-engineer` artifact cards. Do not introduce a new store, Reactive Forms or `httpResource` in pages or facades.
     Do not expand scope, introduce unnecessary dependencies or copy existing violations.
     Explain architectural deviations in `design.md` and propose a minimal compatible fix.
     Reuse contracts and preserve unrelated changes. Continue without requesting per-file approval.
