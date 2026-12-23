@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { consumer, schema } from './consumer.mjs';
 
 const routes = {
   proposal: [],
-  impact: ['architecture/monorepo', 'architecture/packages', 'architecture/design-system', 'architecture/docs', 'architecture/events', 'conventions/dependencies'],
+  impact: ['architecture/monorepo', 'architecture/packages', 'architecture/design-system', 'documentation/docs', 'architecture/events', 'conventions/dependencies'],
   'scope-approval': [],
   specs: [],
   design: ['architecture/frontend', 'architecture/design-system', 'architecture/microservices', 'architecture/packages',
-    'architecture/docs', 'architecture/events', 'conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
+    'documentation/docs', 'architecture/events', 'conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
   verification: ['testing/frontend', 'testing/backend', 'testing/tdd', 'testing/quality-gates'],
   tasks: ['testing/tdd', 'parallelization', 'conventions/git'],
   'implementation-approval': [],
@@ -101,11 +101,11 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(prompts.impact, /Do not copy example project names/);
   assert.match(prompts.impact, /packages\/frontend\/design-system/);
   assert.match(prompts.impact, /packages\/frontend\/ui/);
-  assert.match(prompts.impact, /references\/architecture\/docs\.md/);
+  assert.match(prompts.impact, /references\/documentation\/docs\.md/);
   assert.match(prompts.impact, /docs\//);
   assert.match(prompts.impact, /Zensical/);
-  assert.match(prompts.design, /references\/architecture\/docs\.md/);
-  assert.match(prompts.verification, /references\/architecture\/docs\.md/);
+  assert.match(prompts.design, /references\/documentation\/docs\.md/);
+  assert.match(prompts.verification, /references\/documentation\/docs\.md/);
   assert.match(prompts.tasks, /docs\/content/);
   assert.match(prompts.design, /design-system/);
   assert.match(prompts.impact, /references\/architecture\/events\.md/);
@@ -152,7 +152,15 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(packages, /primitive/i);
   assert.match(packages, /Do not create `packages\/shared\/result`/);
   assert.match(packages, /ng-openapi/);
-  const docs = readFileSync(join(root, schema, 'references/architecture/docs.md'), 'utf8');
+  const docs = readFileSync(join(root, schema, 'references/documentation/docs.md'), 'utf8');
+  const home = readFileSync(join(root, schema, 'references/documentation/home.md'), 'utf8');
+  const workspace = readFileSync(join(root, schema, 'references/documentation/workspace.md'), 'utf8');
+  const appTechnical = readFileSync(join(root, schema, 'references/documentation/app-technical.md'), 'utf8');
+  const appEngineering = readFileSync(join(root, schema, 'references/documentation/app-engineering.md'), 'utf8');
+  const appProduct = readFileSync(join(root, schema, 'references/documentation/app-product.md'), 'utf8');
+  const serviceTechnical = readFileSync(join(root, schema, 'references/documentation/service-technical.md'), 'utf8');
+  const serviceEngineering = readFileSync(join(root, schema, 'references/documentation/service-engineering.md'), 'utf8');
+  const serviceProduct = readFileSync(join(root, schema, 'references/documentation/service-product.md'), 'utf8');
   const monorepo = readFileSync(join(root, schema, 'references/architecture/monorepo.md'), 'utf8');
   const dependencies = readFileSync(join(root, schema, 'references/conventions/dependencies.md'), 'utf8');
   const qualityGates = readFileSync(join(root, schema, 'references/testing/quality-gates.md'), 'utf8');
@@ -175,6 +183,38 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(docs, /Do not write `\[project\.nav\]`/);
   assert.match(docs, /sidebar shows `none`/);
   assert.match(docs, /A successful `zensical build` alone does not pass/);
+  assert.match(docs, /Fill every heading in the matching template/);
+  assert.match(docs, /Link the generated OpenAPI document, Storybook and package READMEs/);
+  assert.match(docs, /Do not paste those artifacts/);
+  assert.match(docs, /heading filled only with a command, path or name is `FAILED`/);
+  assert.match(docs, /Do not open unused templates/);
+  assert.match(docs, /\[home\.md\]\(home\.md\)/);
+  assert.match(docs, /\[workspace\.md\]\(workspace\.md\)/);
+  assert.match(docs, /\[app-technical\.md\]\(app-technical\.md\)/);
+  assert.match(docs, /\[app-engineering\.md\]\(app-engineering\.md\)/);
+  assert.match(docs, /\[app-product\.md\]\(app-product\.md\)/);
+  assert.match(docs, /\[service-technical\.md\]\(service-technical\.md\)/);
+  assert.match(docs, /\[service-engineering\.md\]\(service-engineering\.md\)/);
+  assert.match(docs, /\[service-product\.md\]\(service-product\.md\)/);
+  assert.doesNotMatch(docs, /# <workspace name>/);
+  assert.equal(existsSync(join(root, schema, 'references/architecture/docs.md')), false);
+  assert.match(home, /# <workspace name>/);
+  assert.match(home, /## Documentation/);
+  assert.match(workspace, /## Shared libraries/);
+  assert.match(workspace, /## Frontend libraries/);
+  assert.match(workspace, /## Backend libraries/);
+  assert.match(appTechnical, /# <app-name> technical/);
+  assert.match(appTechnical, /## Consumed APIs/);
+  assert.match(appEngineering, /# <app-name> engineering/);
+  assert.match(appProduct, /# <app-name> product/);
+  assert.match(appProduct, /## Main flows/);
+  assert.match(serviceTechnical, /# <service-name> technical/);
+  assert.match(serviceTechnical, /## HTTP and OpenAPI/);
+  assert.match(serviceTechnical, /## Persistence/);
+  assert.match(serviceEngineering, /# <service-name> engineering/);
+  assert.match(serviceEngineering, /## Contracts/);
+  assert.match(serviceProduct, /# <service-name> product/);
+  assert.match(serviceProduct, /## Observable behavior/);
   assert.doesNotMatch(docs, /root `packages\/docs`/);
   assert.match(bootstrap, /Do not write `\[project\.nav\]`/);
   assert.match(monorepo, /docs\//);
@@ -182,6 +222,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(qualityGates, /pnpm nx build docs/);
   assert.match(qualityGates, /built sidebar labels/);
   assert.match(qualityGates, /successful docs build alone is not PASSED/);
+  assert.match(qualityGates, /template headings/);
   assert.match(naming, /Zensical/);
   assert.match(packages, /@nestjs\/swagger/);
   assert.match(designSystem, /primitive/i);
@@ -220,7 +261,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(designSystem, /noEmit: true/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 16$/m);
+  assert.match(schemaYaml, /^version: 18$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');

@@ -74,14 +74,22 @@ toggle.name = "Switch to dark mode"
 
 ## Content
 
-Write every page in English.
+Write every page in English. Use facts from the workspace under change. Do not copy example project names as if they were discovered. Fill every heading in the matching template. Explain the topic. Do not leave a heading with only a command, a path or a name. Link the generated OpenAPI document, Storybook and package READMEs. Do not paste those artifacts. Keep `nav` aligned with the pages that exist.
 
-- `docs/content/index.md`: site home. Point to workspace, apps and microservices.
-- `docs/content/workspace/`: monorepo setup, contribution, `packages/shared/*`, `packages/frontend/*`, `packages/backend/*`, design system and `packages/frontend/ui`.
-- `docs/content/apps/<app-name>/technical/`, `engineering/` and `product/`: architecture and consumed APIs; setup, tests and contribution; usage of that app.
-- `docs/content/microservices/<service-name>/technical/`, `engineering/` and `product/`: architecture, HTTP/OpenAPI, events and persistence; setup, tests and contribution; observable service behavior.
+When a change creates or updates a Zensical page, read the matching template. Do not open unused templates.
 
-Libraries have no product section. Document them under `docs/content/workspace/`, or in the technical section of the app or service that consumes them. Keep `nav` aligned with those pages.
+| Page | Path | Template |
+| --- | --- | --- |
+| Home | `docs/content/index.md` | [home.md](home.md) |
+| Workspace | `docs/content/workspace/index.md` | [workspace.md](workspace.md) |
+| App technical | `docs/content/apps/<app-name>/technical/index.md` | [app-technical.md](app-technical.md) |
+| App engineering | `docs/content/apps/<app-name>/engineering/index.md` | [app-engineering.md](app-engineering.md) |
+| App product | `docs/content/apps/<app-name>/product/index.md` | [app-product.md](app-product.md) |
+| Service technical | `docs/content/microservices/<service-name>/technical/index.md` | [service-technical.md](service-technical.md) |
+| Service engineering | `docs/content/microservices/<service-name>/engineering/index.md` | [service-engineering.md](service-engineering.md) |
+| Service product | `docs/content/microservices/<service-name>/product/index.md` | [service-product.md](service-product.md) |
+
+Libraries have no Product section. Document them under `docs/content/workspace/`, or in the Technical section of the app or service that consumes them.
 
 ## First creation
 
@@ -101,4 +109,4 @@ When a change touches an Angular app, a NestJS microservice, shared libraries, t
 
 ## Verification
 
-Verify with `pnpm nx build docs`, or the project's actual `build` target if the workspace named it differently. Confirm the target exists. If `uv`, Python, Zensical or the `build` target is missing, record `BLOCKED`. If the build fails, record `FAILED`. After a successful build, inspect the built sidebar in `docs/site/index.html` or the served site. Labels must be the page or section titles. Each nav link must resolve to a built page. A label of `none`, a link that uses a title instead of a page path, or a missing Workspace, app or microservice entry is `FAILED`. A successful `zensical build` alone does not pass. If pages and navigation were correctly left unchanged, record `NOT_APPLICABLE` with the reason. Do not invent a successful build.
+Verify with `pnpm nx build docs`, or the project's actual `build` target if the workspace named it differently. Confirm the target exists. If `uv`, Python, Zensical or the `build` target is missing, record `BLOCKED`. If the build fails, record `FAILED`. After a successful build, inspect the built sidebar in `docs/site/index.html` or the served site. Labels must be the page or section titles. Each nav link must resolve to a built page. A label of `none`, a link that uses a title instead of a page path, or a missing Workspace, app or microservice entry is `FAILED`. For each created or updated page, confirm the matching template headings exist and that no required heading is empty. A missing heading, an empty heading, or a heading filled only with a command, path or name is `FAILED`. A successful `zensical build` alone does not pass. If pages and navigation were correctly left unchanged, record `NOT_APPLICABLE` with the reason. Do not invent a successful build.

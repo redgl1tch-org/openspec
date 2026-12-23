@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 16
+version: 18
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -15,7 +15,7 @@ artifacts:
       Use the stack from project context. Inspect the workspace, tool versions and existing behavior. Reuse matching projects; a missing plugin or project is work to plan.
       Ask only about materially ambiguous observable product behavior. Explain why it matters, recommend an answer and wait.
       If this change creates or extends Angular UI, read `references/architecture/design-system.md`. A backend-only change does not create those libraries.
-      Cite whether `docs/` exists. If it is missing, this change creates or reuses the Zensical project at `docs/`. Read `references/architecture/docs.md` when `docs/` is missing or this change can affect pages.
+      Cite whether `docs/` exists. If it is missing, this change creates or reuses the Zensical project at `docs/`. Read `references/documentation/docs.md` when `docs/` is missing or this change can affect pages. Then read only the templates that index selects for pages this change creates or updates.
       Write in English.
       Research specs before Capabilities: `openspec list --specs`, then `openspec show "<spec-id>" --type spec --json --no-scenarios` and full `openspec show "<spec-id>" --type spec` for related capabilities. Append `--store "<id>"` only for a registered standalone store. `openspec list` without `--specs` lists in-flight changes.
       Name each new capability for a durable system behavior. Keep existing capability paths, use kebab-case for new segments, and reuse exact paths.
@@ -31,7 +31,7 @@ artifacts:
       Resolve this schema directory with `openspec schema which nx-clean-architecture --json`.
       Always read `references/architecture/monorepo.md`, `references/architecture/packages.md` and `references/conventions/dependencies.md`.
       Read `references/architecture/design-system.md` only when this change creates or extends Angular UI.
-      Read `references/architecture/docs.md` when `docs/` is missing or this change touches an app, microservice, shared library, design system or workspace setup.
+      Read `references/documentation/docs.md` when `docs/` is missing or this change touches an app, microservice, shared library, design system or workspace setup. Then read only the templates that index selects for pages this change creates or updates.
       Read `references/architecture/events.md` only when this change publishes or consumes events.
       If a required file is missing, report the path and pause.
       Inspect the Nx graph and actual code. Separate edit projects from verification-only consumers. Include HTTP and event consumers even if Nx has no edge.
@@ -90,7 +90,7 @@ artifacts:
       - Angular UI: `references/architecture/frontend.md` and `references/architecture/design-system.md`
       - NestJS services: `references/architecture/microservices.md`
       - Libraries, contracts or generated clients: `references/architecture/packages.md`
-      - `docs/` missing or pages may change: `references/architecture/docs.md`
+      - `docs/` missing or pages may change: `references/documentation/docs.md`. Then read only the templates that index selects for pages this change creates or updates.
       - Events published or consumed: `references/architecture/events.md`
       - New or changed TypeScript use cases: `references/conventions/typescript.md` and `references/conventions/naming.md`
       - Failure paths: `references/conventions/error-handling.md`
@@ -112,7 +112,7 @@ artifacts:
       Always read `references/testing/tdd.md` and `references/testing/quality-gates.md`.
       Add `references/testing/frontend.md` when this change touches a frontend application.
       Add `references/testing/backend.md` when this change touches a backend service.
-      Add `references/architecture/docs.md` when this change creates `docs/` or updates Zensical pages.
+      Add `references/documentation/docs.md` when this change creates `docs/` or updates Zensical pages. Then read only the templates that index selects for pages this change creates or updates.
       Record selected paths. If a required file is missing, report the path and pause.
       Trace each check to a scenario or preserved behavior. Include success, failure and boundary cases. Confirm project targets exist.
       Record expected outcomes separately from actual results. Start at PENDING. Never invent evidence.

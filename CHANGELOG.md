@@ -1,9 +1,11 @@
 # Changelog
 
-Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `16`.
+Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `18`.
 
 ## Unreleased
 
+- Align `nx-clean-architecture` with schema revision `18`. Workspace documentation guidance moves to `references/documentation/`. `docs.md` is the index. Home, Workspace, Technical, Engineering and Product templates live in sibling files. Agents read the index, then only the templates for pages the current change creates or updates. `references/architecture/docs.md` is removed. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
+- Align `nx-clean-architecture` with schema revision `17`. `references/architecture/docs.md` gives Home, Workspace, Technical, Engineering and Product page templates with required headings. Each heading is filled with workspace facts. Pages link OpenAPI, Storybook and package READMEs instead of copying them. Docs verification fails a missing heading, an empty heading, or a heading filled only with a command, path or name. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `16`. Zensical navigation is a `nav` list under `[project]` in `docs/zensical.toml`. `[project.nav]` is forbidden. Docs verification inspects built sidebar labels and nav links; a successful `zensical build` alone does not pass. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `15`. Apply commits use Conventional Commits. The scope is the Nx project name, or comma-separated project names when a task writes several projects. Git workflow lives in `references/conventions/git.md`. One commit per tracked task is unchanged. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `14`. Each tracked task is one Git commit. Apply records evidence, checks the task, then commits only that task's files before the next task. Workers do not commit on the shared change branch. The coordinator commits each integrated task separately and does not squash a wave. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.

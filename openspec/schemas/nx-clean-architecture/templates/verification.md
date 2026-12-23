@@ -2,7 +2,7 @@
 
 ## Verification Plan
 <!-- Selected testing references. Repeat one entry per independent check. -->
-<!-- When docs/ is created or pages change, include a docs build check that starts at PENDING, name the docs/content/ paths, and confirm sidebar labels and nav links. -->
+<!-- When docs/ is created or pages change, include a docs build check that starts at PENDING, name the docs/content/ paths, confirm sidebar labels and nav links, and confirm template headings. -->
 
 ### VER-001
 - Requirement: <!-- REQ-001 or NFR-001; capability path and exact requirement name, or preserved contract -->

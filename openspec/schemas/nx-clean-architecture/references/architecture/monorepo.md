@@ -28,7 +28,7 @@ Read for impact analysis, project tags, scaffolding or the post-generate checkli
     └── shared/<package-name>/
 ```
 
-`docs/` is the Zensical workspace documentation project. It declares `platform:docs`, `type:docs` and `scope:shared`. Follow [docs.md](docs.md).
+`docs/` is the Zensical workspace documentation project. It declares `platform:docs`, `type:docs` and `scope:shared`. Follow [docs.md](../documentation/docs.md).
 
 ## Inspection
 

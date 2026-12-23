@@ -11,7 +11,7 @@
 | Angular application code | `architecture/frontend.md` |
 | Angular UI, design system or Storybook emit | `architecture/design-system.md` |
 | NestJS service, OpenAPI runtime or MikroORM wiring | `architecture/microservices.md` |
-| `docs/` missing or Zensical pages may change | `architecture/docs.md` |
+| `docs/` missing or Zensical pages may change | `documentation/docs.md` |
 | Events published or consumed | `architecture/events.md` |
 | Use-case signatures or TypeScript/tsconfig | `conventions/typescript.md` |
 | Names and comments | `conventions/naming.md` |

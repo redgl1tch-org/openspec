@@ -16,4 +16,4 @@ After implementation approval, demonstrate the defect with a failing regression 
 
 ## Docs
 
-Cite whether `docs/` exists and create or reuse it when missing. If the defect or the fix changes observable behavior, a public contract, setup, or documented usage, update the matching Zensical pages. Follow [docs.md](../architecture/docs.md). If pages stay correct, record that no documentation update is needed.
+Cite whether `docs/` exists and create or reuse it when missing. If the defect or the fix changes observable behavior, a public contract, setup, or documented usage, update the matching Zensical pages. Follow [docs.md](../documentation/docs.md). If pages stay correct, record that no documentation update is needed.

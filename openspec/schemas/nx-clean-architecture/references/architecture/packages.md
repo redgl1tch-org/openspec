@@ -14,7 +14,7 @@ Inspect the workspace for an existing `packages/shared/arch` package, another ex
 
 Each package is an Nx project. Provide `package.json`, inherited `tsconfig.json`, public `src/index.ts`, implementation in `src/lib/`, colocated tests and a `README.md` with purpose, API and usage. Declare dependencies directly, use pnpm `workspace:` references internally and avoid unnecessary transitive dependencies.
 
-Each package still keeps its own `README.md`. Workspace, library and design-system documentation for people also lives in the Zensical project at `docs/`. Follow [docs.md](docs.md). Do not create `packages/docs`.
+Each package still keeps its own `README.md`. Workspace, library and design-system documentation for people also lives in the Zensical project at `docs/`. Follow [docs.md](../documentation/docs.md). Do not create `packages/docs`.
 
 ## Catalog
 
