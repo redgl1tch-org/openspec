@@ -20,7 +20,7 @@ Compare selected tasks with `impact.md`. Explicitly run omitted required consume
 
 For Angular apps, confirm `typecheck` is the overridden `tsc --noEmit` target from [typescript.md](../conventions/typescript.md). For `packages/frontend/ui`, confirm peer declarations and that Storybook/build-storybook succeed with stories rendering. When this change creates or extends Angular UI, confirm the minimum catalog from [design-system.md](../architecture/design-system.md) is present and complete. A missing catalog primitive is not PASSED. For e2e, confirm the suite starts API + PostgreSQL + proxied web.
 
-When this change creates `docs/` or updates Zensical pages, run `pnpm nx build docs`, or the project's actual `build` target. Follow [docs.md](../architecture/docs.md) for BLOCKED, FAILED and NOT_APPLICABLE recording.
+When this change creates `docs/` or updates Zensical pages, run `pnpm nx build docs`, or the project's actual `build` target. Confirm the built sidebar labels and that each nav link resolves to a built page. Follow [docs.md](../architecture/docs.md) for BLOCKED, FAILED and NOT_APPLICABLE recording. A successful docs build alone is not PASSED.
 
 ## Close
 

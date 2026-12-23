@@ -35,6 +35,27 @@ docs/
 
 `zensical.toml` sets `docs_dir` to `content` and `site_dir` to `site`. The project root is already `docs/`, so the Zensical default `docs_dir = docs` is forbidden.
 
+Declare navigation as a `nav` list under `[project]`. Each titled entry is an inline table. Do not write `[project.nav]`. That table can build while the sidebar shows `none` and links to titles instead of pages.
+
+```toml
+nav = [
+  { "Home" = "index.md" },
+  { "Workspace" = "workspace/index.md" },
+  { "<app-name>" = [
+    { "Technical" = "apps/<app-name>/technical/index.md" },
+    { "Engineering" = "apps/<app-name>/engineering/index.md" },
+    { "Product" = "apps/<app-name>/product/index.md" },
+  ] },
+  { "<service-name>" = [
+    { "Technical" = "microservices/<service-name>/technical/index.md" },
+    { "Engineering" = "microservices/<service-name>/engineering/index.md" },
+    { "Product" = "microservices/<service-name>/product/index.md" },
+  ] },
+]
+```
+
+When `docs/` is created or reused and `nav` is missing, incomplete, or written as `[project.nav]`, set this list. Home may stay first. Then follow Workspace, each app, and each microservice. Include Technical, Engineering and Product for each app and microservice that has those pages.
+
 ## Theme
 
 The site uses the dark scheme as the first-visit default. Zensical names that scheme `slate`. List `slate` first, then `default`, and expose the light and dark toggle. Do not set the light scheme `default` as the initial palette. Do not select the first palette from `prefers-color-scheme`. When `docs/` is created or reused and that default is missing, set it.
@@ -60,7 +81,7 @@ Write every page in English.
 - `docs/content/apps/<app-name>/technical/`, `engineering/` and `product/`: architecture and consumed APIs; setup, tests and contribution; usage of that app.
 - `docs/content/microservices/<service-name>/technical/`, `engineering/` and `product/`: architecture, HTTP/OpenAPI, events and persistence; setup, tests and contribution; observable service behavior.
 
-Libraries have no product section. Document them under `docs/content/workspace/`, or in the technical section of the app or service that consumes them. Zensical navigation follows Workspace, then each app, then each microservice.
+Libraries have no product section. Document them under `docs/content/workspace/`, or in the technical section of the app or service that consumes them. Keep `nav` aligned with those pages.
 
 ## First creation
 
@@ -80,4 +101,4 @@ When a change touches an Angular app, a NestJS microservice, shared libraries, t
 
 ## Verification
 
-Verify with `pnpm nx build docs`, or the project's actual `build` target if the workspace named it differently. Confirm the target exists. If `uv`, Python, Zensical or the `build` target is missing, record `BLOCKED`. If the build fails, record `FAILED`. If pages were correctly left unchanged, record `NOT_APPLICABLE` with the reason. Do not invent a successful build.
+Verify with `pnpm nx build docs`, or the project's actual `build` target if the workspace named it differently. Confirm the target exists. If `uv`, Python, Zensical or the `build` target is missing, record `BLOCKED`. If the build fails, record `FAILED`. After a successful build, inspect the built sidebar in `docs/site/index.html` or the served site. Labels must be the page or section titles. Each nav link must resolve to a built page. A label of `none`, a link that uses a title instead of a page path, or a missing Workspace, app or microservice entry is `FAILED`. A successful `zensical build` alone does not pass. If pages and navigation were correctly left unchanged, record `NOT_APPLICABLE` with the reason. Do not invent a successful build.

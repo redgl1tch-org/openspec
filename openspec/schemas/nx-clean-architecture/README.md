@@ -148,6 +148,7 @@ See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recor
 | An Angular app is planned before a design system | Create or reuse `packages/frontend/design-system` and `packages/frontend/ui` first. Read `references/architecture/design-system.md` |
 | A required UI skill is missing | Install `design-system` or `ui-ux-pro-max` from `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` and pause until it is present |
 | A change invents a docs site outside `docs/` | Create or reuse the Zensical project at `docs/`. Read `references/architecture/docs.md` |
+| The docs sidebar shows `none` or nav links use titles | Write `nav = [...]` under `[project]` in `docs/zensical.toml`. Do not use `[project.nav]`. After `pnpm nx build docs`, confirm sidebar labels and that each link resolves. Read `references/architecture/docs.md` |
 | Angular `typecheck` fails after `nx sync` | Override app typecheck to `tsc --noEmit` without non-composite lib `references`. Read `references/conventions/typescript.md` |
 | SPA reload of `/dashboard` returns API JSON | Add HTML `bypass` on the proxy. Read `references/architecture/frontend.md` |
 | Storybook shows duplicate or empty stories | Point Storybook `outDir` outside `src`; do not use `noEmit: true`. Read `references/architecture/design-system.md` |

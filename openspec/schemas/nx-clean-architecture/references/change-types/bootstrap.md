@@ -27,4 +27,4 @@ When this change creates an Angular application, reuse or create the design-syst
 
 When this change creates a NestJS service, follow [microservices.md](../architecture/microservices.md) for layout, MikroORM `forRootAsync`, compiled OpenAPI and non-production `/docs`. Follow [packages.md](../architecture/packages.md) for generated clients when a frontend in this change consumes the service. Add Testcontainers integration against PostgreSQL.
 
-Cite whether `docs/` exists. If it is missing, create or reuse the Zensical project at `docs/` in this change. Follow [docs.md](../architecture/docs.md). Minimum first content is `docs/content/index.md` and `docs/content/workspace/`. Add app or microservice sections for projects that already exist or that this change creates.
+Cite whether `docs/` exists. If it is missing, create or reuse the Zensical project at `docs/` in this change. Follow [docs.md](../architecture/docs.md). Minimum first content is `docs/content/index.md` and `docs/content/workspace/`. Add app or microservice sections for projects that already exist or that this change creates. Write `nav` as a list under `[project]`. Do not write `[project.nav]`.

@@ -170,10 +170,18 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(docs, /Do not create `packages\/docs`/);
   assert.match(docs, /may link `\/docs`/);
   assert.match(docs, /non-production/);
+  assert.match(docs, /nav = \[/);
+  assert.match(docs, /\{ "Workspace" = "workspace\/index\.md" \}/);
+  assert.match(docs, /Do not write `\[project\.nav\]`/);
+  assert.match(docs, /sidebar shows `none`/);
+  assert.match(docs, /A successful `zensical build` alone does not pass/);
   assert.doesNotMatch(docs, /root `packages\/docs`/);
+  assert.match(bootstrap, /Do not write `\[project\.nav\]`/);
   assert.match(monorepo, /docs\//);
   assert.match(dependencies, /platform:docs/);
   assert.match(qualityGates, /pnpm nx build docs/);
+  assert.match(qualityGates, /built sidebar labels/);
+  assert.match(qualityGates, /successful docs build alone is not PASSED/);
   assert.match(naming, /Zensical/);
   assert.match(packages, /@nestjs\/swagger/);
   assert.match(designSystem, /primitive/i);
@@ -212,7 +220,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(designSystem, /noEmit: true/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 15$/m);
+  assert.match(schemaYaml, /^version: 16$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');
