@@ -1,5 +1,7 @@
 # nx-clean-architecture schema
 
+[![nx-clean-architecture](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml/badge.svg)](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml)
+
 This folder is the installable unit. Tests, examples and repository notes are not runtime dependencies.
 
 ## Contents

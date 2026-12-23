@@ -1,0 +1,46 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: node --test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install OpenSpec CLI
+        run: npm install -g @fission-ai/openspec@2.4.1
+
+      - name: Print tool versions
+        run: |
+          node -v
+          openspec --version
+
+      - name: Run tests
+        env:
+          OPENSPEC_TELEMETRY: '0'
+        run: node --test
+
+      - name: Validate schema
+        env:
+          OPENSPEC_TELEMETRY: '0'
+        run: openspec schema validate nx-clean-architecture --json

@@ -4,6 +4,7 @@ Release versions are semantic. The schema YAML `version` is an independent integ
 
 ## Unreleased
 
+- Add GitHub Actions CI for `node --test` and `openspec schema validate`, and show a status badge for the suite and for each schema on the README.
 - Align `nx-clean-architecture` with schema revision `19`. NestJS OpenAPI operations carry one `@ApiTags` value equal to the module folder name, such as `auth` or `organizations`. Swagger UI groups by those tags. `ng-openapi` client generation is unchanged.
 - Pass `--gitignore` on every installer `npx skills add` so skills.sh records installed project skill paths in the consumer `.gitignore`. Other files under agent directories stay visible to Git. `skills-lock.json` stays committable.
 - Align `nx-clean-architecture` with schema revision `18`. Workspace documentation guidance moves to `references/documentation/`. `docs.md` is the index. Home, Workspace, Technical, Engineering and Product templates live in sibling files. Agents read the index, then only the templates for pages the current change creates or updates. `references/architecture/docs.md` is removed. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.

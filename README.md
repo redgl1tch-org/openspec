@@ -9,13 +9,15 @@
 
 # OpenSpec schemas
 
+[![Tests](https://github.com/redgl1tch-org/openspec/actions/workflows/test.yml/badge.svg)](https://github.com/redgl1tch-org/openspec/actions/workflows/test.yml)
+
 Portable OpenSpec schemas for consumer repositories. Each schema is documented at its installable path under `openspec/schemas/`.
 
 ## Schema catalog
 
-| Schema | Description |
-| --- | --- |
-| [`nx-clean-architecture`](openspec/schemas/nx-clean-architecture/README.md) | Schema for one business change in an Nx and pnpm workspace. |
+| Schema | Status | Description |
+| --- | --- | --- |
+| [`nx-clean-architecture`](openspec/schemas/nx-clean-architecture/README.md) | [![nx-clean-architecture](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml/badge.svg)](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml) | Schema for one business change in an Nx and pnpm workspace. |
 
 ## Install
 
@@ -47,3 +49,10 @@ openspec preset add <schema-name> https://github.com/redgl1tch-org/openspec
 ```
 
 `openspec preset add` records the collection commit in `openspec/config.yaml`. After the first published revision, pin that commit for a reproducible install.
+
+## Local checks
+
+```sh
+node --test
+openspec schema validate nx-clean-architecture
+```
