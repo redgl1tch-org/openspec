@@ -1,7 +1,7 @@
 # Verification
 
 ## Verification Plan
-Use the installed `references/testing/` guides: `tdd.md`, `backend.md`, `frontend.md` and `quality-gates.md`. These target names describe the example workspace.
+Use the installed `references/testing/` guides `tdd.md` and `quality-gates.md`, and consult `backend-engineer` and `frontend-engineer`. These target names describe the example workspace.
 
 - REQ-001 / AC-001: `customer-email` → Update contact email → Available email.
 - REQ-002 / AC-002: `customer-email` → Unique customer email → Email already in use.

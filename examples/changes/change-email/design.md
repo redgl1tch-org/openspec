@@ -1,7 +1,7 @@
 # Design
 
 ## Context
-Read `references/change-types/feature.md`, `references/architecture/{frontend,microservices,packages}.md` and `references/conventions/{typescript,naming,error-handling,dependencies}.md` from the installed schema.
+Consult `frontend-engineer`, `backend-engineer` and `workspace-engineer`. Read `references/change-types/feature.md` and `references/conventions/{typescript,naming,error-handling}.md` from the installed schema.
 
 ## Architecture
 Keep the profile editor and the customers service independent. Compose each domain's repository and command in its own module. Only infrastructure uses the generated client.

@@ -1,7 +1,7 @@
 # Verification
 
 ## Verification Plan
-Read `references/testing/tdd.md`, `references/testing/backend.md` and `references/testing/quality-gates.md`. Use the same fixtures before and after extraction. This refactor must start with passing characterization tests, not a deliberately altered expectation.
+Read `references/testing/tdd.md` and `references/testing/quality-gates.md`, and consult `backend-engineer`. Use the same fixtures before and after extraction. This refactor must start with passing characterization tests, not a deliberately altered expectation.
 
 ### VER-001 — AC-001, AC-002
 Named tests: `customer.mapper.characterization.spec.ts` covers populated and null reads (`AC-001`) and writes including optional values (`AC-002`). Run `pnpm nx run customers-service:test-integration` against isolated PostgreSQL. Compare customer identity, email, optional values and failure outcomes on reads. Write the same inputs and compare persisted columns through a fresh context. Expect no differences.

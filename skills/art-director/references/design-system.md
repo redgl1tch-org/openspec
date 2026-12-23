@@ -9,7 +9,7 @@ A workspace has one decided design system before any Angular application is crea
 ## Libraries
 
 - `packages/frontend/design-system/`: primitive, semantic and component tokens, CSS variables, and component specifications. Decide and materialize it with the `design-system` skill. Install with `npx skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill design-system --copy`.
-- `packages/frontend/ui/`: Angular primitive component library that consumes only those tokens. It includes at least the minimum primitives below. Do not put product screens, forms or boards in this library, and do not export business models from it. Follow [frontend.md](frontend.md), target WCAG 2.2 AA and provide Storybook documentation and interaction tests.
+- `packages/frontend/ui/`: Angular primitive component library that consumes only those tokens. It includes at least the minimum primitives below. Do not put product screens, forms or boards in this library, and do not export business models from it. Consult `frontend-engineer` for application UI rules, target WCAG 2.2 AA and provide Storybook documentation and interaction tests.
 
 ## Order
 
@@ -49,13 +49,13 @@ Angular applications import `packages/frontend/ui` primitives. Product UI lives 
 
 ## Skills
 
-Frontend tasks that change interface, layout, accessibility or interaction use the `frontend-design` skill. Install with `npx skills add https://github.com/anthropics/skills --skill frontend-design --copy`. Read the decided design system first.
+This skill decides and materializes the design system with the `design-system` skill. Application interface tasks belong to `frontend-engineer`, which uses `frontend-design`. Read the decided design system first.
 
 If a required skill is missing, report the install command and pause. Do not invent tokens, primitives or UI.
 
 ## Scaffold correctives
 
-Scaffold `packages/frontend/ui` with the Nx library and Storybook recipes in [monorepo.md](monorepo.md). After generation:
+Scaffold `packages/frontend/ui` with the Nx library and Storybook recipes from `workspace-engineer`. After generation:
 
 - Declare peers the primitives actually import (`tslib`, and `@angular/router` when a primitive uses `RouterLink`).
 - Configure Storybook with `--tsConfiguration=true`. Keep only `main.ts` / `preview.ts` under `.storybook`; delete emitted `main.js` / `preview.js` duplicates.

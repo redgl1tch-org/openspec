@@ -1,7 +1,7 @@
 # Design
 
 ## Context
-Consult `references/change-types/refactor.md`, `references/architecture/microservices.md` and `references/conventions/typescript.md`. The repository already converts domain and persistence values inline.
+Consult `backend-engineer`. Read `references/change-types/refactor.md` and `references/conventions/typescript.md`. The repository already converts domain and persistence values inline.
 
 ## Architecture
 Keep `customer.mapper.ts` private to `customers-service` under `modules/customers/infrastructure/persistence/`. Do not import ORM types into the domain.

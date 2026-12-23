@@ -1,6 +1,6 @@
 # Angular applications
 
-Read when this change creates or extends an Angular application, page, module UI or generated-client HTTP.
+Read when this change creates or extends an Angular application, page, module UI or generated-client HTTP. Consult `art-director` for the design-system catalog. Shared TypeScript rules live in the installed schema at `references/conventions/typescript.md`.
 
 ## Layout
 
@@ -39,7 +39,7 @@ apps/<app-name>/src/app/
 ## Domain and use cases
 
 - Keep `domain/` flat. Define immutable interfaces and types, abstract repository classes with abstract methods and typed errors. No Angular, RxJS or transport types.
-- Follow [typescript.md](../conventions/typescript.md). Only HTTP repository adapters access remote data, via generated clients. Map DTOs explicitly in both directions.
+- Follow the installed schema `references/conventions/typescript.md`. Only HTTP repository adapters access remote data, via generated clients. Map DTOs explicitly in both directions.
 
 ## Facade and state
 
@@ -53,7 +53,7 @@ apps/<app-name>/src/app/
 ## Pages and UI
 
 - Pages own routes, navigation, presentation validation and forms. Consume facade state and delegate events; never call use cases directly. Compose module UI and `packages/frontend/ui` primitives. Do not import another module's internals.
-- Standalone `OnPush` UI receives `input()` and emits `output()`. Allow local visual state only. Support semantic HTML and keyboard navigation. No business, facade or data dependencies. Module UI lives under `modules/<module>/infrastructure/ui/` and uses primitives from `packages/frontend/ui`. Follow [design-system.md](design-system.md) for the catalog and primitive bar.
+- Standalone `OnPush` UI receives `input()` and emits `output()`. Allow local visual state only. Support semantic HTML and keyboard navigation. No business, facade or data dependencies. Module UI lives under `modules/<module>/infrastructure/ui/` and uses primitives from `packages/frontend/ui`. Consult `art-director` for the catalog and primitive bar.
 
 ## i18n
 

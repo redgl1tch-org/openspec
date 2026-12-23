@@ -16,7 +16,7 @@ Reject cycles and deep imports. Use public package names across projects, relati
 
 ## Modules inside a project
 
-Modules are folders, not Nx projects. Use ESLint import restrictions inside each project. Allow synchronous collaboration through published contracts and use cases, or asynchronous collaboration via events. Follow [events.md](../architecture/events.md). Do not reach into another module's repositories, state or persistence. Never share business entities across contexts. Pages may import module public entry points and `packages/frontend/ui` primitives.
+Modules are folders, not Nx projects. Use ESLint import restrictions inside each project. Allow synchronous collaboration through published contracts and use cases, or asynchronous collaboration via events. Consult `backend-engineer` for events. Do not reach into another module's repositories, state or persistence. Never share business entities across contexts. Pages may import module public entry points and `packages/frontend/ui` primitives.
 
 ## Isolated docs
 

@@ -1,6 +1,6 @@
 # Angular verification
 
-Read when this change touches a frontend application or `packages/frontend/ui`.
+Read when this change touches a frontend application. Catalog and Storybook checks belong to `art-director`.
 
 ## Unit and facade
 
@@ -9,10 +9,6 @@ Read when this change touches a frontend application or `packages/frontend/ui`.
 ## Testing Library
 
 - Angular Testing Library: observe inputs and emitted events through user interaction. Check semantics, keyboard navigation, form feedback, route parameters and page integration with the facade.
-
-## Storybook
-
-- Storybook: document reusable primitive component states and test interactions in `packages/frontend/ui`. When this change creates or extends Angular UI, confirm the minimum catalog from [design-system.md](../architecture/design-system.md) exists: each named primitive, Storybook states that render in the preview iframe, an interaction and keyboard test, and design-system tokens rather than hardcoded hex. A missing catalog primitive is not PASSED. Product screens stay in the application. Confirm stories render in the preview iframe, not only that `index.json` lists them.
 
 ## Playwright
 

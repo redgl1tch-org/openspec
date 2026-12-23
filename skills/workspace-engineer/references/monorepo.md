@@ -1,0 +1,89 @@
+# Nx workspace
+
+Read for impact analysis, project tags, scaffolding or the post-generate checklist.
+
+## Layout
+
+```text
+├── nx.json
+├── package.json
+├── pnpm-workspace.yaml
+├── pnpm-lock.yaml
+├── tsconfig.base.json
+├── eslint.config.mjs
+├── openspec/
+│   ├── config.yaml
+│   ├── schemas/nx-clean-architecture/
+│   ├── specs/
+│   └── changes/
+├── docs/
+├── apps/<app-name>/
+├── microservices/<service-name>/
+└── packages/
+    ├── frontend/design-system/
+    ├── frontend/ui/
+    ├── frontend/<package-name>/
+    ├── backend/<package-name>/
+    ├── shared/arch/
+    └── shared/<package-name>/
+```
+
+`docs/` is the Zensical workspace documentation project. It declares `platform:docs`, `type:docs` and `scope:shared`. Follow [docs.md](documentation/docs.md).
+
+## Inspection
+
+Inspect `nx.json`, pnpm workspace globs, project configuration and actual imports.
+
+Use `pnpm nx show projects` and `pnpm nx show project <name> --json` to confirm roots, targets and tags. Inspect the project graph and check consumers outside static imports, especially generated clients and events. Consult `backend-engineer` for event consumers.
+
+## Tags
+
+Each project declares a platform (`platform:frontend`, `platform:backend`, `platform:shared`), a type (`type:app`, `type:microservice`, `type:library`) and a business scope (`scope:<business-context>` or `scope:shared`). Apply [dependencies.md](dependencies.md).
+
+## Toolchain
+
+Pin Node and pnpm. Commit the lockfile with the task that changed it, following the installed schema `references/conventions/git.md`. Install with `pnpm install --frozen-lockfile` for verification and inherit strict TypeScript, ESLint and Prettier settings. When pnpm ignores native optional builds that a dependency needs, set explicit `pnpm.onlyBuiltDependencies` or `allowBuilds` entries instead of leaving silent install gaps.
+
+## Scaffolding
+
+Always use `pnpm nx g … --no-interactive`. Prefer these recipes, then complete the post-generate checklist.
+
+```sh
+# Primitive UI library
+pnpm nx g @nx/angular:library \
+  --directory=packages/frontend/ui --name=ui --importPath=@org/ui \
+  --buildable --prefix=nx --standalone --strict \
+  --tags=platform:frontend,type:library,scope:shared \
+  --unitTestRunner=vitest-angular --linter=eslint --no-interactive
+
+pnpm nx g @nx/angular:storybook-configuration ui \
+  --tsConfiguration=true --generateStories=true --interactionTests=true \
+  --configureStaticServe=true --linter=eslint --no-interactive
+
+# NestJS service
+pnpm nx g @nx/nest:application \
+  --directory=microservices/<service> --name=<service> \
+  --tags=platform:backend,type:microservice,scope:<ctx> \
+  --strict --unitTestRunner=vitest --linter=eslint --e2eTestRunner=none \
+  --no-interactive
+
+# Angular app (choose a free --port; default 4200 often collides)
+pnpm nx g @nx/angular:application \
+  --directory=apps/<app> --name=<app> \
+  --tags=platform:frontend,type:app,scope:<ctx> \
+  --routing --style=css --prefix=app --strict --port=4300 \
+  --unitTestRunner=vitest-angular --e2eTestRunner=playwright \
+  --linter=eslint --no-interactive
+```
+
+`--backendProject=<service>` or Nest `--frontendProject=<app>` creates a proxy stub. Treat that as incomplete until `frontend-engineer` proxy rules are applied. Pass explicit serve ports when defaults are occupied.
+
+## Post-generate checklist
+
+1. Override Angular app `typecheck` so it does not rely on `tsc --build` project references to non-composite libs. Follow the installed schema `references/conventions/typescript.md`.
+2. Replace JSON proxy stubs with an `.mjs` proxy that bypasses HTML navigations. Consult `frontend-engineer`.
+3. Repair Playwright so e2e starts the real API, PostgreSQL and the proxied web app. Consult `frontend-engineer`.
+4. Point Storybook `tsconfig` `outDir` outside `src` and declare UI peers. Consult `art-director`.
+5. Wire MikroORM with `forRootAsync` and runtime env. Consult `backend-engineer`.
+6. Automate OpenAPI + `ng-openapi` generation without editing generated client sources. Tag each OpenAPI business operation with its module folder name. Follow [packages.md](packages.md) and consult `backend-engineer`.
+7. Mount Swagger UI at `/docs` and OpenAPI JSON at `/docs-json` outside production. Consult `backend-engineer`.

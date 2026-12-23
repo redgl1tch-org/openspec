@@ -2,7 +2,7 @@
 
 [![nx-clean-architecture](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml/badge.svg)](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml)
 
-This folder is the installable unit. Tests, examples and repository notes are not runtime dependencies.
+This folder is the installable schema unit. The four engineer skills live in the repository `skills/` directory and are copied into the consumer with this schema. Tests, examples and repository notes are not runtime dependencies.
 
 ## Contents
 
@@ -28,13 +28,13 @@ This folder is the installable unit. Tests, examples and repository notes are no
 | Documentation | Zensical, Python, `uv` | Workspace documentation under `docs/` |
 | Events | Redis transporter | Only when events are needed and the workspace has no broker |
 
-Vitest or Jest follows the runner already configured for each Nx project; do not introduce a second runner. `design-system` and `frontend-design` are supporting skills for UI work, not runtime dependencies.
+Vitest or Jest follows the runner already configured for each Nx project; do not introduce a second runner. Domain work uses `frontend-engineer`, `backend-engineer`, `workspace-engineer` and `art-director`. `design-system` and `frontend-design` are supporting skills: `art-director` uses `design-system`; `frontend-engineer` uses `frontend-design`.
 
 Do not ask which framework or database to use. Reuse generated clients. Keep service-wide MikroORM wiring under `src/core/persistence/`. Prove integration and e2e against PostgreSQL with Testcontainers where the service owns persistence. A TypeScript-only Nx workspace still uses this stack; missing plugins or projects are work to plan.
 
-Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist. Decide the design system with the `design-system` skill. Keep `packages/frontend/ui` limited to primitive components and include the minimum primitive catalog from `references/architecture/design-system.md`. Frontend interface tasks use `frontend-design`. If a required skill is missing, report the install command and pause.
+Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist. Consult `art-director`. Keep `packages/frontend/ui` limited to primitive components and include the minimum primitive catalog. Frontend interface tasks use `frontend-engineer` and `frontend-design`. If a required skill is missing, report the path or install command and pause.
 
-Angular modules compose with `provide-<module>.ts`. Pages live under `apps/<app>/src/app/pages/<page>/`. Nest and Angular feature code lives under `modules/<module>/`. Nest unit tests follow the project's Nx `test` target. Events follow `references/architecture/events.md`. Redis is the default broker only when a change needs events and the workspace has none. Workspace documentation uses Zensical in `docs/`. Follow `references/documentation/docs.md`. Do not create `packages/docs` or choose another generator.
+Angular modules compose with `provide-<module>.ts`. Pages live under `apps/<app>/src/app/pages/<page>/`. Nest and Angular feature code lives under `modules/<module>/`. Nest unit tests follow the project's Nx `test` target. Events belong to `backend-engineer`. Redis is the default broker only when a change needs events and the workspace has none. Workspace documentation uses Zensical in `docs/`. Consult `workspace-engineer`. Do not create `packages/docs` or choose another generator.
 
 ## Install
 
@@ -50,7 +50,7 @@ Select `nx-clean-architecture` when prompted. The installer:
 2. Creates an Nx workspace when the current directory is not already one.
 3. Runs `openspec init --tools none --no-animation`.
 4. Installs the OpenSpec, `design-system`, and `frontend-design` skills and adds the installed skill paths to `.gitignore`.
-5. Copies this schema, updates `schema:` in `openspec/config.yaml`, preserves existing keys, and adds this schema's stack and guidance where absent.
+5. Copies this schema and the four engineer skills into `.agents/skills/`, updates `schema:` in `openspec/config.yaml`, preserves existing keys, and adds this schema's stack and guidance where absent.
 6. Validates the installed schema.
 
 For a non-interactive install, set `OPENSPEC_SCHEMA=nx-clean-architecture`, `OPENSPEC_SCHEMAS_REF` to the desired repository ref, and `OPENSPEC_YES=1`. Set `OPENSPEC_NX_NAME` when the installer must create an Nx workspace.
@@ -67,11 +67,11 @@ OpenSpec 2.4 can link this repository as a preset collection:
 openspec preset add nx-clean-architecture https://github.com/redgl1tch-org/openspec
 ```
 
-`openspec preset add` records the collection commit in `openspec/config.yaml`. After the first published revision, pin that SHA for a reproducible install. The collection schema lives at `schemas/nx-clean-architecture` and points at `openspec/schemas/nx-clean-architecture`.
+`openspec preset add` records the collection commit in `openspec/config.yaml`. After the first published revision, pin that SHA for a reproducible install. The collection schema lives at `schemas/nx-clean-architecture` and points at `openspec/schemas/nx-clean-architecture`. Preset add does not copy the four engineer skills. Use `install.sh`, or copy `skills/<name>/` to `.agents/skills/<name>/`.
 
 ### Resolve guidance
 
-Resolve the installed schema directory with `openspec schema which nx-clean-architecture --json` and read `references/` relative to its `path`. `references/` is not loaded automatically. Read only the guides selected for the current change type, platform and task. `references/README.md` is a routing index for humans and agents that need the file list. If a required file is missing, report its path and pause the affected work.
+Resolve the installed schema directory with `openspec schema which nx-clean-architecture --json` and read shared `references/` relative to its `path`. `references/` is not loaded automatically. Consult the skill named for the current change type, platform and task. `references/README.md` is a routing index for humans and agents. If a required skill or file is missing, report its path and pause the affected work.
 
 The full stack lives in consumer `openspec/config.yaml` `context`, or in the `nx-clean-architecture` preset. Schema instructions assume that stack.
 
@@ -112,9 +112,9 @@ File existence is not approval and not evidence. The CLI stays blocked until `sc
 | tasks | `tasks.md` |
 | implementation-approval | `implementation-approval.md` |
 
-`apply.requires` lists all eight IDs. `apply.tracks` is `tasks.md`. Specs and design stay `blocked` until `scope-approval.md` exists. Apply stays `blocked` until `implementation-approval.md` exists, even when `tasks.md` already has checkboxes. Write those approval files only after a human explicitly approves. OpenSpec checks file existence; it does not read the approval contents. This schema adds `bin/check-change.mjs`, `bin/check-tasks.mjs` and `bin/archive-change.mjs`. The planning check validates approval contents when those files exist. `check-tasks.mjs` validates TASK IDs, dependencies, cycles and same-wave write conflicts. Archive through the wrapper also requires verification results with no `PENDING`, `BLOCKED` or `FAILED`. Native `openspec archive --yes` still bypasses the wrapper.
+`apply.requires` lists all eight IDs. `apply.tracks` is `tasks.md`. Specs and design stay `blocked` until `scope-approval.md` exists. Apply stays `blocked` until `implementation-approval.md` exists, even when `tasks.md` already has checkboxes. Write those approval files only after a human explicitly approves. OpenSpec checks file existence; it does not read the approval contents. This schema adds `bin/check-change.mjs`, `bin/check-tasks.mjs` and `bin/archive-change.mjs`. The planning check validates approval contents when those files exist. `check-tasks.mjs` validates TASK IDs, `Skill`, dependencies, cycles and same-wave write conflicts. Archive through the wrapper also requires verification results with no `PENDING`, `BLOCKED` or `FAILED`. Native `openspec archive --yes` still bypasses the wrapper.
 
-OpenSpec does not dispatch workers. `tasks.md` records serial, parallel or hybrid waves so an agent runtime can run independent work. Follow `references/parallelization.md`.
+OpenSpec does not dispatch workers. `tasks.md` records serial, parallel or hybrid waves so an agent runtime can run independent work. Follow `references/parallelization.md`. Each tracked task records exactly one `Skill`: `frontend-engineer`, `backend-engineer`, `workspace-engineer` or `art-director`. Apply loads that skill for the task.
 
 Each tracked task is one Conventional Commit whose scope is the Nx project name. After `Verify` passes, record evidence, check the task, then commit only that task's files before the next task. Follow `references/conventions/git.md`. Workers do not commit on the shared change branch. The coordinator commits each integrated task separately and does not squash a wave.
 
@@ -144,18 +144,19 @@ See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recor
 | --- | --- |
 | Change still uses `spec-driven` | `openspec/config.yaml` must select `nx-clean-architecture`. `openspec new change` should omit `--schema` when testing that selection |
 | Validation fails after an upstream update | Fork the new upstream schema under a temporary name and compare it with this folder before replacing files |
-| Instructions mention a missing reference | Restore the named file under `references/`. Do not invent the missing rule |
+| Instructions mention a missing reference or skill | Restore the named schema file or copy `skills/<name>/` to `.agents/skills/<name>/`. Do not invent the missing rule |
 | An agent asks which framework or database to use | The schema stack is Angular, NestJS, MikroORM and PostgreSQL. Record it in `openspec/config.yaml` `context`, including when that key already holds other notes |
 | Archive instructions omit verification evidence | Confirm `operations.archive` and the `review-verification` lifecycle action from `examples/config.yaml` |
-| An Angular app is planned before a design system | Create or reuse `packages/frontend/design-system` and `packages/frontend/ui` first. Read `references/architecture/design-system.md` |
+| An Angular app is planned before a design system | Create or reuse `packages/frontend/design-system` and `packages/frontend/ui` first. Consult `art-director` |
 | A required UI skill is missing | Install `design-system` from `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` or `frontend-design` from `https://github.com/anthropics/skills` and pause until it is present |
-| A change invents a docs site outside `docs/` | Create or reuse the Zensical project at `docs/`. Read `references/documentation/docs.md` |
-| The docs sidebar shows `none` or nav links use titles | Write `nav = [...]` under `[project]` in `docs/zensical.toml`. Do not use `[project.nav]`. After `pnpm nx build docs`, confirm sidebar labels and that each link resolves. Read `references/documentation/docs.md` |
+| A required engineer skill is missing | Copy `skills/<name>/` from this repository to `.agents/skills/<name>/`, or rerun `install.sh` |
+| A change invents a docs site outside `docs/` | Create or reuse the Zensical project at `docs/`. Consult `workspace-engineer` |
+| The docs sidebar shows `none` or nav links use titles | Write `nav = [...]` under `[project]` in `docs/zensical.toml`. Do not use `[project.nav]`. After `pnpm nx build docs`, confirm sidebar labels and that each link resolves. Consult `workspace-engineer` |
 | Angular `typecheck` fails after `nx sync` | Override app typecheck to `tsc --noEmit` without non-composite lib `references`. Read `references/conventions/typescript.md` |
-| SPA reload of `/dashboard` returns API JSON | Add HTML `bypass` on the proxy. Read `references/architecture/frontend.md` |
-| Storybook shows duplicate or empty stories | Point Storybook `outDir` outside `src`; do not use `noEmit: true`. Read `references/architecture/design-system.md` |
-| Playwright `.mts` fails loading `@nx/playwright` | Use a plain Playwright config and start API + PostgreSQL + proxied web. Read `references/testing/frontend.md` |
-| Testcontainers still hit `localhost:5432` | Use MikroORM `forRootAsync` so DB env is read at runtime. Read `references/architecture/microservices.md` |
+| SPA reload of `/dashboard` returns API JSON | Add HTML `bypass` on the proxy. Consult `frontend-engineer` |
+| Storybook shows duplicate or empty stories | Point Storybook `outDir` outside `src`; do not use `noEmit: true`. Consult `art-director` |
+| Playwright `.mts` fails loading `@nx/playwright` | Use a plain Playwright config and start API + PostgreSQL + proxied web. Consult `frontend-engineer` |
+| Testcontainers still hit `localhost:5432` | Use MikroORM `forRootAsync` so DB env is read at runtime. Consult `backend-engineer` |
 | A required check has no target | Record `BLOCKED`. Do not treat the missing target as passed |
 | Specs are `skipped` | Confirm `skip_specs: true` and the absence of delta files |
 | Specs, design or apply stay `blocked` | Write `scope-approval.md` after proposal and impact, and `implementation-approval.md` after tasks. Withhold those files until a human explicitly approves |
@@ -163,6 +164,6 @@ See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recor
 | Approval asks for a human name | After explicit chat approval, write `Approved by` with `gh api user --jq .login`. Ask for the name only if `gh` cannot return a login |
 | Archive wrapper refuses the change | Fill both approval files and record PASSED or justified NOT_APPLICABLE in verification.md |
 | Archive wrapper asks to confirm spec updates | In a non-TTY, rerun `node <schema-path>/bin/archive-change.mjs --change <id> --yes`. Do not use native `openspec archive --yes` as the close path |
-| `check-tasks.mjs` rejects the plan | Give every task `Depends on`, `Writes`, `Exclusive` and `Verify`. Keep same-wave independent tasks on disjoint writes. Read `references/parallelization.md` |
+| `check-tasks.mjs` rejects the plan | Give every task `Skill`, `Depends on`, `Writes`, `Exclusive` and `Verify`. `Skill` is one of the four engineer names. Keep same-wave independent tasks on disjoint writes. Read `references/parallelization.md` |
 | Apply leaves several tasks in one commit | After each task's `Verify` passes, commit that task before the next one. Read `references/conventions/git.md` |
 | A commit is missing Conventional Commits or an Nx project scope | Use `<type>(<nx-project>):` from `references/conventions/git.md`. Several projects in one task use comma-separated names |

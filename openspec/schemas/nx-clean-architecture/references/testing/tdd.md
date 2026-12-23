@@ -8,7 +8,7 @@ Read when writing tasks, verification or implementing a behavior change.
 2. GREEN: implement the minimum change and run the same test. Check outputs, persisted state and side effects.
 3. REFACTOR: improve the design while keeping the suite green. Record actual results under the same verification ID.
 
-RED, GREEN and REFACTOR stay separate tracked tasks. After each of those tasks passes `Verify`, create that task's Git commit per [git.md](../conventions/git.md) before starting the next task.
+RED, GREEN and REFACTOR stay separate tracked tasks with the same `Skill`. After each of those tasks passes `Verify`, create that task's Git commit per [git.md](../conventions/git.md) before starting the next task.
 
 ## Project runner
 

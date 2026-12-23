@@ -8,9 +8,12 @@ context: |
   plan, not a reason to choose another stack. Do not create or extend Angular UI
   before a decided packages/frontend/design-system and packages/frontend/ui
   exist. Keep packages/frontend/ui limited to primitive components and include
-  the minimum primitive catalog from design-system.md. Decide the
-  design system with the design-system skill. Frontend interface tasks use
-  the frontend-design skill. Generate OpenAPI with
+  the minimum primitive catalog from art-director. Decide the
+  design system with art-director and the design-system skill. Frontend
+  interface tasks use frontend-engineer and the frontend-design skill.
+  Backend work uses backend-engineer. Workspace layout, packages and docs/
+  use workspace-engineer. Each tracked task records Skill as one of those
+  four names. Generate OpenAPI with
   @nestjs/swagger and Angular clients with ng-openapi. Keep MikroORM wiring
   under src/core/persistence/. Use Testcontainers and PostgreSQL for
   integration and e2e. Internationalize Angular user-facing text with
@@ -26,6 +29,7 @@ rules:
     - Keep each ADDED requirement description to 500 characters or fewer.
   tasks:
     - Put the completion check in each tracked checkbox description.
+    - Record Skill on every tracked task as frontend-engineer, backend-engineer, workspace-engineer or art-director.
     - Keep archive steps as Workflow follow-up bullets, not tracked tasks.
   verification:
     - Start every check at PENDING and never invent execution evidence.

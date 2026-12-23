@@ -11,6 +11,12 @@ if (!path) {
 }
 if (!existsSync(path)) fail(`Missing tasks file: ${path}`);
 
+const allowedSkills = new Set([
+  'frontend-engineer',
+  'backend-engineer',
+  'workspace-engineer',
+  'art-director',
+]);
 const issues = [];
 const tasks = parseTasks(readFileSync(path, 'utf8'));
 if (!tasks.length) issues.push('tasks.md: no tracked TASK-NNN checkboxes');
@@ -19,8 +25,11 @@ const ids = new Set();
 for (const task of tasks) {
   if (ids.has(task.id)) issues.push(`${task.id}: duplicate ID`);
   ids.add(task.id);
-  for (const field of ['dependsOn', 'writes', 'exclusive', 'verify']) {
+  for (const field of ['skill', 'dependsOn', 'writes', 'exclusive', 'verify']) {
     if (task[field] == null) issues.push(`${task.id}: missing ${label(field)}`);
+  }
+  if (task.skill && !allowedSkills.has(task.skill)) {
+    issues.push(`${task.id}: unknown Skill ${task.skill}`);
   }
 }
 
@@ -73,7 +82,7 @@ function fail(message) {
 }
 
 function label(field) {
-  return { dependsOn: 'Depends on', writes: 'Writes', exclusive: 'Exclusive', verify: 'Verify' }[field];
+  return { skill: 'Skill', dependsOn: 'Depends on', writes: 'Writes', exclusive: 'Exclusive', verify: 'Verify' }[field];
 }
 
 function parseTasks(text) {
@@ -110,6 +119,7 @@ function parseTasks(text) {
       current = {
         id: idMatch[1],
         wave,
+        skill: null,
         dependsOn: null,
         writes: null,
         exclusive: null,
@@ -122,9 +132,10 @@ function parseTasks(text) {
       flush();
       continue;
     }
-    const meta = line.match(/^\s*(Depends on|Writes|Exclusive|Verify):\s*(.*)$/);
+    const meta = line.match(/^\s*(Skill|Depends on|Writes|Exclusive|Verify):\s*(.*)$/);
     if (!meta) continue;
     const raw = meta[2].trim();
+    if (meta[1] === 'Skill') current.skill = raw;
     if (meta[1] === 'Depends on') current.dependsOn = splitIds(raw);
     if (meta[1] === 'Writes') current.writes = splitPaths(raw);
     if (meta[1] === 'Exclusive') current.exclusive = splitPaths(raw);

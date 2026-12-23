@@ -171,17 +171,18 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
   const schema = join(root, 'openspec/schemas/nx-clean-architecture');
   assert.equal(existsSync(join(schema, 'schema.yaml')), true);
   assert.equal(existsSync(join(schema, 'templates/proposal.md')), true);
-  assert.equal(existsSync(join(schema, 'references/architecture/monorepo.md')), true);
-  assert.equal(existsSync(join(schema, 'references/architecture/events.md')), true);
-  assert.equal(existsSync(join(schema, 'references/documentation/docs.md')), true);
+  assert.equal(existsSync(join(schema, 'references/architecture/monorepo.md')), false);
+  assert.equal(existsSync(join(schema, 'references/architecture/events.md')), false);
+  assert.equal(existsSync(join(schema, 'references/documentation/docs.md')), false);
+  assert.equal(existsSync(join(schema, 'references/conventions/git.md')), true);
   assert.equal(existsSync(join(schema, 'references/architecture/docs.md')), false);
   assert.equal(existsSync(join(schema, 'bin/check-change.mjs')), true);
   assert.equal(existsSync(join(schema, 'bin/check-tasks.mjs')), true);
   assert.equal(existsSync(join(schema, 'bin/archive-change.mjs')), true);
   assert.equal(existsSync(join(schema, 'references/parallelization.md')), true);
-  assert.equal(existsSync(join(schema, 'references/conventions/git.md')), true);
   assert.equal(existsSync(join(root, 'tests')), false);
   assert.equal(existsSync(join(root, 'examples')), false);
+  assert.equal(existsSync(join(root, 'skills')), false);
 
   const config = readFileSync(join(root, 'openspec/config.yaml'), 'utf8');
   assert.match(config, /^schema: nx-clean-architecture$/m);
@@ -194,6 +195,9 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
   assert.equal(existsSync(join(root, '.agents/skills/openspec-propose/SKILL.md')), true);
   assert.equal(existsSync(join(root, '.agents/skills/design-system/SKILL.md')), true);
   assert.equal(existsSync(join(root, '.agents/skills/frontend-design/SKILL.md')), true);
+  for (const name of ['frontend-engineer', 'backend-engineer', 'workspace-engineer', 'art-director']) {
+    assert.equal(existsSync(join(root, `.agents/skills/${name}/SKILL.md`)), true);
+  }
 
   const commands = readFileSync(log, 'utf8');
   assert.match(
@@ -245,6 +249,10 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
   assert.match(createdConfig, /Do not ask which/);
   assert.match(createdConfig, /packages\/frontend\/design-system/);
   assert.match(createdConfig, /frontend-design/);
+  assert.match(createdConfig, /frontend-engineer/);
+  assert.match(createdConfig, /backend-engineer/);
+  assert.match(createdConfig, /workspace-engineer/);
+  assert.match(createdConfig, /art-director/);
   assert.match(createdConfig, /Zensical/);
   assert.match(createdConfig, /docs\//);
   assert.match(createdConfig, /^rules:$/m);
@@ -255,6 +263,9 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
   assert.match(createdConfig, /review-verification/);
   assert.equal(existsSync(join(created, '.agents/skills/design-system/SKILL.md')), true);
   assert.equal(existsSync(join(created, '.agents/skills/frontend-design/SKILL.md')), true);
+  for (const name of ['frontend-engineer', 'backend-engineer', 'workspace-engineer', 'art-director']) {
+    assert.equal(existsSync(join(created, `.agents/skills/${name}/SKILL.md`)), true);
+  }
   assert.equal(existsSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml')), false);
   assert.match(
     readFileSync(log, 'utf8'),
@@ -333,6 +344,9 @@ apply:
   assert.doesNotMatch(readFileSync(log, 'utf8'), /anthropics\/skills/);
   assert.equal(existsSync(join(root, '.agents/skills/design-system/SKILL.md')), false);
   assert.equal(existsSync(join(root, '.agents/skills/frontend-design/SKILL.md')), false);
+  for (const name of ['frontend-engineer', 'backend-engineer', 'workspace-engineer', 'art-director']) {
+    assert.equal(existsSync(join(root, `.agents/skills/${name}/SKILL.md`)), false);
+  }
 });
 
 test('non-interactive install succeeds when gum is missing and gum install is skipped', t => {

@@ -33,4 +33,9 @@ test('acceptance procedure follows schema revision 7', () => {
   assert.doesNotMatch(text, /run `openspec archive --yes`/);
   assert.match(text, /bin\/archive-change\.mjs --change change-email/);
   assert.match(text, /wrapper with `--yes`/);
+  assert.match(text, /Skill:/);
+  assert.match(text, /frontend-engineer/);
+  assert.match(text, /backend-engineer/);
+  assert.match(text, /workspace-engineer/);
+  assert.match(text, /art-director/);
 });

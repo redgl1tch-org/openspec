@@ -360,6 +360,19 @@ copy_schema() {
   run_step "Installing schema ${SELECTED_SCHEMA}..." cp -R "${source}" "${target}"
 }
 
+copy_engineer_skills() {
+  [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]] || return 0
+  local source="${SCHEMA_ROOT}/skills"
+  local name
+  [[ -d "${source}" ]] || die "Missing skills directory in the schema source"
+  mkdir -p .agents/skills
+  for name in frontend-engineer backend-engineer workspace-engineer art-director; do
+    [[ -f "${source}/${name}/SKILL.md" ]] || die "Missing skill ${name}"
+    rm -rf ".agents/skills/${name}"
+    cp -R "${source}/${name}" ".agents/skills/${name}"
+  done
+}
+
 example_config() {
   local path="${SCHEMA_ROOT}/examples/config.yaml"
   [[ -f "${path}" ]] || die "Missing examples/config.yaml in the schema source"
@@ -542,6 +555,7 @@ main() {
   init_openspec
   install_skills
   copy_schema
+  copy_engineer_skills
   set_schema_config
   verify_install
 }

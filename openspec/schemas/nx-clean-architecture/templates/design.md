@@ -1,7 +1,7 @@
 # Design
 
 ## Context
-<!-- Existing behavior, implementation patterns and selected schema-relative references. Always write this section. -->
+<!-- Existing behavior, implementation patterns, consulted skills and selected shared schema references. Always write this section. -->
 
 ## Architecture
 <!-- Boundaries, allowed dependencies and composition roots. Always write this section. -->

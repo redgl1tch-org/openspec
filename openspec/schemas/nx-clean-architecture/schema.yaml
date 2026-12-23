@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 20
+version: 21
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -14,8 +14,8 @@ artifacts:
       Read only the matching guide under `references/change-types/`. If it is missing, report the path and pause.
       Use the stack from project context. Inspect the workspace, tool versions and existing behavior. Reuse matching projects; a missing plugin or project is work to plan.
       Ask only about materially ambiguous observable product behavior. Explain why it matters, recommend an answer and wait.
-      If this change creates or extends Angular UI, read `references/architecture/design-system.md`. A backend-only change does not create those libraries.
-      Cite whether `docs/` exists. If it is missing, this change creates or reuses the Zensical project at `docs/`. Read `references/documentation/docs.md` when `docs/` is missing or this change can affect pages. Then read only the templates that index selects for pages this change creates or updates.
+      Consult `.agents/skills/<name>/SKILL.md` for each implicated skill: `art-director` when this change creates or extends Angular UI; `workspace-engineer` when `docs/` is missing or this change can affect pages. A backend-only change does not create design-system libraries. If a required skill is missing, report its path and pause.
+      Cite whether `docs/` exists. If it is missing, this change creates or reuses the Zensical project at `docs/`.
       Write in English.
       Research specs before Capabilities: `openspec list --specs`, then `openspec show "<spec-id>" --type spec --json --no-scenarios` and full `openspec show "<spec-id>" --type spec` for related capabilities. Append `--store "<id>"` only for a registered standalone store. `openspec list` without `--specs` lists in-flight changes.
       Name each new capability for a durable system behavior. Keep existing capability paths, use kebab-case for new segments, and reuse exact paths.
@@ -29,13 +29,14 @@ artifacts:
     requires: [proposal]
     instruction: |
       Resolve this schema directory with `openspec schema which nx-clean-architecture --json`.
-      Always read `references/architecture/monorepo.md`, `references/architecture/packages.md` and `references/conventions/dependencies.md`.
-      Read `references/architecture/design-system.md` only when this change creates or extends Angular UI.
-      Read `references/documentation/docs.md` when `docs/` is missing or this change touches an app, microservice, shared library, design system or workspace setup. Then read only the templates that index selects for pages this change creates or updates.
-      Read `references/architecture/events.md` only when this change publishes or consumes events.
-      If a required file is missing, report the path and pause.
+      Always consult `workspace-engineer` for monorepo layout, packages and import boundaries.
+      Consult `art-director` only when this change creates or extends Angular UI.
+      Consult `workspace-engineer` when `docs/` is missing or this change touches an app, microservice, shared library, design system or workspace setup.
+      Consult `backend-engineer` only when this change publishes or consumes events.
+      Read `references/conventions/typescript.md`, `references/conventions/naming.md` and `references/conventions/error-handling.md` when those shared conventions apply.
+      If a required skill or file is missing, report the path and pause.
       Inspect the Nx graph and actual code. Separate edit projects from verification-only consumers. Include HTTP and event consumers even if Nx has no edge.
-      Cite whether each named project exists. Reuse existing Result packages and generated clients per `packages.md`. Do not copy example project names as discovered workspace facts.
+      Cite whether each named project exists. Reuse existing Result packages and generated clients. Do not copy example project names as discovered workspace facts.
       If Angular UI is in scope, cite whether `packages/frontend/design-system` and `packages/frontend/ui` exist, include any missing library, and do not plan application UI before those libraries and the minimum catalog.
       Cite whether `docs/` exists. If it is missing, include the Zensical project at `docs/`. Do not propose `packages/docs`.
       Identify contract and data risks. Resolve material product ambiguities one question at a time.
@@ -85,16 +86,15 @@ artifacts:
     instruction: |
       Confirm `scope-approval.md` exists and records a human approver, even when specs were skipped. If it is missing, stop.
       Inspect existing implementations. Cover every impacted project, including verification-only consumers.
-      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`. Record selected reference paths in Context.
-      Read only the guides this change needs:
-      - Angular UI: `references/architecture/frontend.md` and `references/architecture/design-system.md`
-      - NestJS services: `references/architecture/microservices.md`
-      - Libraries, contracts or generated clients: `references/architecture/packages.md`
-      - `docs/` missing or pages may change: `references/documentation/docs.md`. Then read only the templates that index selects for pages this change creates or updates.
-      - Events published or consumed: `references/architecture/events.md`
-      - New or changed TypeScript use cases: `references/conventions/typescript.md` and `references/conventions/naming.md`
-      - Failure paths: `references/conventions/error-handling.md`
-      If a selected guide is missing, report the path and pause.
+      Resolve this schema directory with `openspec schema which nx-clean-architecture --json`. Record selected skills and shared reference paths in Context.
+      Consult only the skills this change needs:
+      - Angular UI: `frontend-engineer` and `art-director`
+      - NestJS services: `backend-engineer`
+      - Libraries, contracts, generated-client packages or `docs/`: `workspace-engineer`
+      - Events published or consumed: `backend-engineer`
+      Read `references/conventions/typescript.md` and `references/conventions/naming.md` for new or changed TypeScript use cases.
+      Read `references/conventions/error-handling.md` for failure paths.
+      If a required skill or file is missing, report the path and pause.
       When Angular UI is in scope, record the decided design system, the UI library and minimum catalog, that applications import those primitives, pages under `apps/<app>/src/app/pages/<page>/`, and modules under `modules/<module>/` with `provide-<module>.ts`. If a required skill is missing, report its install command and pause.
       Record whether `docs/` is reused or created and which pages this change updates or leaves unchanged.
       For an architectural conflict, propose the smallest compatible change. Record alternatives and deviations.
@@ -110,10 +110,11 @@ artifacts:
     instruction: |
       Resolve this schema directory with `openspec schema which nx-clean-architecture --json`.
       Always read `references/testing/tdd.md` and `references/testing/quality-gates.md`.
-      Add `references/testing/frontend.md` when this change touches a frontend application.
-      Add `references/testing/backend.md` when this change touches a backend service.
-      Add `references/documentation/docs.md` when this change creates `docs/` or updates Zensical pages. Then read only the templates that index selects for pages this change creates or updates.
-      Record selected paths. If a required file is missing, report the path and pause.
+      Consult `frontend-engineer` when this change touches a frontend application.
+      Consult `backend-engineer` when this change touches a backend service.
+      Consult `art-director` when this change creates or extends Angular UI or `packages/frontend/ui`.
+      Consult `workspace-engineer` when this change creates `docs/` or updates Zensical pages.
+      Record selected skills and shared paths. If a required skill or file is missing, report the path and pause.
       Trace each check to a scenario or preserved behavior. Include success, failure and boundary cases. Confirm project targets exist.
       Record expected outcomes separately from actual results. Start at PENDING. Never invent evidence.
 
@@ -127,14 +128,14 @@ artifacts:
       Classify the change as serial, parallel or hybrid. Do not split work only to raise the task count. Keep RED, GREEN and REFACTOR serial for each behavior.
       Each tracked task is one Git commit boundary. Keep that task independently commitable, including the tests and documentation it owes. Follow `references/conventions/git.md` for Conventional Commits and Nx project scope.
       Group tracked checkboxes into waves. Stabilize shared contracts, packages, design-system, generated clients, migrations and lockfile-owning work before independent project waves.
-      Give each task a stable `TASK-NNN` ID, a requirement or technical justification, and a completion check in the checkbox line. Immediately under that line, with no blank line inside the task, record `Depends on`, `Writes`, `Exclusive` and `Verify`. Use `none` when a field is empty.
+      Give each task a stable `TASK-NNN` ID, a requirement or technical justification, and a completion check in the checkbox line. Immediately under that line, with no blank line inside the task, record `Skill`, `Depends on`, `Writes`, `Exclusive` and `Verify`. `Skill` is exactly one of `frontend-engineer`, `backend-engineer`, `workspace-engineer` or `art-director`. Use `none` when a field is empty.
       Independent tasks in the same wave must not share write paths or exclusive resources. One owner for lockfiles, root manifests, OpenAPI documents, generated clients, migration sequences, design-system tokens, public package indexes and `docs/` project config.
       Each wave lands the tests and documentation its own work calls for. When this change creates `docs/` or updates Zensical pages, put those `docs/content` edits in the same waves as the work that caused them, including the docs build check.
-      A final wave is for integration checks only. Include affected consumers, client regeneration after the contract is stable, and final evidence where relevant. Resolve traceability gaps.
+      A final wave is for integration checks only and uses `workspace-engineer`. Include affected consumers, client regeneration after the contract is stable, and final evidence where relevant. Resolve traceability gaps.
       After writing `tasks.md`, run `node <path>/bin/check-tasks.mjs --change <id>`. If that check fails, repair the task graph before presenting the artifacts.
       If the requested workflow includes archive, keep those steps as plain bullets in `## Workflow follow-up`. Those bullets are outside tracked progress.
-      When this change creates or extends Angular UI, order tasks so the design system comes first, then `packages/frontend/ui` with the catalog from `references/architecture/design-system.md`, then the application.
-      Interface tasks use `frontend-design` and the decided design system. If that skill is missing, report `npx skills add https://github.com/anthropics/skills --skill frontend-design --copy` and pause.
+      When this change creates or extends Angular UI, order tasks so `art-director` lands the design system first, then `packages/frontend/ui` with the catalog, then `frontend-engineer` lands the application.
+      Interface tasks use `frontend-engineer`, `frontend-design` and the decided design system. If `frontend-design` is missing, report `npx skills add https://github.com/anthropics/skills --skill frontend-design --copy` and pause.
       Present all applicable artifacts and stop for implementation approval. Do not write `implementation-approval.md` until a human explicitly approves the plan.
 
   - id: implementation-approval
@@ -159,16 +160,16 @@ apply:
     Run `node <path>/bin/check-change.mjs --change <id>` and `node <path>/bin/check-tasks.mjs --change <id>` before writing code. If either check fails, stop and repair the approval files or the task graph.
     Read `references/parallelization.md` and `references/conventions/git.md`. OpenSpec tracks checkboxes; it does not dispatch workers.
     Use the stack from project context. Follow the approved plan.
-    If scaffolding is required, follow `references/architecture/monorepo.md` and finish its post-generate checklist before claiming targets are ready.
+    If scaffolding is required, consult `workspace-engineer` and finish its post-generate checklist before claiming targets are ready.
     Read the artifacts and the current wave. If the change is serial, or the runtime cannot isolate workspaces, execute one unblocked task at a time.
     If the runtime can run workers, the coordinator assigns only compatible tasks from the current wave, each in an isolated worktree or branch. Workers return code, changed files and test evidence. Only the coordinator edits `tasks.md`, `verification.md`, `design.md` and other planning files.
-    Give each worker its task ID, acceptance check, owned writes, fixed contracts, allowed commands and the guides selected for that task.
+    Give each worker its task ID, `Skill`, acceptance check, owned writes, fixed contracts, allowed commands and the guides selected for that task. `Skill` is `frontend-engineer`, `backend-engineer`, `workspace-engineer` or `art-director`. The worker loads `.agents/skills/<Skill>/SKILL.md`.
     Do not run two tasks that share a write path or exclusive resource. Integrate one completed task at a time: merge, rerun focused then affected tests, then mark that task complete only when combined evidence matches verification.
     After Verify passes, record actual results in `verification.md`, check that task in `tasks.md`, then create one Git commit for that task before starting or integrating the next task. Follow `references/conventions/git.md` for Conventional Commits, Nx project scope, staging and hooks.
     Workers do not commit on the shared change branch. Only the coordinator commits, one integrated task at a time. Do not squash a wave into one commit.
-    Load only the guides selected in `design.md` and `verification.md` for this task, relative to that schema path. If a required file is missing, report the path and pause.
+    Load only the skill named on the task and the shared guides selected in `design.md` and `verification.md`. If a required skill or file is missing, report the path and pause.
     Use RED, GREEN and REFACTOR for each behavior change.
-    Frontend interface tasks use `frontend-design` and the decided design system. If a required skill is missing, report its install command and pause. Do not invent tokens or UI.
+    Frontend interface tasks use `frontend-engineer`, `frontend-design` and the decided design system. If a required skill is missing, report its install command and pause. Do not invent tokens or UI.
     Do not expand scope, introduce unnecessary dependencies or copy existing violations.
     Explain architectural deviations in `design.md` and propose a minimal compatible fix.
     Reuse contracts and preserve unrelated changes. Continue without requesting per-file approval.

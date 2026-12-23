@@ -18,6 +18,7 @@ Keep one Markdown checkbox per task. OpenSpec wraps the indented lines under tha
 
 ```markdown
 - [ ] [TASK-004] GREEN: implement the command after the failing test.
+  Skill: backend-engineer
   Depends on: TASK-003
   Writes: microservices/customers/src/modules/customers/
   Exclusive: none
@@ -25,6 +26,7 @@ Keep one Markdown checkbox per task. OpenSpec wraps the indented lines under tha
 ```
 
 - `TASK-NNN` IDs are unique and stable.
+- `Skill` is exactly one of `frontend-engineer`, `backend-engineer`, `workspace-engineer` or `art-director`.
 - `Depends on` lists real prerequisites, or `none`.
 - `Writes` lists paths this task may modify.
 - `Exclusive` lists shared resources that cannot be used concurrently, or `none`.
@@ -52,7 +54,7 @@ Provider contract, then client generation, then consumer UI remain a serial chai
 
 The coordinator owns planning files and wave integration.
 
-A worker receives only: task ID, checkbox outcome, relevant spec and design slices, owned writes, fixed contracts, allowed commands, selected schema guides, and the verification command.
+A worker receives only: task ID, `Skill`, checkbox outcome, relevant spec and design slices, owned writes, fixed contracts, allowed commands, the named skill, selected shared schema guides, and the verification command.
 
 Workers return changed files, test evidence and blockers. They do not edit `tasks.md`, `verification.md`, `design.md` or other change artifacts.
 

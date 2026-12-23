@@ -1,28 +1,56 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { consumer, schema } from './consumer.mjs';
 
-const routes = {
+const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
+const skills = ['frontend-engineer', 'backend-engineer', 'workspace-engineer', 'art-director'];
+
+const schemaRoutes = {
   proposal: [],
-  impact: ['architecture/monorepo', 'architecture/packages', 'architecture/design-system', 'documentation/docs', 'architecture/events', 'conventions/dependencies'],
+  impact: ['conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
   'scope-approval': [],
   specs: [],
-  design: ['architecture/frontend', 'architecture/design-system', 'architecture/microservices', 'architecture/packages',
-    'documentation/docs', 'architecture/events', 'conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
-  verification: ['testing/frontend', 'testing/backend', 'testing/tdd', 'testing/quality-gates'],
+  design: ['conventions/typescript', 'conventions/naming', 'conventions/error-handling'],
+  verification: ['testing/tdd', 'testing/quality-gates'],
   tasks: ['testing/tdd', 'parallelization', 'conventions/git'],
   'implementation-approval': [],
 };
 
+const skillRoutes = {
+  proposal: ['art-director', 'workspace-engineer'],
+  impact: ['workspace-engineer', 'art-director', 'backend-engineer'],
+  design: ['frontend-engineer', 'art-director', 'backend-engineer', 'workspace-engineer'],
+  verification: ['frontend-engineer', 'backend-engineer', 'art-director', 'workspace-engineer'],
+  tasks: skills,
+};
+
+const movedSchemaPaths = [
+  'references/architecture/monorepo.md',
+  'references/architecture/packages.md',
+  'references/architecture/design-system.md',
+  'references/architecture/frontend.md',
+  'references/architecture/microservices.md',
+  'references/architecture/events.md',
+  'references/conventions/dependencies.md',
+  'references/testing/frontend.md',
+  'references/testing/backend.md',
+  'references/documentation/docs.md',
+];
+
 const changeTypeGuides = ['change-types/bootstrap', 'change-types/feature', 'change-types/bugfix', 'change-types/refactor'];
 
-test('rendered prompts route to guidance in the installed schema and preserve approval gates', t => {
+function skillFile(name, relative = 'SKILL.md') {
+  return join(repo, 'skills', name, relative);
+}
+
+test('rendered prompts route to skills and shared schema guidance', t => {
   const { root, json, put } = consumer(t, 'routing');
   const prompts = {};
   const contexts = {};
-  for (const [id, keys] of Object.entries(routes)) {
+  for (const [id, keys] of Object.entries(schemaRoutes)) {
     const rendered = json('instructions', id, '--change', 'routing');
     prompts[id] = rendered.instruction;
     contexts[id] = rendered.context;
@@ -30,13 +58,16 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
     if (id === 'proposal') {
       assert.match(rendered.instruction, /openspec schema which nx-clean-architecture --json/);
       assert.match(rendered.instruction, /references\/change-types\//);
-    } else if (keys.length > 0) {
+    } else if (keys.length > 0 || (skillRoutes[id] ?? []).length > 0) {
       assert.match(rendered.instruction, /openspec schema which nx-clean-architecture --json/);
     }
     for (const key of keys) {
       const path = `references/${key}.md`;
       assert.ok(rendered.instruction.includes(path), `${id} must route to ${path}`);
       assert.match(readFileSync(join(root, schema, path), 'utf8'), /^# .+\n[\s\S]*\S/);
+    }
+    for (const name of skillRoutes[id] ?? []) {
+      assert.ok(rendered.instruction.includes(name), `${id} must consult ${name}`);
     }
     const file = id === 'specs' ? 'specs/customers/spec.md' : `${id}.md`;
     put(file, id === 'tasks' ? '- [ ] 1.1 Check routing\n' : rendered.template);
@@ -45,7 +76,17 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
     const path = `references/${key}.md`;
     assert.match(readFileSync(join(root, schema, path), 'utf8'), /^# .+\n[\s\S]*\S/);
   }
+  for (const path of movedSchemaPaths) {
+    assert.equal(existsSync(join(root, schema, path)), false, `${path} must leave the schema`);
+  }
+  for (const name of skills) {
+    assert.match(readFileSync(skillFile(name), 'utf8'), /^---\nname: /);
+    assert.equal(existsSync(join(root, '.agents/skills', name, 'SKILL.md')), true);
+  }
   assert.match(readFileSync(join(root, schema, 'references/README.md'), 'utf8'), /openspec schema which nx-clean-architecture --json/);
+  for (const name of skills) {
+    assert.match(readFileSync(join(root, schema, 'references/README.md'), 'utf8'), new RegExp(name));
+  }
   assert.match(prompts.impact, /scope approval/i);
   assert.match(prompts.impact, /Do not write `?scope-approval\.md`?/);
   assert.match(prompts['scope-approval'], /Do not self-approve/);
@@ -69,6 +110,10 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(apply.instruction, /stack from project context/);
   assert.match(apply.context, /Angular applications/);
   assert.match(apply.context, /NestJS microservices/);
+  for (const name of skills) {
+    assert.match(apply.instruction, new RegExp(name));
+  }
+  assert.match(apply.instruction, /Skill/);
 
   assert.match(prompts.proposal, /stack from project context/);
   for (const id of ['proposal', 'impact', 'design']) {
@@ -92,6 +137,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(prompts.tasks, /Workflow follow-up/);
   assert.match(prompts.tasks, /final wave is\s+for integration checks only/i);
   assert.match(prompts.tasks, /Depends on/);
+  assert.match(prompts.tasks, /\bSkill\b/);
   assert.match(prompts.tasks, /one Git commit boundary/);
   assert.match(prompts.tasks, /references\/conventions\/git\.md/);
   assert.match(prompts.tasks, /Conventional Commits/);
@@ -101,20 +147,13 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(prompts.impact, /Do not copy example project names/);
   assert.match(prompts.impact, /packages\/frontend\/design-system/);
   assert.match(prompts.impact, /packages\/frontend\/ui/);
-  assert.match(prompts.impact, /references\/documentation\/docs\.md/);
   assert.match(prompts.impact, /docs\//);
   assert.match(prompts.impact, /Zensical/);
-  assert.match(prompts.design, /references\/documentation\/docs\.md/);
-  assert.match(prompts.verification, /references\/documentation\/docs\.md/);
-  assert.match(prompts.tasks, /docs\/content/);
-  assert.match(prompts.design, /design-system/);
-  assert.match(prompts.impact, /references\/architecture\/events\.md/);
-  assert.match(prompts.design, /references\/architecture\/events\.md/);
   assert.match(prompts.design, /Omit empty sections/);
   const tdd = readFileSync(join(root, schema, 'references/testing/tdd.md'), 'utf8');
-  const backend = readFileSync(join(root, schema, 'references/testing/backend.md'), 'utf8');
-  const frontend = readFileSync(join(root, schema, 'references/architecture/frontend.md'), 'utf8');
-  const events = readFileSync(join(root, schema, 'references/architecture/events.md'), 'utf8');
+  const backend = readFileSync(skillFile('backend-engineer', 'references/testing.md'), 'utf8');
+  const frontend = readFileSync(skillFile('frontend-engineer', 'references/architecture.md'), 'utf8');
+  const events = readFileSync(skillFile('backend-engineer', 'references/events.md'), 'utf8');
   assert.match(tdd, /unit runner of that project's Nx `?test`? target/i);
   assert.doesNotMatch(tdd, /Use Vitest for colocated `\*\.spec\.ts` unit tests/);
   assert.match(backend, /Nx `?test`? target/);
@@ -128,16 +167,13 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(backend, /module tags/i);
   assert.match(backend, /\["auth"\]/);
   assert.match(backend, /\["organizations"\]/);
-  const frontendTesting = readFileSync(join(root, schema, 'references/testing/frontend.md'), 'utf8');
+  const frontendTesting = readFileSync(skillFile('frontend-engineer', 'references/testing.md'), 'utf8');
   assert.match(frontendTesting, /playwright\.config/);
-  assert.match(frontendTesting, /primitive/i);
-  assert.match(frontendTesting, /minimum catalog/);
-  assert.match(frontendTesting, /design-system\.md/);
   assert.match(frontendTesting, /PostgreSQL/);
   assert.match(frontendTesting, /DATABASE_URL/);
-  const microservices = readFileSync(join(root, schema, 'references/architecture/microservices.md'), 'utf8');
-  const packages = readFileSync(join(root, schema, 'references/architecture/packages.md'), 'utf8');
-  const designSystem = readFileSync(join(root, schema, 'references/architecture/design-system.md'), 'utf8');
+  const microservices = readFileSync(skillFile('backend-engineer', 'references/microservices.md'), 'utf8');
+  const packages = readFileSync(skillFile('workspace-engineer', 'references/packages.md'), 'utf8');
+  const designSystem = readFileSync(skillFile('art-director', 'references/design-system.md'), 'utf8');
   const naming = readFileSync(join(root, schema, 'references/conventions/naming.md'), 'utf8');
   assert.match(packages, /workspace package/);
   assert.match(microservices, /modules\/<module>\//);
@@ -152,25 +188,26 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(microservices, /organizations/);
   const bootstrap = readFileSync(join(root, schema, 'references/change-types/bootstrap.md'), 'utf8');
   assert.match(bootstrap, /\/docs/);
-  assert.match(bootstrap, /microservices\.md/);
+  assert.match(bootstrap, /backend-engineer/);
   assert.match(bootstrap, /module tags/);
   assert.doesNotMatch(microservices, /domains\/<domain>\//);
   assert.match(packages, /packages\/shared\/arch/);
   assert.match(packages, /primitive/i);
   assert.match(packages, /Do not create `packages\/shared\/result`/);
   assert.match(packages, /ng-openapi/);
-  const docs = readFileSync(join(root, schema, 'references/documentation/docs.md'), 'utf8');
-  const home = readFileSync(join(root, schema, 'references/documentation/home.md'), 'utf8');
-  const workspace = readFileSync(join(root, schema, 'references/documentation/workspace.md'), 'utf8');
-  const appTechnical = readFileSync(join(root, schema, 'references/documentation/app-technical.md'), 'utf8');
-  const appEngineering = readFileSync(join(root, schema, 'references/documentation/app-engineering.md'), 'utf8');
-  const appProduct = readFileSync(join(root, schema, 'references/documentation/app-product.md'), 'utf8');
-  const serviceTechnical = readFileSync(join(root, schema, 'references/documentation/service-technical.md'), 'utf8');
-  const serviceEngineering = readFileSync(join(root, schema, 'references/documentation/service-engineering.md'), 'utf8');
-  const serviceProduct = readFileSync(join(root, schema, 'references/documentation/service-product.md'), 'utf8');
-  const monorepo = readFileSync(join(root, schema, 'references/architecture/monorepo.md'), 'utf8');
-  const dependencies = readFileSync(join(root, schema, 'references/conventions/dependencies.md'), 'utf8');
+  const docs = readFileSync(skillFile('workspace-engineer', 'references/documentation/docs.md'), 'utf8');
+  const home = readFileSync(skillFile('workspace-engineer', 'references/documentation/home.md'), 'utf8');
+  const workspace = readFileSync(skillFile('workspace-engineer', 'references/documentation/workspace.md'), 'utf8');
+  const appTechnical = readFileSync(skillFile('frontend-engineer', 'references/documentation/app-technical.md'), 'utf8');
+  const appEngineering = readFileSync(skillFile('frontend-engineer', 'references/documentation/app-engineering.md'), 'utf8');
+  const appProduct = readFileSync(skillFile('frontend-engineer', 'references/documentation/app-product.md'), 'utf8');
+  const serviceTechnical = readFileSync(skillFile('backend-engineer', 'references/documentation/service-technical.md'), 'utf8');
+  const serviceEngineering = readFileSync(skillFile('backend-engineer', 'references/documentation/service-engineering.md'), 'utf8');
+  const serviceProduct = readFileSync(skillFile('backend-engineer', 'references/documentation/service-product.md'), 'utf8');
+  const monorepo = readFileSync(skillFile('workspace-engineer', 'references/monorepo.md'), 'utf8');
+  const dependencies = readFileSync(skillFile('workspace-engineer', 'references/dependencies.md'), 'utf8');
   const qualityGates = readFileSync(join(root, schema, 'references/testing/quality-gates.md'), 'utf8');
+  const artTesting = readFileSync(skillFile('art-director', 'references/testing.md'), 'utf8');
   assert.match(docs, /Zensical/);
   assert.match(docs, /docs_dir/);
   assert.match(docs, /content/);
@@ -197,12 +234,8 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(docs, /Do not open unused templates/);
   assert.match(docs, /\[home\.md\]\(home\.md\)/);
   assert.match(docs, /\[workspace\.md\]\(workspace\.md\)/);
-  assert.match(docs, /\[app-technical\.md\]\(app-technical\.md\)/);
-  assert.match(docs, /\[app-engineering\.md\]\(app-engineering\.md\)/);
-  assert.match(docs, /\[app-product\.md\]\(app-product\.md\)/);
-  assert.match(docs, /\[service-technical\.md\]\(service-technical\.md\)/);
-  assert.match(docs, /\[service-engineering\.md\]\(service-engineering\.md\)/);
-  assert.match(docs, /\[service-product\.md\]\(service-product\.md\)/);
+  assert.match(docs, /frontend-engineer/);
+  assert.match(docs, /backend-engineer/);
   assert.doesNotMatch(docs, /# <workspace name>/);
   assert.equal(existsSync(join(root, schema, 'references/architecture/docs.md')), false);
   assert.match(home, /# <workspace name>/);
@@ -245,7 +278,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(designSystem, /Dialog or Tabs/);
   assert.match(prompts.impact, /minimum catalog/);
   assert.match(prompts.design, /minimum catalog/);
-  assert.match(prompts.tasks, /catalog from `references\/architecture\/design-system\.md`/);
+  assert.match(prompts.tasks, /art-director/);
   assert.match(naming, /@angular\/localize/);
   assert.match(frontend, /@angular\/localize/);
   assert.match(frontend, /modules\/<module>\//);
@@ -267,9 +300,11 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(frontendTesting, /workers: 1/);
   assert.match(designSystem, /outDir/);
   assert.match(designSystem, /noEmit: true/);
+  assert.match(artTesting, /minimum catalog/);
+  assert.match(artTesting, /Storybook/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 20$/m);
+  assert.match(schemaYaml, /^version: 21$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');
@@ -291,7 +326,6 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(apply.instruction, /does not dispatch workers/);
   assert.match(apply.instruction, /references\/parallelization\.md/);
   assert.match(apply.instruction, /references\/conventions\/git\.md/);
-  assert.match(apply.instruction, /guides selected in `design\.md` and `verification\.md`/);
   assert.match(apply.instruction, /one Git commit for that task/);
   assert.match(apply.instruction, /Conventional Commits/);
   assert.match(apply.instruction, /Do not squash a wave into one commit/);
@@ -301,6 +335,7 @@ test('rendered prompts route to guidance in the installed schema and preserve ap
   assert.match(apply.context, /Zensical/);
   const parallelization = readFileSync(join(root, schema, 'references/parallelization.md'), 'utf8');
   assert.match(parallelization, /conventions\/git\.md/);
+  assert.match(parallelization, /Skill:/);
   const git = readFileSync(join(root, schema, 'references/conventions/git.md'), 'utf8');
   assert.match(git, /^# .+\n[\s\S]*\S/);
   assert.match(git, /Conventional Commits/);

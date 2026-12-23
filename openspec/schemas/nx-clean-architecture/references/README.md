@@ -1,25 +1,22 @@
 # Guidance router
 
-`references/` is not loaded automatically. Resolve the schema path with `openspec schema which nx-clean-architecture --json` and open only the files the current instruction selects.
+`references/` is not loaded automatically. Resolve the schema path with `openspec schema which nx-clean-architecture --json` and open only the shared files the current instruction selects. Domain decisions live in project skills under `.agents/skills/<name>/SKILL.md`.
 
-| Read when | File |
+| Read when | Consult |
 | --- | --- |
 | Matching change type | `change-types/<type>.md` |
-| Impact analysis, scaffolding or tags | `architecture/monorepo.md` |
-| Packages, Result reuse or generated clients | `architecture/packages.md` |
-| Import boundaries | `conventions/dependencies.md` |
-| Angular application code | `architecture/frontend.md` |
-| Angular UI, design system or Storybook emit | `architecture/design-system.md` |
-| NestJS service, OpenAPI runtime or MikroORM wiring | `architecture/microservices.md` |
-| `docs/` missing or Zensical pages may change | `documentation/docs.md` |
-| Events published or consumed | `architecture/events.md` |
+| Impact analysis, scaffolding, tags, packages or import boundaries | `workspace-engineer` |
+| Angular application code or generated-client consumption | `frontend-engineer` |
+| Angular UI, design system, catalog or Storybook | `art-director` |
+| NestJS service, OpenAPI runtime, MikroORM or events | `backend-engineer` |
+| `docs/` missing or Zensical project/Home/Workspace pages may change | `workspace-engineer` |
+| App Zensical pages | `frontend-engineer` |
+| Service Zensical pages | `backend-engineer` |
 | Use-case signatures or TypeScript/tsconfig | `conventions/typescript.md` |
 | Names and comments | `conventions/naming.md` |
 | Commits, branches, worktrees or Git baseline | `conventions/git.md` |
 | Failure mapping and atomicity | `conventions/error-handling.md` |
 | Any implementation or verification plan | `testing/tdd.md`, `testing/quality-gates.md` |
 | Writing tasks or applying a plan | `parallelization.md` |
-| Frontend tests | `testing/frontend.md` |
-| Backend tests | `testing/backend.md` |
 
-If a required file is missing, report its path and pause the affected work.
+If a required skill or file is missing, report its path and pause the affected work.

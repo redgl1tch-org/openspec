@@ -76,18 +76,18 @@ toggle.name = "Switch to dark mode"
 
 Write every page in English. Use facts from the workspace under change. Do not copy example project names as if they were discovered. Fill every heading in the matching template. Explain the topic. Do not leave a heading with only a command, a path or a name. Link the generated OpenAPI document, Storybook and package READMEs. Do not paste those artifacts. Keep `nav` aligned with the pages that exist.
 
-When a change creates or updates a Zensical page, read the matching template. Do not open unused templates.
+When a change creates or updates a Zensical page, read the matching template. Do not open unused templates. Home and Workspace templates live with this skill. App templates live with `frontend-engineer`. Service templates live with `backend-engineer`.
 
 | Page | Path | Template |
 | --- | --- | --- |
 | Home | `docs/content/index.md` | [home.md](home.md) |
 | Workspace | `docs/content/workspace/index.md` | [workspace.md](workspace.md) |
-| App technical | `docs/content/apps/<app-name>/technical/index.md` | [app-technical.md](app-technical.md) |
-| App engineering | `docs/content/apps/<app-name>/engineering/index.md` | [app-engineering.md](app-engineering.md) |
-| App product | `docs/content/apps/<app-name>/product/index.md` | [app-product.md](app-product.md) |
-| Service technical | `docs/content/microservices/<service-name>/technical/index.md` | [service-technical.md](service-technical.md) |
-| Service engineering | `docs/content/microservices/<service-name>/engineering/index.md` | [service-engineering.md](service-engineering.md) |
-| Service product | `docs/content/microservices/<service-name>/product/index.md` | [service-product.md](service-product.md) |
+| App technical | `docs/content/apps/<app-name>/technical/index.md` | `frontend-engineer` `references/documentation/app-technical.md` |
+| App engineering | `docs/content/apps/<app-name>/engineering/index.md` | `frontend-engineer` `references/documentation/app-engineering.md` |
+| App product | `docs/content/apps/<app-name>/product/index.md` | `frontend-engineer` `references/documentation/app-product.md` |
+| Service technical | `docs/content/microservices/<service-name>/technical/index.md` | `backend-engineer` `references/documentation/service-technical.md` |
+| Service engineering | `docs/content/microservices/<service-name>/engineering/index.md` | `backend-engineer` `references/documentation/service-engineering.md` |
+| Service product | `docs/content/microservices/<service-name>/product/index.md` | `backend-engineer` `references/documentation/service-product.md` |
 
 Libraries have no Product section. Document them under `docs/content/workspace/`, or in the Technical section of the app or service that consumes them.
 
