@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test && node --import tsx --test tests/generators.test.ts tests/frontend-generators.test.ts tests/generators.smoke.test.ts"
+    "test": "node --test && node --import tsx --test tests/generators.test.ts tests/frontend-generators.test.ts tests/backend-generators.test.ts tests/generators.smoke.test.ts"
   },
   "devDependencies": {
     "@nx/angular": "24.1.1",

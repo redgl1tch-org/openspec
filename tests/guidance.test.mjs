@@ -205,6 +205,11 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(backendSkill, /NestJS 12/);
   assert.match(backendSkill, /MikroORM 7/);
   assert.match(backendSkill, /pause/);
+  assert.match(backendSkill, /pnpm nx g @nx-clean-architecture\/plugin:nest-module/);
+  assert.match(backendSkill, /pnpm nx g @nx-clean-architecture\/plugin:nest-controller/);
+  assert.match(backendSkill, /pnpm nx g @nx-clean-architecture\/plugin:nest-command/);
+  assert.match(backendSkill, /tools\/nx-clean-architecture\/package.json/);
+  assert.doesNotMatch(backendSkill, /pnpm nx g @nx\/nest:resource/);
   assert.match(microservices, /NestJS 12/);
   assert.match(microservices, /MikroORM 7/);
   assert.match(backendDomain, /invariants/);
@@ -362,7 +367,7 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(artTesting, /Storybook/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 25$/m);
+  assert.match(schemaYaml, /^version: 26$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');

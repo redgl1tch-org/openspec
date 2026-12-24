@@ -158,6 +158,7 @@ See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recor
 | A required engineer skill is missing | Copy `skills/<name>/` from this repository to `.agents/skills/<name>/`, or rerun `install.sh` |
 | Workspace project scaffolding uses `@nx/angular:application` or `@nx/nest:application` | Run `@nx-clean-architecture/plugin:<generator>`. Consult `workspace-engineer` |
 | Angular feature scaffolding copies skill cards by hand | Run `@nx-clean-architecture/plugin:angular-<artifact>`. Consult `frontend-engineer` |
+| Nest feature scaffolding copies skill cards by hand | Run `@nx-clean-architecture/plugin:nest-<artifact>`. Consult `backend-engineer` |
 | `tools/nx-clean-architecture/package.json` is missing | Reinstall the schema. Consult `workspace-engineer` |
 | A change invents a docs site outside `docs/` | Create or reuse the Zensical project at `docs/`. Consult `workspace-engineer` |
 | The docs sidebar shows `none` or nav links use titles | Write `nav = [...]` under `[project]` in `docs/zensical.toml`. Do not use `[project.nav]`. After `pnpm nx build docs`, confirm sidebar labels and that each link resolves. Consult `workspace-engineer` |

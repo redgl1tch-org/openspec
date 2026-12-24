@@ -137,6 +137,80 @@ test('generators create usable workspace projects', { timeout: 600_000 }, t => {
     ],
     workspace
   );
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:nest-module', 'customers', '--service=customers', '--no-interactive'], workspace);
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:nest-errors', '--module=customers', '--service=customers', '--no-interactive'], workspace);
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:nest-entity', 'customer', '--module=customers', '--service=customers', '--no-interactive'], workspace);
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:nest-value-object', 'customer-name', '--module=customers', '--service=customers', '--no-interactive'], workspace);
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:nest-repository', 'customer', '--module=customers', '--service=customers', '--no-interactive'], workspace);
+  run(
+    'pnpm',
+    [
+      'nx',
+      'g',
+      '@nx-clean-architecture/plugin:nest-command',
+      'create-customer',
+      '--module=customers',
+      '--service=customers',
+      '--repository=customer',
+      '--no-interactive',
+    ],
+    workspace
+  );
+  run(
+    'pnpm',
+    [
+      'nx',
+      'g',
+      '@nx-clean-architecture/plugin:nest-query',
+      'get-customer-by-id',
+      '--module=customers',
+      '--service=customers',
+      '--repository=customer',
+      '--no-interactive',
+    ],
+    workspace
+  );
+  run(
+    'pnpm',
+    [
+      'nx',
+      'g',
+      '@nx-clean-architecture/plugin:nest-controller',
+      'create-customer',
+      '--module=customers',
+      '--service=customers',
+      '--use-case=create-customer',
+      '--no-interactive',
+    ],
+    workspace
+  );
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:nest-orm-entity', 'customer', '--module=customers', '--service=customers', '--no-interactive'], workspace);
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:nest-mapper', 'customer', '--module=customers', '--service=customers', '--no-interactive'], workspace);
+  run(
+    'pnpm',
+    ['nx', 'g', '@nx-clean-architecture/plugin:nest-mikro-orm-repository', 'customer', '--module=customers', '--service=customers', '--no-interactive'],
+    workspace
+  );
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:nest-event', 'customer-created', '--service=customers', '--no-interactive'], workspace);
+  run(
+    'pnpm',
+    ['nx', 'g', '@nx-clean-architecture/plugin:nest-event-publisher', 'customer-created', '--module=customers', '--service=customers', '--no-interactive'],
+    workspace
+  );
+  run(
+    'pnpm',
+    [
+      'nx',
+      'g',
+      '@nx-clean-architecture/plugin:nest-event-consumer',
+      'customer-created',
+      '--module=customers',
+      '--service=customers',
+      '--use-case=create-customer',
+      '--no-interactive',
+    ],
+    workspace
+  );
 
   assert.match(readFileSync(join(workspace, 'apps/portal/project.json'), 'utf8'), /tsconfig\.typecheck\.json/);
   assert.equal(existsSync(join(workspace, 'apps/portal/proxy.conf.mjs')), true);
@@ -160,4 +234,34 @@ test('generators create usable workspace projects', { timeout: 600_000 }, t => {
     /asReadonly/
   );
   assert.match(readFileSync(join(workspace, 'apps/portal/project.json'), 'utf8'), /@angular\/localize\/init/);
+  const nestAppModule = existsSync(join(workspace, 'microservices/customers/src/app/app.module.ts'))
+    ? 'microservices/customers/src/app/app.module.ts'
+    : 'microservices/customers/src/app.module.ts';
+  assert.equal(existsSync(join(workspace, 'microservices/customers/src/modules/customers/customers.module.ts')), true);
+  assert.match(readFileSync(join(workspace, nestAppModule), 'utf8'), /CustomersModule/);
+  assert.match(
+    readFileSync(
+      join(workspace, 'microservices/customers/src/modules/customers/application/create-customer/create-customer.cmd.ts'),
+      'utf8'
+    ),
+    /exec\(/
+  );
+  assert.match(
+    readFileSync(
+      join(workspace, 'microservices/customers/src/modules/customers/infrastructure/http/create-customer/create-customer.controller.ts'),
+      'utf8'
+    ),
+    /@ApiTags\('customers'\)/
+  );
+  assert.match(
+    readFileSync(
+      join(workspace, 'microservices/customers/src/modules/customers/infrastructure/persistence/customer.mikro-orm-repository.ts'),
+      'utf8'
+    ),
+    /extends CustomerRepository/
+  );
+  assert.match(
+    readFileSync(join(workspace, 'microservices/customers/src/core/events/customer-created.event.ts'), 'utf8'),
+    /version: 1/
+  );
 });

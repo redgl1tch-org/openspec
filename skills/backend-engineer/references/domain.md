@@ -10,6 +10,7 @@ Read when this change creates or extends a backend domain entity, value object, 
 - Follow the installed schema `references/conventions/typescript.md` and `references/conventions/naming.md`.
 - Repository methods return `Promise<Result<…>>`.
 - Do not put MikroORM, NestJS or HTTP types in `domain/`.
+- Create entities, value objects, repository contracts and module errors with nest-entity, nest-value-object, nest-repository and nest-errors.
 
 ## Dependencies
 

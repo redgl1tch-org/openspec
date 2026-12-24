@@ -171,6 +171,20 @@ test('plugin generators load under Node native TypeScript stripping', () => {
     'angular-facade',
     'angular-page',
     'angular-ui-component',
+    'nest-module',
+    'nest-entity',
+    'nest-value-object',
+    'nest-errors',
+    'nest-repository',
+    'nest-command',
+    'nest-query',
+    'nest-controller',
+    'nest-orm-entity',
+    'nest-mapper',
+    'nest-mikro-orm-repository',
+    'nest-event',
+    'nest-event-publisher',
+    'nest-event-consumer',
   ]) {
     const generator = pathToFileURL(join(plugin, 'src/generators', name, 'generator.ts')).href;
     const result = spawnSync(

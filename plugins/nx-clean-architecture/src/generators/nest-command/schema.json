@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "id": "nest-command",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Use-case name",
+      "$default": { "$source": "argv", "index": 0 }
+    },
+    "module": { "type": "string", "description": "Nest module name" },
+    "service": { "type": "string", "description": "Nest service name" },
+    "repository": { "type": "string", "description": "Entity repository name" }
+  },
+  "required": ["name", "module", "service", "repository"]
+}

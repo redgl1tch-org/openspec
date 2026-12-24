@@ -10,6 +10,7 @@ Read when this change creates or extends an ORM entity, MikroORM repository or p
 - Fulfill repository contracts through explicit `toDomain` and `toPersistence` mappers.
 - Never expose ORM types inward.
 - Translate recognized constraint failures to module errors. Unknown outages stay technical failures.
+- Create ORM entities, mappers and MikroORM repositories with nest-orm-entity, nest-mapper and nest-mikro-orm-repository.
 
 ## Dependencies
 

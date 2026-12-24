@@ -9,6 +9,7 @@ Read when this change creates or extends `<module>.module.ts`.
 - Build plain use cases with `useFactory` and `inject`.
 - Export only public providers consistent with `index.ts`.
 - Do not export MikroORM repositories or ORM entities.
+- `<module>.module.ts` is created by `nest-module` and updated when a command, query, controller, ORM entity or MikroORM repository is generated.
 
 ## Dependencies
 

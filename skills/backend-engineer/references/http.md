@@ -11,6 +11,7 @@ Read when this change creates or extends a controller, DTO or OpenAPI operation 
 - Put `@ApiTags('<module>')` on the controller class. The tag is the kebab-case folder name under `modules/<module>/`. Each controller declares exactly one module tag.
 - Never export DTO classes to the frontend.
 - Map a failed `Result` to the documented HTTP response. Do not put HTTP codes in the use case.
+- Create controllers and DTOs with nest-controller. nest-errors writes map<Module>Failure.
 
 ## Dependencies
 

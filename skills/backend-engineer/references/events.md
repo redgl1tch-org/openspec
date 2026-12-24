@@ -21,6 +21,7 @@ If this change needs events and the workspace has no broker, plan Redis with the
 ## Consumers
 
 - Consumers live in the consuming service's infrastructure. They invoke a use case. They do not import the producer's repositories or persistence.
+- Create payloads, publishers and consumers with nest-event, nest-event-publisher and nest-event-consumer. Broker setup stays on this card.
 
 ## Impact and verification
 

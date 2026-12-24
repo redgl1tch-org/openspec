@@ -75,3 +75,26 @@ microservices/<service-name>/src/
 ## Verification
 
 - Prove repository queries, constraints, migrations and rollback with Testcontainers and real PostgreSQL. Do not treat an in-memory fake as integration evidence.
+
+## Scaffolding
+
+Create a feature module with nest-module. It registers the module on app.module.ts when that file exists.
+
+Use only these commands. Pass `--service=<service>` and `--no-interactive`. If the artifact already exists, reuse it.
+
+```sh
+pnpm nx g @nx-clean-architecture/plugin:nest-module <module> --service=<service> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-errors --module=<module> --service=<service> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-entity <entity> --module=<module> --service=<service> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-value-object <value-object> --module=<module> --service=<service> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-repository <entity> --module=<module> --service=<service> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-command <use-case> --module=<module> --service=<service> --repository=<entity> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-query <use-case> --module=<module> --service=<service> --repository=<entity> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-controller <use-case> --module=<module> --service=<service> --use-case=<use-case> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-orm-entity <entity> --module=<module> --service=<service> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-mapper <entity> --module=<module> --service=<service> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-mikro-orm-repository <entity> --module=<module> --service=<service> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-event <event> --service=<service> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-event-publisher <event> --module=<module> --service=<service> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-event-consumer <event> --module=<module> --service=<service> --use-case=<use-case> --no-interactive
+```

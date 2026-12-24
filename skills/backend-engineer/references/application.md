@@ -9,6 +9,7 @@ Read when this change creates or extends a backend command or query.
 - Inject repository contracts by constructor into a plain TypeScript class.
 - Return `Promise<Result<…>>`. No NestJS decorators, containers, concrete repositories, HTTP or ORM.
 - The Nest module builds the use case with `useFactory` and `inject`.
+- Create commands and queries with nest-command and nest-query.
 
 ## Dependencies
 
