@@ -222,7 +222,7 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
   );
   assert.match(commands, /^gum /m);
   assert.doesNotMatch(commands, /pnpx create-nx-workspace/);
-  assert.match(commands, /pnpm add -D https:\/\/github\.com\/redgl1tch-org\/openspec\/releases\/download\/nx-plugin-v0\.1\.0\/nx-clean-architecture-plugin-0\.1\.0\.tgz/);
+  assert.match(commands, /pnpm add -D https:\/\/github\.com\/redgl1tch-org\/openspec\/releases\/download\/nx-plugin-v0\.0\.0-beta\/nx-clean-architecture-plugin-0\.0\.0-beta\.tgz/);
   assert.match(result.stdout, /nx-clean-architecture/);
   assert.match(result.stdout, /OpenSpec install complete/);
   assert.doesNotMatch(result.stdout, /Schema commands are experimental/);
