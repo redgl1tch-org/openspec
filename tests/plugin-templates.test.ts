@@ -37,8 +37,8 @@ test('renderTemplate throws when the template is missing', () => {
 });
 
 test('generatorTemplate resolves files next to the generator module', () => {
-  const url = new URL('../plugins/nx-clean-architecture/src/generators/nest-entity/generator.ts', import.meta.url).href;
-  assert.match(generatorTemplate(url, 'entity.ts'), /generators\/nest-entity\/files\/entity\.ts$/);
+  const url = new URL('../plugins/nx-clean-architecture/src/generators/nest/nest-entity/generator.ts', import.meta.url).href;
+  assert.match(generatorTemplate(url, 'entity.ts'), /generators\/nest\/nest-entity\/files\/entity\.ts$/);
 });
 
 test('libTemplate resolves src/lib/templates', () => {

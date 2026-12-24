@@ -6,9 +6,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { assertProjectDoesNotExist, pinAngularCompatibleVitest } from '../plugins/nx-clean-architecture/src/lib/project.ts';
 import { applyAngularApplicationRepairs, applyAngularLocalize } from '../plugins/nx-clean-architecture/src/lib/angular-application.ts';
-import angularApplicationGenerator from '../plugins/nx-clean-architecture/src/generators/angular-application/generator.ts';
+import angularApplicationGenerator from '../plugins/nx-clean-architecture/src/generators/angular/angular-application/generator.ts';
 import { applyNestServiceRepairs } from '../plugins/nx-clean-architecture/src/lib/nest-service.ts';
-import nestServiceGenerator from '../plugins/nx-clean-architecture/src/generators/nest-service/generator.ts';
+import nestServiceGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-service/generator.ts';
 import { applyUiLibraryRepairs } from '../plugins/nx-clean-architecture/src/lib/ui-library.ts';
 import { writeApiClientProject } from '../plugins/nx-clean-architecture/src/lib/api-client.ts';
 import { writeDocsProject } from '../plugins/nx-clean-architecture/src/lib/docs.ts';
@@ -186,7 +186,8 @@ test('plugin generators load under Node native TypeScript stripping', () => {
     'nest-event-publisher',
     'nest-event-consumer',
   ]) {
-    const generator = pathToFileURL(join(plugin, 'src/generators', name, 'generator.ts')).href;
+    const group = name.startsWith('angular-') ? 'angular' : name.startsWith('nest-') ? 'nest' : undefined;
+    const generator = pathToFileURL(join(plugin, 'src/generators', ...(group ? [group] : []), name, 'generator.ts')).href;
     const result = spawnSync(
       process.execPath,
       [

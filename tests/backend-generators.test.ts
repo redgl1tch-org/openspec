@@ -21,7 +21,7 @@ test('appModulePath prefers src/app/app.module.ts when that nested file exists',
   assert.equal(appModulePath(tree, 'customers'), 'microservices/customers/src/app/app.module.ts');
 });
 
-import nestModuleGenerator from '../plugins/nx-clean-architecture/src/generators/nest-module/generator.ts';
+import nestModuleGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-module/generator.ts';
 
 function seedService(tree: ReturnType<typeof createTreeWithEmptyWorkspace>) {
   tree.write('microservices/customers/project.json', '{ "name": "customers", "root": "microservices/customers" }\n');
@@ -59,10 +59,10 @@ test('nest-module throws when the module already exists', async () => {
   await assert.rejects(() => nestModuleGenerator(tree, { name: 'customers', service: 'customers' }), /already exists/);
 });
 
-import nestEntityGenerator from '../plugins/nx-clean-architecture/src/generators/nest-entity/generator.ts';
-import nestValueObjectGenerator from '../plugins/nx-clean-architecture/src/generators/nest-value-object/generator.ts';
-import nestErrorsGenerator from '../plugins/nx-clean-architecture/src/generators/nest-errors/generator.ts';
-import nestRepositoryGenerator from '../plugins/nx-clean-architecture/src/generators/nest-repository/generator.ts';
+import nestEntityGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-entity/generator.ts';
+import nestValueObjectGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-value-object/generator.ts';
+import nestErrorsGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-errors/generator.ts';
+import nestRepositoryGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-repository/generator.ts';
 
 function seedResult(tree: ReturnType<typeof createTreeWithEmptyWorkspace>) {
   tree.write('packages/shared/arch/package.json', '{ "name": "@smoke/arch" }\n');
@@ -128,8 +128,8 @@ test('nest-repository writes findById and save', async () => {
   assert.match(source, /@smoke\/arch/);
 });
 
-import nestCommandGenerator from '../plugins/nx-clean-architecture/src/generators/nest-command/generator.ts';
-import nestQueryGenerator from '../plugins/nx-clean-architecture/src/generators/nest-query/generator.ts';
+import nestCommandGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-command/generator.ts';
+import nestQueryGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-query/generator.ts';
 
 async function seedDomain(tree: ReturnType<typeof createTreeWithEmptyWorkspace>) {
   await seedModule(tree);
@@ -190,7 +190,7 @@ test('nest-query writes a qry file', async () => {
   );
 });
 
-import nestControllerGenerator from '../plugins/nx-clean-architecture/src/generators/nest-controller/generator.ts';
+import nestControllerGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-controller/generator.ts';
 
 test('nest-controller requires the use case and failure mapper', async () => {
   const tree = createTreeWithEmptyWorkspace();
@@ -242,9 +242,9 @@ test('nest-controller writes ApiTags, DTOs and registers the controller', async 
   );
 });
 
-import nestOrmEntityGenerator from '../plugins/nx-clean-architecture/src/generators/nest-orm-entity/generator.ts';
-import nestMapperGenerator from '../plugins/nx-clean-architecture/src/generators/nest-mapper/generator.ts';
-import nestMikroOrmRepositoryGenerator from '../plugins/nx-clean-architecture/src/generators/nest-mikro-orm-repository/generator.ts';
+import nestOrmEntityGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-orm-entity/generator.ts';
+import nestMapperGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-mapper/generator.ts';
+import nestMikroOrmRepositoryGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-mikro-orm-repository/generator.ts';
 
 test('nest-orm-entity requires the domain entity and uses legacy decorators', async () => {
   const tree = createTreeWithEmptyWorkspace();
@@ -289,9 +289,9 @@ test('nest-mikro-orm-repository extends the abstract repository and binds the pr
   assert.match(moduleFile, /MikroOrmModule.forFeature/);
 });
 
-import nestEventGenerator from '../plugins/nx-clean-architecture/src/generators/nest-event/generator.ts';
-import nestEventPublisherGenerator from '../plugins/nx-clean-architecture/src/generators/nest-event-publisher/generator.ts';
-import nestEventConsumerGenerator from '../plugins/nx-clean-architecture/src/generators/nest-event-consumer/generator.ts';
+import nestEventGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-event/generator.ts';
+import nestEventPublisherGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-event-publisher/generator.ts';
+import nestEventConsumerGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-event-consumer/generator.ts';
 
 test('nest-event writes a versioned payload without a module', async () => {
   const tree = createTreeWithEmptyWorkspace();

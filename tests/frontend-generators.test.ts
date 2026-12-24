@@ -58,10 +58,10 @@ test('assertClientExists throws when the api-client package is missing', () => {
   assert.throws(() => assertClientExists(tree, 'customers'), /api-client/);
 });
 
-import angularModuleGenerator from '../plugins/nx-clean-architecture/src/generators/angular-module/generator.ts';
-import angularErrorsGenerator from '../plugins/nx-clean-architecture/src/generators/angular-errors/generator.ts';
-import angularModelGenerator from '../plugins/nx-clean-architecture/src/generators/angular-model/generator.ts';
-import angularRepositoryGenerator from '../plugins/nx-clean-architecture/src/generators/angular-repository/generator.ts';
+import angularModuleGenerator from '../plugins/nx-clean-architecture/src/generators/angular/angular-module/generator.ts';
+import angularErrorsGenerator from '../plugins/nx-clean-architecture/src/generators/angular/angular-errors/generator.ts';
+import angularModelGenerator from '../plugins/nx-clean-architecture/src/generators/angular/angular-model/generator.ts';
+import angularRepositoryGenerator from '../plugins/nx-clean-architecture/src/generators/angular/angular-repository/generator.ts';
 
 function seedApp(tree: ReturnType<typeof createTreeWithEmptyWorkspace>) {
   tree.write('apps/portal/project.json', '{ "name": "portal", "root": "apps/portal" }\n');
@@ -143,8 +143,8 @@ test('angular-repository writes an abstract CustomerRepository', async () => {
   assert.match(source, /@smoke\/arch/);
 });
 
-import angularCommandGenerator from '../plugins/nx-clean-architecture/src/generators/angular-command/generator.ts';
-import angularQueryGenerator from '../plugins/nx-clean-architecture/src/generators/angular-query/generator.ts';
+import angularCommandGenerator from '../plugins/nx-clean-architecture/src/generators/angular/angular-command/generator.ts';
+import angularQueryGenerator from '../plugins/nx-clean-architecture/src/generators/angular/angular-query/generator.ts';
 
 async function seedDomain(tree: ReturnType<typeof createTreeWithEmptyWorkspace>) {
   seedApp(tree);
@@ -207,8 +207,8 @@ test('angular-query writes a qry file', async () => {
   );
 });
 
-import angularMapperGenerator from '../plugins/nx-clean-architecture/src/generators/angular-mapper/generator.ts';
-import angularHttpRepositoryGenerator from '../plugins/nx-clean-architecture/src/generators/angular-http-repository/generator.ts';
+import angularMapperGenerator from '../plugins/nx-clean-architecture/src/generators/angular/angular-mapper/generator.ts';
+import angularHttpRepositoryGenerator from '../plugins/nx-clean-architecture/src/generators/angular/angular-http-repository/generator.ts';
 
 test('angular-mapper writes toDomain and toDto placeholders', async () => {
   const tree = createTreeWithEmptyWorkspace();
@@ -259,7 +259,7 @@ test('angular-http-repository extends the abstract repository and binds the prov
   );
 });
 
-import angularFacadeGenerator from '../plugins/nx-clean-architecture/src/generators/angular-facade/generator.ts';
+import angularFacadeGenerator from '../plugins/nx-clean-architecture/src/generators/angular/angular-facade/generator.ts';
 
 test('angular-facade writes readonly status and injects existing use cases', async () => {
   const tree = createTreeWithEmptyWorkspace();
@@ -295,8 +295,8 @@ test('a later command updates an existing facade', async () => {
   );
 });
 
-import angularPageGenerator from '../plugins/nx-clean-architecture/src/generators/angular-page/generator.ts';
-import angularUiComponentGenerator from '../plugins/nx-clean-architecture/src/generators/angular-ui-component/generator.ts';
+import angularPageGenerator from '../plugins/nx-clean-architecture/src/generators/angular/angular-page/generator.ts';
+import angularUiComponentGenerator from '../plugins/nx-clean-architecture/src/generators/angular/angular-ui-component/generator.ts';
 
 function seedUi(tree: ReturnType<typeof createTreeWithEmptyWorkspace>) {
   tree.write('packages/frontend/design-system/project.json', '{ "name": "design-system" }\n');
