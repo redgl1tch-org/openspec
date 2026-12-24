@@ -204,14 +204,8 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
   for (const name of ['frontend-engineer', 'backend-engineer', 'workspace-engineer', 'art-director']) {
     assert.equal(existsSync(join(root, `.agents/skills/${name}/SKILL.md`)), true);
   }
-  assert.equal(existsSync(join(root, 'tools/nx-clean-architecture/package.json')), true);
-  assert.equal(
-    JSON.parse(readFileSync(join(root, 'tools/nx-clean-architecture/package.json'), 'utf8')).name,
-    '@nx-clean-architecture/plugin'
-  );
-  assert.equal(existsSync(join(root, 'tools/nx-clean-architecture/src/generators/nest/nest-entity/files/entity.ts')), true);
-  assert.equal(existsSync(join(root, 'tools/nx-clean-architecture/src/lib/templates/frontend/facade.ts')), true);
-  assert.equal(existsSync(join(root, 'tools/nx-clean-architecture/.nxignore')), true);
+  assert.equal(existsSync(join(root, 'tools/nx-clean-architecture')), false);
+  assert.equal(existsSync(join(root, 'pnpm-workspace.yaml')), false);
 
   const commands = readFileSync(log, 'utf8');
   assert.match(
@@ -228,6 +222,7 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
   );
   assert.match(commands, /^gum /m);
   assert.doesNotMatch(commands, /pnpx create-nx-workspace/);
+  assert.match(commands, /pnpm add -D https:\/\/github\.com\/redgl1tch-org\/openspec\/releases\/download\/nx-plugin-v0\.1\.0\/nx-clean-architecture-plugin-0\.1\.0\.tgz/);
   assert.match(result.stdout, /nx-clean-architecture/);
   assert.match(result.stdout, /OpenSpec install complete/);
   assert.doesNotMatch(result.stdout, /Schema commands are experimental/);
@@ -280,14 +275,7 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
   for (const name of ['frontend-engineer', 'backend-engineer', 'workspace-engineer', 'art-director']) {
     assert.equal(existsSync(join(created, `.agents/skills/${name}/SKILL.md`)), true);
   }
-  assert.equal(existsSync(join(created, 'tools/nx-clean-architecture/package.json')), true);
-  assert.equal(
-    JSON.parse(readFileSync(join(created, 'tools/nx-clean-architecture/package.json'), 'utf8')).name,
-    '@nx-clean-architecture/plugin'
-  );
-  assert.equal(existsSync(join(created, 'tools/nx-clean-architecture/src/generators/nest/nest-entity/files/entity.ts')), true);
-  assert.equal(existsSync(join(created, 'tools/nx-clean-architecture/src/lib/templates/frontend/facade.ts')), true);
-  assert.equal(existsSync(join(created, 'tools/nx-clean-architecture/.nxignore')), true);
+  assert.equal(existsSync(join(created, 'tools/nx-clean-architecture')), false);
   assert.equal(existsSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml')), false);
   assert.match(
     readFileSync(log, 'utf8'),

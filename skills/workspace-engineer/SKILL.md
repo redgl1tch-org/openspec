@@ -11,7 +11,7 @@ Consult this skill during planning and apply when the work owns Nx workspace str
 
 - Use the stack from project context. A missing plugin or project is work to plan.
 - Create workspace projects only with `pnpm nx g @nx-clean-architecture/plugin:<generator> --no-interactive`.
-- If `tools/nx-clean-architecture/package.json` is missing, report that path and pause. Do not call `@nx/angular:application`, `@nx/nest:application` or other official project generators for these types.
+- If `@nx-clean-architecture/plugin` is unavailable, report the missing dependency and pause. Do not call `@nx/angular:application`, `@nx/nest:application` or other official project generators for these types.
 - Reuse `packages/shared/arch` or another Result package. Do not create `packages/shared/result`.
 - Keep `docs/` as the Zensical project. Do not create `packages/docs`.
 - One owner for lockfiles, root manifests, public package indexes and `docs/` project config.

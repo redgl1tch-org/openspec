@@ -4,6 +4,8 @@ set -euo pipefail
 SCHEMAS_REPO="${OPENSPEC_SCHEMAS_REPO:-https://github.com/redgl1tch-org/openspec}"
 SCHEMAS_REF="${OPENSPEC_SCHEMAS_REF:-main}"
 NX_SCHEMA="nx-clean-architecture"
+NX_PLUGIN_VERSION="${OPENSPEC_NX_PLUGIN_VERSION:-0.1.0}"
+NX_PLUGIN_REPOSITORY="${OPENSPEC_NX_PLUGIN_REPOSITORY:-redgl1tch-org/openspec}"
 WORKDIR=""
 GUM_WORKDIR=""
 SCHEMA_ROOT=""
@@ -376,21 +378,8 @@ copy_engineer_skills() {
 copy_plugin() {
   [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]] || return 0
   local source="${SCHEMA_ROOT}/plugins/nx-clean-architecture"
-  local target="tools/nx-clean-architecture"
   [[ -f "${source}/package.json" ]] || die "Missing plugins/nx-clean-architecture/package.json in the schema source"
-  mkdir -p tools
-  rm -rf "${target}"
-  run_step "Installing nx-clean-architecture plugin..." cp -R "${source}" "${target}"
-
-  if [[ -f pnpm-workspace.yaml ]]; then
-    if ! grep -Eq '^packages:' pnpm-workspace.yaml; then
-      printf '\npackages:\n  - tools/*\n' >> pnpm-workspace.yaml
-    elif ! grep -Fq 'tools/*' pnpm-workspace.yaml; then
-      printf '  - tools/*\n' >> pnpm-workspace.yaml
-    fi
-  else
-    printf 'packages:\n  - tools/*\n' > pnpm-workspace.yaml
-  fi
+  local package_url="${OPENSPEC_NX_PLUGIN_URL:-https://github.com/${NX_PLUGIN_REPOSITORY}/releases/download/nx-plugin-v${NX_PLUGIN_VERSION}/nx-clean-architecture-plugin-${NX_PLUGIN_VERSION}.tgz}"
 
   if have pnpm; then
     local nx_version=""
@@ -399,12 +388,12 @@ copy_plugin() {
     fi
     if [[ -n "${nx_version}" ]]; then
       run_step "Linking nx-clean-architecture plugin..." \
-        pnpm add -D "@nx-clean-architecture/plugin@workspace:*" \
+        pnpm add -D "${package_url}" \
           "@nx/devkit@${nx_version}" "@nx/js@${nx_version}" \
           "@nx/angular@${nx_version}" "@nx/nest@${nx_version}"
     else
       run_step "Linking nx-clean-architecture plugin..." \
-        pnpm add -D "@nx-clean-architecture/plugin@workspace:*"
+        pnpm add -D "${package_url}"
     fi
   fi
 }

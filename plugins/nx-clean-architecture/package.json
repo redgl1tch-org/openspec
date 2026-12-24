@@ -1,9 +1,17 @@
 {
   "name": "@nx-clean-architecture/plugin",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
   "generators": "./generators.json",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/redgl1tch-org/openspec.git",
+    "directory": "plugins/nx-clean-architecture"
+  },
+  "files": [
+    "generators.json",
+    "src"
+  ],
   "dependencies": {
     "ejs": "5.0.1"
   }

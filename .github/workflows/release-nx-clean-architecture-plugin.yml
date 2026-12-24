@@ -1,0 +1,45 @@
+name: release nx-clean-architecture plugin
+
+on:
+  push:
+    tags:
+      - 'nx-plugin-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: package and release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Read and validate package version
+        id: package
+        shell: bash
+        run: |
+          version="$(node -p "require('./plugins/nx-clean-architecture/package.json').version")"
+          expected_tag="nx-plugin-v${version}"
+          [[ "${GITHUB_REF_NAME}" == "${expected_tag}" ]] || {
+            echo "Tag ${GITHUB_REF_NAME} must match package version ${version}" >&2
+            exit 1
+          }
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+
+      - name: Create package tarball
+        working-directory: plugins/nx-clean-architecture
+        run: npm pack --pack-destination "${RUNNER_TEMP}"
+
+      - name: Publish GitHub release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          name: '@nx-clean-architecture/plugin v${{ steps.package.outputs.version }}'
+          files: ${{ runner.temp }}/nx-clean-architecture-plugin-${{ steps.package.outputs.version }}.tgz
+          generate_release_notes: true

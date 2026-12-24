@@ -25,6 +25,8 @@ test('generators create usable workspace projects', { timeout: 600_000 }, t => {
 
   const root = mkdtempSync(join(tmpdir(), 'openspec-generators-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
+  run('pnpm', ['pack', '--pack-destination', root], join(repo, 'plugins/nx-clean-architecture'));
+  const pluginPackage = join(root, 'nx-clean-architecture-plugin-0.1.0.tgz');
 
   run(
     'pnpm',
@@ -46,6 +48,7 @@ test('generators create usable workspace projects', { timeout: 600_000 }, t => {
     OPENSPEC_SCHEMAS_SOURCE: repo,
     OPENSPEC_YES: '1',
     OPENSPEC_SKIP_CLI_UPDATE: '1',
+    OPENSPEC_NX_PLUGIN_URL: pluginPackage,
     OPENSPEC_TELEMETRY: '0',
   });
 
