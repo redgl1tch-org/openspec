@@ -8,8 +8,9 @@ import {
   moduleRoot,
   resolveResultImport,
 } from '../../lib/frontend.js';
-import { addProvider, ensureProvideImport } from '../../lib/frontend-wiring.js';
-import { classify, moduleErrorType, unimplemented } from '../../lib/names.js';
+import { addProvider, ensureProvideImport, frontendSnippet } from '../../lib/frontend-wiring.js';
+import { classify, moduleErrorType } from '../../lib/names.js';
+import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { AngularHttpRepositoryGeneratorSchema } from './schema.js';
 
 export default async function angularHttpRepositoryGenerator(
@@ -32,37 +33,40 @@ export default async function angularHttpRepositoryGenerator(
   const path = joinPathFragments(root, 'infrastructure/http', `${schema.name}.http-repository.ts`);
   assertFileDoesNotExist(tree, path);
   const model = classify(schema.name);
-  const resultImport = resolveResultImport(tree);
   tree.write(
     path,
-    `import { inject } from '@angular/core';
-import type { Result } from '${resultImport}';
-import * as generatedClient from '${clientImport(schema.client)}';
-import { ${model}Repository } from '../../domain/${schema.name}.repository';
-import type { ${model} } from '../../domain/${schema.name}.model';
-import type { ${moduleErrorType(schema.module)} } from '../../domain/${schema.module}.errors';
-import { toDomain, toDto } from './${schema.name}.mapper';
-
-void generatedClient;
-void toDomain;
-void toDto;
-
-export class ${model}HttpRepository extends ${model}Repository {
-  private readonly api = inject(Object);
-
-  async findById(_id: string): Promise<Result<${model}, ${moduleErrorType(schema.module)}>> {
-    ${unimplemented(`${model}HttpRepository.findById`)}
-  }
-}
-`
+    renderTemplate(generatorTemplate(import.meta.url, 'http-repository.ts'), {
+      resultImport: resolveResultImport(tree),
+      clientImport: clientImport(schema.client),
+      model,
+      name: schema.name,
+      errorType: moduleErrorType(schema.module),
+      moduleName: schema.module,
+    })
   );
-  ensureProvideImport(tree, schema.app, schema.module, `import { ${model}Repository } from './domain/${schema.name}.repository';`);
   ensureProvideImport(
     tree,
     schema.app,
     schema.module,
-    `import { ${model}HttpRepository } from './infrastructure/http/${schema.name}.http-repository';`
+    frontendSnippet('named-import.ts', { symbol: `${model}Repository`, from: `./domain/${schema.name}.repository` })
   );
-  addProvider(tree, schema.app, schema.module, `{ provide: ${model}Repository, useClass: ${model}HttpRepository }`);
+  ensureProvideImport(
+    tree,
+    schema.app,
+    schema.module,
+    frontendSnippet('named-import.ts', {
+      symbol: `${model}HttpRepository`,
+      from: `./infrastructure/http/${schema.name}.http-repository`,
+    })
+  );
+  addProvider(
+    tree,
+    schema.app,
+    schema.module,
+    frontendSnippet('http-repository.provider.ts', {
+      repositoryClass: `${model}Repository`,
+      httpRepositoryClass: `${model}HttpRepository`,
+    })
+  );
   await formatFiles(tree);
 }

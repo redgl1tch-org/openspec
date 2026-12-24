@@ -2,20 +2,24 @@ import { joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { camel, classify } from './names.js';
 import { appRoot, moduleRoot } from './frontend.js';
+import { libTemplate, renderTemplate } from './render-template.js';
+
+function snippet(relativePath: string, data: Record<string, unknown> = {}): string {
+  return renderTemplate(libTemplate(relativePath), data).replace(/\n$/, '');
+}
+
+export function frontendSnippet(relativePath: string, data: Record<string, unknown> = {}): string {
+  return snippet(`frontend/${relativePath}`, data);
+}
 
 export function writeModuleShell(tree: Tree, app: string, moduleName: string): void {
   const root = moduleRoot(app, moduleName);
   const symbol = classify(moduleName);
   tree.write(
     joinPathFragments(root, `provide-${moduleName}.ts`),
-    `import { makeEnvironmentProviders } from '@angular/core';
-
-export function provide${symbol}() {
-  return makeEnvironmentProviders([]);
-}
-`
+    renderTemplate(libTemplate('frontend/provide-module.ts'), { symbol })
   );
-  tree.write(joinPathFragments(root, 'index.ts'), `export { provide${symbol} } from './provide-${moduleName}';\n`);
+  tree.write(joinPathFragments(root, 'index.ts'), renderTemplate(libTemplate('frontend/index.ts'), { symbol, moduleName }));
 }
 
 export function exportFromIndex(tree: Tree, app: string, moduleName: string, statement: string): void {
@@ -54,13 +58,22 @@ export function wireUseCase(
   const className = `${classify(options.name)}${options.kind === 'cmd' ? 'Command' : 'Query'}`;
   const repo = `${classify(options.repository)}Repository`;
   const folder = `./application/${options.name}/${options.name}.${options.kind}`;
-  ensureProvideImport(tree, options.app, options.moduleName, `import { ${className} } from '${folder}';`);
-  ensureProvideImport(tree, options.app, options.moduleName, `import { ${repo} } from './domain/${options.repository}.repository';`);
+  ensureProvideImport(tree, options.app, options.moduleName, frontendSnippet('named-import.ts', { symbol: className, from: folder }));
+  ensureProvideImport(
+    tree,
+    options.app,
+    options.moduleName,
+    frontendSnippet('named-import.ts', { symbol: repo, from: `./domain/${options.repository}.repository` })
+  );
   addProvider(
     tree,
     options.app,
     options.moduleName,
-    `{ provide: ${className}, useFactory: (${camel(options.repository)}s: ${repo}) => new ${className}(${camel(options.repository)}s), deps: [${repo}] }`
+    frontendSnippet('use-case.provider.ts', {
+      className,
+      repositoryCamel: camel(options.repository),
+      repositoryClass: repo,
+    })
   );
 }
 
@@ -82,37 +95,15 @@ export function listUseCases(tree: Tree, app: string, moduleName: string): Array
 }
 
 export function renderFacade(moduleName: string, useCases: Array<{ name: string; kind: 'cmd' | 'qry' }>): string {
-  const facade = `${classify(moduleName)}Facade`;
-  const imports = useCases
-    .map(useCase => {
-      const className = `${classify(useCase.name)}${useCase.kind === 'cmd' ? 'Command' : 'Query'}`;
-      return `import { ${className} } from '../../application/${useCase.name}/${useCase.name}.${useCase.kind}';`;
-    })
-    .join('\n');
-  const fields = useCases
-    .map(useCase => {
-      const className = `${classify(useCase.name)}${useCase.kind === 'cmd' ? 'Command' : 'Query'}`;
-      return `  private readonly ${camel(useCase.name)} = inject(${className});`;
-    })
-    .join('\n');
-  const actions = useCases
-    .map(
-      useCase =>
-        `  async ${camel(useCase.name)}(): Promise<void> {\n    throw new Error('${facade}.${camel(useCase.name)} is not implemented');\n  }`
-    )
-    .join('\n\n');
-  return `import { inject, Injectable, signal } from '@angular/core';
-${imports}
-
-@Injectable()
-export class ${facade} {
-  private readonly statusState = signal<'idle' | 'loading' | 'success' | 'empty' | 'error'>('idle');
-  readonly status = this.statusState.asReadonly();
-${fields}
-
-${actions}
-}
-`;
+  return renderTemplate(libTemplate('frontend/facade.ts'), {
+    facade: `${classify(moduleName)}Facade`,
+    useCases: useCases.map(useCase => ({
+      name: useCase.name,
+      kind: useCase.kind,
+      className: `${classify(useCase.name)}${useCase.kind === 'cmd' ? 'Command' : 'Query'}`,
+      property: camel(useCase.name),
+    })),
+  });
 }
 
 export function wireUseCaseIntoFacade(
@@ -138,12 +129,15 @@ export function addAppRoute(tree: Tree, app: string, page: string, moduleName?: 
   if (current.includes(`path: '${page}'`)) {
     throw new Error(`Route ${page} already exists`);
   }
-  const load = `loadComponent: () => import('./pages/${page}/${page}.page').then(m => m.${classify(page)}Page)`;
-  const providers = moduleName ? `, providers: [provide${classify(moduleName)}()]` : '';
-  const route = `{ path: '${page}', ${load}${providers} }`;
+  const route = frontendSnippet('route.ts', {
+    page,
+    pageClass: `${classify(page)}Page`,
+    moduleName: moduleName ?? '',
+    moduleSymbol: moduleName ? classify(moduleName) : '',
+  });
   let next = current;
   if (moduleName) {
-    next = `import { provide${classify(moduleName)} } from './modules/${moduleName}';\n${next}`;
+    next = `${frontendSnippet('route-provide-import.ts', { moduleSymbol: classify(moduleName), moduleName })}\n${next}`;
   }
   if (next.includes('export const appRoutes = [];') || next.includes('export const appRoutes: Route[] = [];')) {
     next = next.replace(/export const appRoutes(?:: Route\[\])? = \[\];/, `export const appRoutes = [\n  ${route},\n];`);
@@ -152,4 +146,3 @@ export function addAppRoute(tree: Tree, app: string, page: string, moduleName?: 
   }
   tree.write(path, next);
 }
-

@@ -3,6 +3,7 @@ import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot } from '../../lib/backend.js';
 import { assertFileDoesNotExist, resolveResultImport } from '../../lib/frontend.js';
 import { classify, moduleErrorType } from '../../lib/names.js';
+import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { NestRepositoryGeneratorSchema } from './schema.js';
 
 export default async function nestRepositoryGenerator(tree: Tree, schema: NestRepositoryGeneratorSchema) {
@@ -19,18 +20,15 @@ export default async function nestRepositoryGenerator(tree: Tree, schema: NestRe
   const resultImport = resolveResultImport(tree);
   const path = joinPathFragments(root, 'domain', `${schema.name}.repository.ts`);
   assertFileDoesNotExist(tree, path);
-  const entity = classify(schema.name);
   tree.write(
     path,
-    `import type { Result } from '${resultImport}';
-import type { ${entity} } from './${schema.name}';
-import type { ${moduleErrorType(schema.module)} } from './${schema.module}.errors';
-
-export abstract class ${entity}Repository {
-  abstract findById(id: string): Promise<Result<${entity}, ${moduleErrorType(schema.module)}>>;
-  abstract save(entity: ${entity}): Promise<Result<${entity}, ${moduleErrorType(schema.module)}>>;
-}
-`
+    renderTemplate(generatorTemplate(import.meta.url, 'repository.ts'), {
+      resultImport,
+      entity: classify(schema.name),
+      name: schema.name,
+      errorType: moduleErrorType(schema.module),
+      moduleName: schema.module,
+    })
   );
   await formatFiles(tree);
 }

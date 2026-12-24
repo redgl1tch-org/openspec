@@ -2,23 +2,23 @@ import { joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { camel, classify } from './names.js';
 import { appModulePath, nestModuleRoot } from './backend.js';
+import { libTemplate, renderTemplate } from './render-template.js';
+
+export function backendSnippet(relativePath: string, data: Record<string, unknown> = {}): string {
+  return renderTemplate(libTemplate(`backend/${relativePath}`), data).replace(/\n$/, '');
+}
 
 export function writeNestModuleShell(tree: Tree, service: string, moduleName: string): void {
   const root = nestModuleRoot(service, moduleName);
   const symbol = `${classify(moduleName)}Module`;
   tree.write(
     joinPathFragments(root, `${moduleName}.module.ts`),
-    `import { Module } from '@nestjs/common';
-
-@Module({
-  imports: [],
-  controllers: [],
-  providers: [],
-})
-export class ${symbol} {}
-`
+    renderTemplate(libTemplate('backend/module.ts'), { symbol })
   );
-  tree.write(joinPathFragments(root, 'index.ts'), `export { ${symbol} } from './${moduleName}.module';\n`);
+  tree.write(
+    joinPathFragments(root, 'index.ts'),
+    renderTemplate(libTemplate('backend/index.ts'), { symbol, moduleName })
+  );
 }
 
 export function exportFromNestIndex(tree: Tree, service: string, moduleName: string, statement: string): void {
@@ -55,7 +55,7 @@ export function registerNestModule(tree: Tree, service: string, moduleName: stri
   const nested = path.endsWith('src/app/app.module.ts');
   const from = nested ? `../modules/${moduleName}` : `./modules/${moduleName}`;
   let current = tree.read(path, 'utf8') ?? '';
-  current = addNamedImport(current, `import { ${symbol} } from '${from}';`);
+  current = addNamedImport(current, backendSnippet('app-module-import.ts', { symbol, from }));
   tree.write(path, addToArray(current, 'imports', symbol));
 }
 
@@ -101,18 +101,27 @@ export function wireNestUseCase(
   const className = `${classify(options.name)}${options.kind === 'cmd' ? 'Command' : 'Query'}`;
   const repo = `${classify(options.repository)}Repository`;
   const folder = `./application/${options.name}/${options.name}.${options.kind}`;
-  ensureModuleImport(tree, options.service, options.moduleName, `import { ${className} } from '${folder}';`);
   ensureModuleImport(
     tree,
     options.service,
     options.moduleName,
-    `import { ${repo} } from './domain/${options.repository}.repository';`
+    backendSnippet('named-import.ts', { symbol: className, from: folder })
+  );
+  ensureModuleImport(
+    tree,
+    options.service,
+    options.moduleName,
+    backendSnippet('named-import.ts', { symbol: repo, from: `./domain/${options.repository}.repository` })
   );
   addModuleProvider(
     tree,
     options.service,
     options.moduleName,
-    `{ provide: ${className}, useFactory: (${camel(options.repository)}s: ${repo}) => new ${className}(${camel(options.repository)}s), inject: [${repo}] }`
+    backendSnippet('use-case.provider.ts', {
+      className,
+      repositoryCamel: camel(options.repository),
+      repositoryClass: repo,
+    })
   );
 }
 

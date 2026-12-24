@@ -1,9 +1,15 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot } from '../../lib/backend.js';
-import { addModuleImportItem, addModuleProvider, ensureModuleImport } from '../../lib/backend-wiring.js';
+import {
+  addModuleImportItem,
+  addModuleProvider,
+  backendSnippet,
+  ensureModuleImport,
+} from '../../lib/backend-wiring.js';
 import { assertFileDoesNotExist, resolveResultImport } from '../../lib/frontend.js';
-import { classify, moduleErrorType, unimplemented } from '../../lib/names.js';
+import { classify, moduleErrorType } from '../../lib/names.js';
+import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { NestMikroOrmRepositoryGeneratorSchema } from './schema.js';
 
 export default async function nestMikroOrmRepositoryGenerator(
@@ -28,56 +34,56 @@ export default async function nestMikroOrmRepositoryGenerator(
   const entity = classify(schema.name);
   tree.write(
     path,
-    `import { EntityManager } from '@mikro-orm/postgresql';
-import type { Result } from '${resultImport}';
-import { ${entity} } from '../../domain/${schema.name}';
-import { ${entity}Repository } from '../../domain/${schema.name}.repository';
-import type { ${moduleErrorType(schema.module)} } from '../../domain/${schema.module}.errors';
-import { ${entity}OrmEntity } from './${schema.name}.orm-entity';
-import { toDomain, toPersistence } from './${schema.name}.mapper';
-
-void ${entity}OrmEntity;
-void toDomain;
-void toPersistence;
-
-export class ${entity}MikroOrmRepository extends ${entity}Repository {
-  constructor(private readonly em: EntityManager) {}
-
-  async findById(_id: string): Promise<Result<${entity}, ${moduleErrorType(schema.module)}>> {
-    ${unimplemented(`${entity}MikroOrmRepository.findById`)}
-  }
-
-  async save(_entity: ${entity}): Promise<Result<${entity}, ${moduleErrorType(schema.module)}>> {
-    ${unimplemented(`${entity}MikroOrmRepository.save`)}
-  }
-}
-`
-  );
-  ensureModuleImport(tree, schema.service, schema.module, `import { MikroOrmModule } from '@mikro-orm/nestjs';`);
-  ensureModuleImport(
-    tree,
-    schema.service,
-    schema.module,
-    `import { ${entity}Repository } from './domain/${schema.name}.repository';`
+    renderTemplate(generatorTemplate(import.meta.url, 'mikro-orm-repository.ts'), {
+      resultImport,
+      entity,
+      name: schema.name,
+      errorType: moduleErrorType(schema.module),
+      moduleName: schema.module,
+    })
   );
   ensureModuleImport(
     tree,
     schema.service,
     schema.module,
-    `import { ${entity}OrmEntity } from './infrastructure/persistence/${schema.name}.orm-entity';`
+    backendSnippet('named-import.ts', { symbol: 'MikroOrmModule', from: '@mikro-orm/nestjs' })
   );
   ensureModuleImport(
     tree,
     schema.service,
     schema.module,
-    `import { ${entity}MikroOrmRepository } from './infrastructure/persistence/${schema.name}.mikro-orm-repository';`
+    backendSnippet('named-import.ts', {
+      symbol: `${entity}Repository`,
+      from: `./domain/${schema.name}.repository`,
+    })
   );
-  addModuleImportItem(tree, schema.service, schema.module, `MikroOrmModule.forFeature([${entity}OrmEntity])`);
+  ensureModuleImport(
+    tree,
+    schema.service,
+    schema.module,
+    backendSnippet('named-import.ts', {
+      symbol: `${entity}OrmEntity`,
+      from: `./infrastructure/persistence/${schema.name}.orm-entity`,
+    })
+  );
+  ensureModuleImport(
+    tree,
+    schema.service,
+    schema.module,
+    backendSnippet('named-import.ts', {
+      symbol: `${entity}MikroOrmRepository`,
+      from: `./infrastructure/persistence/${schema.name}.mikro-orm-repository`,
+    })
+  );
+  addModuleImportItem(tree, schema.service, schema.module, backendSnippet('for-feature.ts', { entity }));
   addModuleProvider(
     tree,
     schema.service,
     schema.module,
-    `{ provide: ${entity}Repository, useClass: ${entity}MikroOrmRepository }`
+    backendSnippet('mikro-orm.provider.ts', {
+      repositoryClass: `${entity}Repository`,
+      mikroOrmRepositoryClass: `${entity}MikroOrmRepository`,
+    })
   );
   await formatFiles(tree);
 }

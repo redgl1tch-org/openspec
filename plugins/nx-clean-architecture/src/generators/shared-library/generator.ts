@@ -2,6 +2,7 @@ import { formatFiles } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { libraryGenerator } from '@nx/js';
 import { assertProjectDoesNotExist, pinAngularCompatibleVitest, tags } from '../../lib/project.js';
+import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { SharedLibraryGeneratorSchema } from './schema.js';
 
 export default async function sharedLibraryGenerator(tree: Tree, schema: SharedLibraryGeneratorSchema) {
@@ -18,7 +19,10 @@ export default async function sharedLibraryGenerator(tree: Tree, schema: SharedL
     linter: 'eslint',
   });
   if (!tree.exists(`packages/shared/${schema.name}/README.md`)) {
-    tree.write(`packages/shared/${schema.name}/README.md`, `# ${schema.name}\n`);
+    tree.write(
+      `packages/shared/${schema.name}/README.md`,
+      renderTemplate(generatorTemplate(import.meta.url, 'README.md'), { name: schema.name })
+    );
   }
   pinAngularCompatibleVitest(tree);
   await formatFiles(tree);

@@ -1,0 +1,2 @@
+# Template project configs are workspace output, not Nx projects.
+src/lib/templates

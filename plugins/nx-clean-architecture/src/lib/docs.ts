@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import type { Tree } from '@nx/devkit';
+import { libTemplate, renderTemplate } from './render-template.js';
 
 export function assertUvAvailable(): void {
   const result = spawnSync('uv', ['--version'], { encoding: 'utf8' });
@@ -9,42 +10,11 @@ export function assertUvAvailable(): void {
 }
 
 export function writeDocsProject(tree: Tree): void {
-  tree.write(
-    'docs/project.json',
-    JSON.stringify(
-      {
-        name: 'docs',
-        root: 'docs',
-        tags: ['platform:docs', 'type:docs', 'scope:shared'],
-        targets: {
-          serve: { executor: 'nx:run-commands', options: { command: 'uv run zensical serve', cwd: 'docs' } },
-          build: { executor: 'nx:run-commands', options: { command: 'uv run zensical build', cwd: 'docs' } },
-        },
-      },
-      null,
-      2
-    ) + '\n'
-  );
-  tree.write('docs/package.json', '{ "name": "docs", "private": true }\n');
-  tree.write('docs/pyproject.toml', '[project]\nname = "docs"\nversion = "0.0.0"\ndependencies = ["zensical"]\n');
-  tree.write(
-    'docs/zensical.toml',
-    `[project]
-docs_dir = "content"
-site_dir = "site"
-nav = [
-  { "Home" = "index.md" },
-  { "Workspace" = "workspace/index.md" },
-]
-`
-  );
-  tree.write(
-    'docs/content/index.md',
-    '# Workspace\n\n## Documentation\n\nReplace this stub with workspace facts after generation.\n'
-  );
-  tree.write(
-    'docs/content/workspace/index.md',
-    '# Workspace\n\n## Shared libraries\n\nReplace this stub with workspace facts after generation.\n'
-  );
-  tree.write('docs/.gitignore', 'site/\n.venv/\n');
+  tree.write('docs/project.json', renderTemplate(libTemplate('docs/project.json')));
+  tree.write('docs/package.json', renderTemplate(libTemplate('docs/package.json')));
+  tree.write('docs/pyproject.toml', renderTemplate(libTemplate('docs/pyproject.toml')));
+  tree.write('docs/zensical.toml', renderTemplate(libTemplate('docs/zensical.toml')));
+  tree.write('docs/content/index.md', renderTemplate(libTemplate('docs/index.md')));
+  tree.write('docs/content/workspace/index.md', renderTemplate(libTemplate('docs/workspace-index.md')));
+  tree.write('docs/.gitignore', renderTemplate(libTemplate('docs/gitignore')));
 }

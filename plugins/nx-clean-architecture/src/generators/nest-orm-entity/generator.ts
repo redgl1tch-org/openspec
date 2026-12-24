@@ -1,9 +1,10 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot } from '../../lib/backend.js';
-import { addModuleImportItem, ensureModuleImport } from '../../lib/backend-wiring.js';
+import { addModuleImportItem, backendSnippet, ensureModuleImport } from '../../lib/backend-wiring.js';
 import { assertFileDoesNotExist } from '../../lib/frontend.js';
 import { classify } from '../../lib/names.js';
+import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { NestOrmEntityGeneratorSchema } from './schema.js';
 
 export default async function nestOrmEntityGenerator(tree: Tree, schema: NestOrmEntityGeneratorSchema) {
@@ -16,30 +17,25 @@ export default async function nestOrmEntityGenerator(tree: Tree, schema: NestOrm
   const path = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.orm-entity.ts`);
   assertFileDoesNotExist(tree, path);
   const entity = classify(schema.name);
-  tree.write(
-    path,
-    `import { Entity, PrimaryKey, Property } from '@mikro-orm/decorators/legacy';
-
-@Entity()
-export class ${entity}OrmEntity {
-  @PrimaryKey()
-  id!: string;
-
-  @Property()
-  name!: string;
-}
-`
-  );
+  tree.write(path, renderTemplate(generatorTemplate(import.meta.url, 'orm-entity.ts'), { entity }));
   const repoPath = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.mikro-orm-repository.ts`);
   if (tree.exists(repoPath)) {
-    ensureModuleImport(tree, schema.service, schema.module, `import { MikroOrmModule } from '@mikro-orm/nestjs';`);
     ensureModuleImport(
       tree,
       schema.service,
       schema.module,
-      `import { ${entity}OrmEntity } from './infrastructure/persistence/${schema.name}.orm-entity';`
+      backendSnippet('named-import.ts', { symbol: 'MikroOrmModule', from: '@mikro-orm/nestjs' })
     );
-    addModuleImportItem(tree, schema.service, schema.module, `MikroOrmModule.forFeature([${entity}OrmEntity])`);
+    ensureModuleImport(
+      tree,
+      schema.service,
+      schema.module,
+      backendSnippet('named-import.ts', {
+        symbol: `${entity}OrmEntity`,
+        from: `./infrastructure/persistence/${schema.name}.orm-entity`,
+      })
+    );
+    addModuleImportItem(tree, schema.service, schema.module, backendSnippet('for-feature.ts', { entity }));
   }
   await formatFiles(tree);
 }

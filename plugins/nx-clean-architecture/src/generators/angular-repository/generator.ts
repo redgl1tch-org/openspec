@@ -7,6 +7,7 @@ import {
   resolveResultImport,
 } from '../../lib/frontend.js';
 import { classify, moduleErrorType } from '../../lib/names.js';
+import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { AngularRepositoryGeneratorSchema } from './schema.js';
 
 export default async function angularRepositoryGenerator(tree: Tree, schema: AngularRepositoryGeneratorSchema) {
@@ -23,17 +24,15 @@ export default async function angularRepositoryGenerator(tree: Tree, schema: Ang
   const resultImport = resolveResultImport(tree);
   const path = joinPathFragments(root, 'domain', `${schema.name}.repository.ts`);
   assertFileDoesNotExist(tree, path);
-  const model = classify(schema.name);
   tree.write(
     path,
-    `import type { Result } from '${resultImport}';
-import type { ${model} } from './${schema.name}.model';
-import type { ${moduleErrorType(schema.module)} } from './${schema.module}.errors';
-
-export abstract class ${model}Repository {
-  abstract findById(id: string): Promise<Result<${model}, ${moduleErrorType(schema.module)}>>;
-}
-`
+    renderTemplate(generatorTemplate(import.meta.url, 'repository.ts'), {
+      resultImport,
+      model: classify(schema.name),
+      name: schema.name,
+      errorType: moduleErrorType(schema.module),
+      moduleName: schema.module,
+    })
   );
   await formatFiles(tree);
 }

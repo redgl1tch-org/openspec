@@ -1,9 +1,10 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot } from '../../lib/backend.js';
-import { exportFromNestIndex } from '../../lib/backend-wiring.js';
+import { backendSnippet, exportFromNestIndex } from '../../lib/backend-wiring.js';
 import { assertFileDoesNotExist } from '../../lib/frontend.js';
-import { classify, moduleErrorType, unimplemented } from '../../lib/names.js';
+import { classify, moduleErrorType } from '../../lib/names.js';
+import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { NestErrorsGeneratorSchema } from './schema.js';
 
 export default async function nestErrorsGenerator(tree: Tree, schema: NestErrorsGeneratorSchema) {
@@ -15,16 +16,20 @@ export default async function nestErrorsGenerator(tree: Tree, schema: NestErrors
   assertFileDoesNotExist(tree, failurePath);
   const errorType = moduleErrorType(schema.module);
   const mapper = `map${classify(schema.module)}Failure`;
-  tree.write(errorsPath, `export type ${errorType} = { readonly code: 'unexpected' };\n`);
+  tree.write(errorsPath, renderTemplate(generatorTemplate(import.meta.url, 'errors.ts'), { errorType }));
   tree.write(
     failurePath,
-    `import type { ${errorType} } from '../../domain/${schema.module}.errors';
-
-export function ${mapper}(_error: ${errorType}): never {
-  ${unimplemented(mapper)}
-}
-`
+    renderTemplate(generatorTemplate(import.meta.url, 'failure.ts'), {
+      errorType,
+      moduleName: schema.module,
+      mapper,
+    })
   );
-  exportFromNestIndex(tree, schema.service, schema.module, `export type { ${errorType} } from './domain/${schema.module}.errors';`);
+  exportFromNestIndex(
+    tree,
+    schema.service,
+    schema.module,
+    backendSnippet('index-export-type.ts', { typeName: errorType, from: `domain/${schema.module}.errors` })
+  );
   await formatFiles(tree);
 }

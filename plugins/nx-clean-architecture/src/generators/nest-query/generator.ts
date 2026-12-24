@@ -3,7 +3,8 @@ import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot } from '../../lib/backend.js';
 import { wireNestUseCase } from '../../lib/backend-wiring.js';
 import { assertFileDoesNotExist, resolveResultImport } from '../../lib/frontend.js';
-import { classify, moduleErrorType, unimplemented } from '../../lib/names.js';
+import { classify, moduleErrorType } from '../../lib/names.js';
+import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { NestQueryGeneratorSchema } from './schema.js';
 
 export default async function nestQueryGenerator(tree: Tree, schema: NestQueryGeneratorSchema) {
@@ -18,26 +19,16 @@ export default async function nestQueryGenerator(tree: Tree, schema: NestQueryGe
   const resultImport = resolveResultImport(tree);
   const path = joinPathFragments(root, 'application', schema.name, `${schema.name}.qry.ts`);
   assertFileDoesNotExist(tree, path);
-  const useCase = classify(schema.name);
-  const repo = classify(schema.repository);
   tree.write(
     path,
-    `import type { Result } from '${resultImport}';
-import { ${repo}Repository } from '../../domain/${schema.repository}.repository';
-import type { ${moduleErrorType(schema.module)} } from '../../domain/${schema.module}.errors';
-
-export interface ${useCase}Input {}
-
-export interface ${useCase}Output {}
-
-export class ${useCase}Query {
-  constructor(private readonly ${schema.repository}s: ${repo}Repository) {}
-
-  async exec(_input: ${useCase}Input): Promise<Result<${useCase}Output, ${moduleErrorType(schema.module)}>> {
-    ${unimplemented(`${useCase}Query.exec`)}
-  }
-}
-`
+    renderTemplate(generatorTemplate(import.meta.url, 'query.ts'), {
+      resultImport,
+      repositoryClass: `${classify(schema.repository)}Repository`,
+      repository: schema.repository,
+      errorType: moduleErrorType(schema.module),
+      moduleName: schema.module,
+      useCase: classify(schema.name),
+    })
   );
   wireNestUseCase(tree, {
     service: schema.service,

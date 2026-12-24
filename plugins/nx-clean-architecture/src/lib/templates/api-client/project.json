@@ -1,0 +1,20 @@
+{
+  "name": "<%= service %>-api-client",
+  "root": "<%= root %>",
+  "tags": [
+    "platform:frontend",
+    "type:library",
+    "scope:shared"
+  ],
+  "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "dependsOn": [
+        "<%= service %>:openapi"
+      ],
+      "options": {
+        "command": "pnpm exec ng-openapi -c <%= root %>/ng-openapi.mjs"
+      }
+    }
+  }
+}

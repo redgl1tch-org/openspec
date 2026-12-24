@@ -209,6 +209,9 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
     JSON.parse(readFileSync(join(root, 'tools/nx-clean-architecture/package.json'), 'utf8')).name,
     '@nx-clean-architecture/plugin'
   );
+  assert.equal(existsSync(join(root, 'tools/nx-clean-architecture/src/generators/nest-entity/files/entity.ts')), true);
+  assert.equal(existsSync(join(root, 'tools/nx-clean-architecture/src/lib/templates/frontend/facade.ts')), true);
+  assert.equal(existsSync(join(root, 'tools/nx-clean-architecture/.nxignore')), true);
 
   const commands = readFileSync(log, 'utf8');
   assert.match(
@@ -282,6 +285,9 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
     JSON.parse(readFileSync(join(created, 'tools/nx-clean-architecture/package.json'), 'utf8')).name,
     '@nx-clean-architecture/plugin'
   );
+  assert.equal(existsSync(join(created, 'tools/nx-clean-architecture/src/generators/nest-entity/files/entity.ts')), true);
+  assert.equal(existsSync(join(created, 'tools/nx-clean-architecture/src/lib/templates/frontend/facade.ts')), true);
+  assert.equal(existsSync(join(created, 'tools/nx-clean-architecture/.nxignore')), true);
   assert.equal(existsSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml')), false);
   assert.match(
     readFileSync(log, 'utf8'),

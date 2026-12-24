@@ -1,0 +1,1 @@
+MikroOrmModule.forFeature([<%= entity %>OrmEntity])

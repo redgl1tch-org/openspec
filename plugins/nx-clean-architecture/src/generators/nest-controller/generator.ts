@@ -1,9 +1,10 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot } from '../../lib/backend.js';
-import { addModuleController, ensureModuleImport, resolveUseCase } from '../../lib/backend-wiring.js';
+import { addModuleController, backendSnippet, ensureModuleImport, resolveUseCase } from '../../lib/backend-wiring.js';
 import { assertFileDoesNotExist } from '../../lib/frontend.js';
 import { camel, classify } from '../../lib/names.js';
+import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { NestControllerGeneratorSchema } from './schema.js';
 
 export default async function nestControllerGenerator(tree: Tree, schema: NestControllerGeneratorSchema) {
@@ -25,50 +26,30 @@ export default async function nestControllerGenerator(tree: Tree, schema: NestCo
   const mapper = `map${classify(schema.module)}Failure`;
   tree.write(
     dtoPath,
-    `import { ApiProperty } from '@nestjs/swagger';
-import { IsString } from 'class-validator';
-
-export class ${request} {
-  @ApiProperty()
-  @IsString()
-  name!: string;
-}
-
-export class ${response} {
-  @ApiProperty()
-  id!: string;
-}
-`
+    renderTemplate(generatorTemplate(import.meta.url, 'dto.ts'), { request, response })
   );
   tree.write(
     controllerPath,
-    `import { Body, Controller, Post } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
-import { ${useCase.className} } from '${useCase.importPath}';
-import { ${mapper} } from '../${schema.module}.failure';
-import { ${request}, ${response} } from './${schema.name}.dto';
-
-@ApiTags('${schema.module}')
-@Controller('${schema.module}')
-export class ${controller} {
-  constructor(private readonly ${camel(schema.useCase)}: ${useCase.className}) {}
-
-  @Post()
-  async handle(@Body() body: ${request}): Promise<${response}> {
-    const result = await this.${camel(schema.useCase)}.exec({ name: body.name });
-    if (!result.ok) {
-      throw ${mapper}(result.error);
-    }
-    return { id: result.value.id };
-  }
-}
-`
+    renderTemplate(generatorTemplate(import.meta.url, 'controller.ts'), {
+      useCaseClass: useCase.className,
+      useCaseImport: useCase.importPath,
+      mapper,
+      moduleName: schema.module,
+      request,
+      response,
+      name: schema.name,
+      controller,
+      useCaseCamel: camel(schema.useCase),
+    })
   );
   ensureModuleImport(
     tree,
     schema.service,
     schema.module,
-    `import { ${controller} } from './infrastructure/http/${schema.name}/${schema.name}.controller';`
+    backendSnippet('named-import.ts', {
+      symbol: controller,
+      from: `./infrastructure/http/${schema.name}/${schema.name}.controller`,
+    })
   );
   addModuleController(tree, schema.service, schema.module, controller);
   await formatFiles(tree);

@@ -4,6 +4,7 @@ Release versions are semantic. The schema YAML `version` is an independent integ
 
 ## Unreleased
 
+- Keep `nx-clean-architecture` on schema revision `26`. The local Nx plugin reads generator templates from disk instead of inline TypeScript strings. Generated workspace output is unchanged. Template project configs stay out of the Nx project graph. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `26`. The local Nx plugin generates Nest feature artifacts for `backend-engineer`. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `25`. The local Nx plugin generates Angular feature artifacts for `frontend-engineer`. New Angular apps wire `@angular/localize`. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `24`. A local Nx plugin at `tools/nx-clean-architecture` generates workspace projects. `workspace-engineer` runs those generators instead of official Nx recipes and a post-generate checklist. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.

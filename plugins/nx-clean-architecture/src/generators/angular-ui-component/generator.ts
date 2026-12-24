@@ -7,6 +7,7 @@ import {
   moduleRoot,
 } from '../../lib/frontend.js';
 import { classify } from '../../lib/names.js';
+import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { AngularUiComponentGeneratorSchema } from './schema.js';
 
 export default async function angularUiComponentGenerator(
@@ -18,24 +19,20 @@ export default async function angularUiComponentGenerator(
   const dir = joinPathFragments(moduleRoot(schema.app, schema.module), 'infrastructure/ui', schema.name);
   const path = joinPathFragments(dir, `${schema.name}.component.ts`);
   assertFileDoesNotExist(tree, path);
-  const component = `${classify(schema.name)}Component`;
   tree.write(
     path,
-    `import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-
-@Component({
-  selector: 'app-${schema.name}',
-  templateUrl: './${schema.name}.component.html',
-  styleUrl: './${schema.name}.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class ${component} {
-  readonly value = input('');
-  readonly changed = output<string>();
-}
-`
+    renderTemplate(generatorTemplate(import.meta.url, 'component.ts'), {
+      name: schema.name,
+      componentClass: `${classify(schema.name)}Component`,
+    })
   );
-  tree.write(joinPathFragments(dir, `${schema.name}.component.html`), `<p i18n>{{ value() }}</p>\n`);
-  tree.write(joinPathFragments(dir, `${schema.name}.component.scss`), '');
+  tree.write(
+    joinPathFragments(dir, `${schema.name}.component.html`),
+    renderTemplate(generatorTemplate(import.meta.url, 'component.html'))
+  );
+  tree.write(
+    joinPathFragments(dir, `${schema.name}.component.scss`),
+    renderTemplate(generatorTemplate(import.meta.url, 'component.scss'))
+  );
   await formatFiles(tree);
 }

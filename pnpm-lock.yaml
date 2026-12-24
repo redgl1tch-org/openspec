@@ -10,7 +10,7 @@ importers:
     devDependencies:
       '@nx/angular':
         specifier: 24.1.1
-        version: 24.1.1(@angular-devkit/core@22.3.0)(@angular-devkit/schematics@22.3.0)(@babel/traverse@7.29.20)(@nx/jest@24.1.1(@babel/traverse@7.29.20)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(nx@24.1.1(typescript@5.9.3))(typescript@5.9.3))(@schematics/angular@22.3.2)(@zkochan/js-yaml@0.0.7)(eslint@10.17.0)(nx@24.1.1(typescript@5.9.3))(rxjs@7.8.2)(typescript@5.9.3)
+        version: 24.1.1(@angular-devkit/core@22.3.2)(@angular-devkit/schematics@22.3.2)(@babel/traverse@7.29.20)(@nx/jest@24.1.1(@babel/traverse@7.29.20)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(nx@24.1.1(typescript@5.9.3))(typescript@5.9.3))(@schematics/angular@22.3.2)(@zkochan/js-yaml@0.0.7)(eslint@10.17.0)(nx@24.1.1(typescript@5.9.3))(rxjs@7.8.2)(typescript@5.9.3)
       '@nx/devkit':
         specifier: 24.1.1
         version: 24.1.1(nx@24.1.1(typescript@5.9.3))
@@ -23,6 +23,12 @@ importers:
       '@nx/storybook':
         specifier: 24.1.1
         version: 24.1.1(@babel/traverse@7.29.20)(@nx/jest@24.1.1(@babel/traverse@7.29.20)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(nx@24.1.1(typescript@5.9.3))(typescript@5.9.3))(@zkochan/js-yaml@0.0.7)(eslint@10.17.0)(nx@24.1.1(typescript@5.9.3))(storybook@10.6.11(react@19.3.1))(typescript@5.9.3)
+      '@types/ejs':
+        specifier: ^3.1.5
+        version: 3.1.5
+      ejs:
+        specifier: 5.0.1
+        version: 5.0.1
       nx:
         specifier: 24.1.1
         version: 24.1.1(typescript@5.9.3)
@@ -1937,6 +1943,9 @@ packages:
 
   '@types/deep-eql@4.0.2':
     resolution: {integrity: sha512-c9h9dVVMigMPc4bwTvC5dxqtqJZwQPePsWjPlpSOnojbor6pGqdk541lfA7AqFQr5pB1BRdq0juY9db81BwyFw==}
+
+  '@types/ejs@3.1.5':
+    resolution: {integrity: sha512-nv+GSx77ZtXiJzwKdsASqi+YQ5Z7vwHsTP0JY2SiQgjGckkBRKZnk8nIM+7oUZ1VCtuTz0+By4qVR7fqzp/Dfg==}
 
   '@types/esquery@1.5.4':
     resolution: {integrity: sha512-yYO4Q8H+KJHKW1rEeSzHxcZi90durqYgWVfnh5K6ZADVBjBv2e1NEveYX5yT2bffgN7RqzH3k9930m+i2yBoMA==}
@@ -5056,10 +5065,10 @@ snapshots:
     transitivePeerDependencies:
       - chokidar
 
-  '@nx/angular@24.1.1(@angular-devkit/core@22.3.0)(@angular-devkit/schematics@22.3.0)(@babel/traverse@7.29.20)(@nx/jest@24.1.1(@babel/traverse@7.29.20)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(nx@24.1.1(typescript@5.9.3))(typescript@5.9.3))(@schematics/angular@22.3.2)(@zkochan/js-yaml@0.0.7)(eslint@10.17.0)(nx@24.1.1(typescript@5.9.3))(rxjs@7.8.2)(typescript@5.9.3)':
+  '@nx/angular@24.1.1(@angular-devkit/core@22.3.2)(@angular-devkit/schematics@22.3.2)(@babel/traverse@7.29.20)(@nx/jest@24.1.1(@babel/traverse@7.29.20)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(nx@24.1.1(typescript@5.9.3))(typescript@5.9.3))(@schematics/angular@22.3.2)(@zkochan/js-yaml@0.0.7)(eslint@10.17.0)(nx@24.1.1(typescript@5.9.3))(rxjs@7.8.2)(typescript@5.9.3)':
     dependencies:
-      '@angular-devkit/core': 22.3.0
-      '@angular-devkit/schematics': 22.3.0
+      '@angular-devkit/core': 22.3.2
+      '@angular-devkit/schematics': 22.3.2
       '@nx/devkit': 24.1.1(nx@24.1.1(typescript@5.9.3))
       '@nx/eslint': 24.1.1(@babel/traverse@7.29.20)(@nx/jest@24.1.1(@babel/traverse@7.29.20)(@types/node@26.6.12)(babel-plugin-macros@3.1.0)(nx@24.1.1(typescript@5.9.3))(typescript@5.9.3))(@zkochan/js-yaml@0.0.7)(eslint@10.17.0)(nx@24.1.1(typescript@5.9.3))
       '@nx/js': 24.1.1(@babel/traverse@7.29.20)(nx@24.1.1(typescript@5.9.3))(typescript@5.9.3)
@@ -5718,6 +5727,8 @@ snapshots:
       assertion-error: 2.0.1
 
   '@types/deep-eql@4.0.2': {}
+
+  '@types/ejs@3.1.5': {}
 
   '@types/esquery@1.5.4':
     dependencies:

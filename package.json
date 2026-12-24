@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test && node --import tsx --test tests/generators.test.ts tests/frontend-generators.test.ts tests/backend-generators.test.ts tests/generators.smoke.test.ts"
+    "test": "node --test && node --import tsx --test tests/generators.test.ts tests/frontend-generators.test.ts tests/backend-generators.test.ts tests/plugin-templates.test.ts tests/generators.smoke.test.ts"
   },
   "devDependencies": {
     "@nx/angular": "24.1.1",
@@ -11,6 +11,8 @@
     "@nx/js": "24.1.1",
     "@nx/nest": "24.1.1",
     "@nx/storybook": "24.1.1",
+    "@types/ejs": "^3.1.5",
+    "ejs": "5.0.1",
     "nx": "24.1.1",
     "tsx": "4.20.6",
     "typescript": "5.9.3"

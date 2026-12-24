@@ -2,7 +2,8 @@ import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot } from '../../lib/backend.js';
 import { assertFileDoesNotExist } from '../../lib/frontend.js';
-import { classify, unimplemented } from '../../lib/names.js';
+import { classify } from '../../lib/names.js';
+import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { NestEventPublisherGeneratorSchema } from './schema.js';
 
 export default async function nestEventPublisherGenerator(tree: Tree, schema: NestEventPublisherGeneratorSchema) {
@@ -13,15 +14,11 @@ export default async function nestEventPublisherGenerator(tree: Tree, schema: Ne
     `${schema.name}.publisher.ts`
   );
   assertFileDoesNotExist(tree, path);
-  const publisher = `${classify(schema.name)}Publisher`;
   tree.write(
     path,
-    `export class ${publisher} {
-  async publish(_payload: { id: string }): Promise<void> {
-    ${unimplemented(`${publisher}.publish`)}
-  }
-}
-`
+    renderTemplate(generatorTemplate(import.meta.url, 'publisher.ts'), {
+      publisher: `${classify(schema.name)}Publisher`,
+    })
   );
   await formatFiles(tree);
 }

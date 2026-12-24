@@ -7,7 +7,8 @@ import {
   resolveResultImport,
 } from '../../lib/frontend.js';
 import { wireUseCase, wireUseCaseIntoFacade } from '../../lib/frontend-wiring.js';
-import { classify, moduleErrorType, unimplemented } from '../../lib/names.js';
+import { classify, moduleErrorType } from '../../lib/names.js';
+import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { AngularCommandGeneratorSchema } from './schema.js';
 
 export default async function angularCommandGenerator(tree: Tree, schema: AngularCommandGeneratorSchema) {
@@ -22,26 +23,16 @@ export default async function angularCommandGenerator(tree: Tree, schema: Angula
   const resultImport = resolveResultImport(tree);
   const path = joinPathFragments(root, 'application', schema.name, `${schema.name}.cmd.ts`);
   assertFileDoesNotExist(tree, path);
-  const useCase = classify(schema.name);
-  const repo = classify(schema.repository);
   tree.write(
     path,
-    `import type { Result } from '${resultImport}';
-import { ${repo}Repository } from '../../domain/${schema.repository}.repository';
-import type { ${moduleErrorType(schema.module)} } from '../../domain/${schema.module}.errors';
-
-export interface ${useCase}Input {}
-
-export interface ${useCase}Output {}
-
-export class ${useCase}Command {
-  constructor(private readonly ${schema.repository}s: ${repo}Repository) {}
-
-  async exec(_input: ${useCase}Input): Promise<Result<${useCase}Output, ${moduleErrorType(schema.module)}>> {
-    ${unimplemented(`${useCase}Command.exec`)}
-  }
-}
-`
+    renderTemplate(generatorTemplate(import.meta.url, 'command.ts'), {
+      resultImport,
+      repositoryClass: `${classify(schema.repository)}Repository`,
+      repository: schema.repository,
+      errorType: moduleErrorType(schema.module),
+      moduleName: schema.module,
+      useCase: classify(schema.name),
+    })
   );
   wireUseCase(tree, {
     app: schema.app,

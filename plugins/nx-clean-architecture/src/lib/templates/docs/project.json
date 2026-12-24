@@ -1,0 +1,25 @@
+{
+  "name": "docs",
+  "root": "docs",
+  "tags": [
+    "platform:docs",
+    "type:docs",
+    "scope:shared"
+  ],
+  "targets": {
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "uv run zensical serve",
+        "cwd": "docs"
+      }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "uv run zensical build",
+        "cwd": "docs"
+      }
+    }
+  }
+}

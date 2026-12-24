@@ -4,6 +4,7 @@ import { assertNestModuleExists, nestModuleRoot } from '../../lib/backend.js';
 import { resolveUseCase } from '../../lib/backend-wiring.js';
 import { assertFileDoesNotExist } from '../../lib/frontend.js';
 import { camel, classify } from '../../lib/names.js';
+import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { NestEventConsumerGeneratorSchema } from './schema.js';
 
 export default async function nestEventConsumerGenerator(tree: Tree, schema: NestEventConsumerGeneratorSchema) {
@@ -15,23 +16,15 @@ export default async function nestEventConsumerGenerator(tree: Tree, schema: Nes
     `${schema.name}.consumer.ts`
   );
   assertFileDoesNotExist(tree, path);
-  const consumer = `${classify(schema.name)}Consumer`;
-  const useCaseImport = useCase.importPath.replace('../../../application', '../../application');
   tree.write(
     path,
-    `import { ${useCase.className} } from '${useCaseImport}';
-
-export class ${consumer} {
-  constructor(private readonly ${camel(schema.useCase)}: ${useCase.className}) {}
-
-  async handle(event: { version: number; id: string }): Promise<void> {
-    if (event.version !== 1) {
-      throw new Error('Unsupported ${schema.name} version');
-    }
-    await this.${camel(schema.useCase)}.exec({ id: event.id });
-  }
-}
-`
+    renderTemplate(generatorTemplate(import.meta.url, 'consumer.ts'), {
+      useCaseClass: useCase.className,
+      useCaseImport: useCase.importPath.replace('../../../application', '../../application'),
+      consumer: `${classify(schema.name)}Consumer`,
+      useCaseCamel: camel(schema.useCase),
+      name: schema.name,
+    })
   );
   await formatFiles(tree);
 }
