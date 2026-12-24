@@ -65,3 +65,4 @@ Register each `provide-<module>.ts` once per injector tree, from the page route 
 ## Proxy
 
 - Dev and e2e proxies must not swallow SPA navigations. Prefer `proxy.conf.mjs`. When API path prefixes overlap app routes (`/dashboard`, `/projects`, and similar), bypass the proxy for requests whose `Accept` includes `text/html` and return `/index.html`. Keep a separate e2e proxy target when the API port differs from local defaults.
+- A new app from the angular-application generator already has `proxy.conf.mjs`.

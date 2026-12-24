@@ -1,0 +1,155 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { join } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { assertProjectDoesNotExist, pinAngularCompatibleVitest } from '../plugins/nx-clean-architecture/src/lib/project.ts';
+import { applyAngularApplicationRepairs } from '../plugins/nx-clean-architecture/src/lib/angular-application.ts';
+import angularApplicationGenerator from '../plugins/nx-clean-architecture/src/generators/angular-application/generator.ts';
+import { applyNestServiceRepairs } from '../plugins/nx-clean-architecture/src/lib/nest-service.ts';
+import nestServiceGenerator from '../plugins/nx-clean-architecture/src/generators/nest-service/generator.ts';
+import { applyUiLibraryRepairs } from '../plugins/nx-clean-architecture/src/lib/ui-library.ts';
+import { writeApiClientProject } from '../plugins/nx-clean-architecture/src/lib/api-client.ts';
+import { writeDocsProject } from '../plugins/nx-clean-architecture/src/lib/docs.ts';
+import docsGenerator from '../plugins/nx-clean-architecture/src/generators/docs/generator.ts';
+
+test('pinAngularCompatibleVitest rewrites vitest 5 to the Angular 22 range', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write('package.json', JSON.stringify({ devDependencies: { vitest: '^5.0.0' } }));
+  pinAngularCompatibleVitest(tree);
+  assert.equal(JSON.parse(tree.read('package.json', 'utf8') ?? '{}').devDependencies.vitest, '^4.0.8');
+});
+
+test('assertProjectDoesNotExist throws when the project root exists', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write('apps/portal/project.json', '{}\n');
+  assert.throws(() => assertProjectDoesNotExist(tree, 'apps/portal'), /already exists/);
+});
+
+test('applyAngularApplicationRepairs writes typecheck, proxy and Playwright files', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write(
+    'apps/portal/project.json',
+    JSON.stringify({
+      name: 'portal',
+      root: 'apps/portal',
+      targets: { typecheck: { executor: 'nx:run-commands' }, serve: { options: {} } },
+    })
+  );
+  tree.write('apps/portal/tsconfig.app.json', '{ "compilerOptions": {} }\n');
+  applyAngularApplicationRepairs(tree, {
+    name: 'portal',
+    port: 4300,
+    apiOrigin: 'http://localhost:3000',
+  });
+  assert.equal(tree.exists('apps/portal/tsconfig.typecheck.json'), true);
+  assert.match(tree.read('apps/portal/proxy.conf.mjs', 'utf8') ?? '', /text\/html/);
+  assert.match(tree.read('apps/portal/proxy.e2e.conf.mjs', 'utf8') ?? '', /text\/html/);
+  assert.match(tree.read('apps/portal/playwright.config.ts', 'utf8') ?? '', /workers:\s*1/);
+  const project = JSON.parse(tree.read('apps/portal/project.json', 'utf8') ?? '{}');
+  assert.match(JSON.stringify(project.targets.typecheck), /tsconfig\.typecheck\.json/);
+});
+
+test('angular-application throws when the app already exists', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write('apps/portal/project.json', '{ "name": "portal", "root": "apps/portal" }\n');
+  await assert.rejects(
+    () => angularApplicationGenerator(tree, { name: 'portal', scope: 'customers' }),
+    /already exists/
+  );
+});
+
+test('applyNestServiceRepairs writes MikroORM, OpenAPI and Swagger wiring', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write('microservices/customers/project.json', JSON.stringify({ name: 'customers', root: 'microservices/customers', targets: {} }));
+  tree.write('microservices/customers/src/main.ts', 'async function bootstrap() {\n  const app = await NestFactory.create(AppModule);\n  await app.listen(3000);\n}\n');
+  tree.write('microservices/customers/src/app/app.module.ts', 'import { Module } from \'@nestjs/common\';\n@Module({})\nexport class AppModule {}\n');
+  tree.write('package.json', '{ "name": "smoke" }\n');
+  applyNestServiceRepairs(tree, 'customers');
+  const mikroOrmConfig = tree.read('microservices/customers/src/core/persistence/mikro-orm.config.ts', 'utf8') ?? '';
+  assert.match(mikroOrmConfig, /forRootAsync|DATABASE_URL|ReflectMetadataProvider/);
+  assert.match(mikroOrmConfig, /@mikro-orm\/decorators\/legacy/);
+  assert.match(tree.read('microservices/customers/src/main.ts', 'utf8') ?? '', /SwaggerModule\.setup\('docs'/);
+  assert.match(tree.read('microservices/customers/src/main.ts', 'utf8') ?? '', /NODE_ENV/);
+  const project = JSON.parse(tree.read('microservices/customers/project.json', 'utf8') ?? '{}');
+  assert.equal(Boolean(project.targets.openapi), true);
+  const pkg = JSON.parse(tree.read('package.json', 'utf8') ?? '{}');
+  assert.equal(pkg.dependencies['@mikro-orm/decorators'], '^7.0.0');
+  assert.equal(pkg.dependencies['@mikro-orm/decorators/legacy'], undefined);
+  assert.equal(pkg.dependencies['@nestjs/swagger'], '^12.0.0');
+  assert.equal(pkg.dependencies['reflect-metadata'], '^0.2.0');
+});
+
+test('nest-service throws when the service already exists', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write('microservices/customers/project.json', '{ "name": "customers", "root": "microservices/customers" }\n');
+  await assert.rejects(
+    () => nestServiceGenerator(tree, { name: 'customers', scope: 'customers' }),
+    /already exists/
+  );
+});
+
+test('applyUiLibraryRepairs points Storybook outDir outside src and removes the stub', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write('packages/frontend/ui/.storybook/tsconfig.json', '{ "compilerOptions": { "outDir": "./src" } }\n');
+  tree.write('packages/frontend/ui/src/lib/ui/ui.component.ts', 'export class UiComponent {}\n');
+  tree.write('packages/frontend/ui/package.json', '{ "name": "@org/ui" }\n');
+  applyUiLibraryRepairs(tree);
+  assert.match(tree.read('packages/frontend/ui/.storybook/tsconfig.json', 'utf8') ?? '', /dist\/out-tsc\/ui-storybook/);
+  assert.equal(tree.exists('packages/frontend/ui/src/lib/ui/ui.component.ts'), false);
+  assert.match(tree.read('packages/frontend/ui/package.json', 'utf8') ?? '', /"tslib"/);
+});
+
+test('writeApiClientProject creates ng-openapi wiring without generated sources', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  writeApiClientProject(tree, 'customers');
+  assert.equal(tree.exists('packages/frontend/api-clients/customers/project.json'), true);
+  assert.match(tree.read('packages/frontend/api-clients/customers/ng-openapi.mjs', 'utf8') ?? '', /clientName/);
+  assert.equal(tree.exists('packages/frontend/api-clients/customers/src/generated/index.ts'), false);
+});
+
+test('writeDocsProject writes zensical nav as a list', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  writeDocsProject(tree);
+  assert.match(tree.read('docs/zensical.toml', 'utf8') ?? '', /docs_dir = "content"/);
+  assert.match(tree.read('docs/zensical.toml', 'utf8') ?? '', /nav = \[/);
+  assert.doesNotMatch(tree.read('docs/zensical.toml', 'utf8') ?? '', /\[project\.nav\]/);
+  assert.equal(tree.exists('docs/content/index.md'), true);
+  assert.equal(tree.exists('docs/content/workspace/index.md'), true);
+});
+
+test('docs generator fails when docs already exists', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write('docs/project.json', '{ "name": "docs", "root": "docs" }\n');
+  await assert.rejects(() => docsGenerator(tree, {}), /already exists/);
+});
+
+test('plugin generators load under Node native TypeScript stripping', () => {
+  const repo = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+  const plugin = join(repo, 'plugins/nx-clean-architecture');
+  const register = join(repo, 'node_modules/nx/dist/src/plugins/js/utils/register.js');
+  for (const name of [
+    'angular-application',
+    'nest-service',
+    'design-system',
+    'ui-library',
+    'shared-library',
+    'api-client',
+    'docs',
+  ]) {
+    const generator = pathToFileURL(join(plugin, 'src/generators', name, 'generator.ts')).href;
+    const result = spawnSync(
+      process.execPath,
+      [
+        '--input-type=module',
+        '-e',
+        `import { createRequire } from 'node:module';
+createRequire(${JSON.stringify(pathToFileURL(join(repo, 'package.json')).href)})(${JSON.stringify(register)}).ensureNodeNextEsmResolverRegistered();
+await import(${JSON.stringify(generator)});`,
+      ],
+      { cwd: repo, encoding: 'utf8' }
+    );
+    assert.equal(result.status, 0, `${name}\n${result.stderr}\n${result.stdout}`);
+  }
+});

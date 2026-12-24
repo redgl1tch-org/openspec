@@ -1,0 +1,7 @@
+{
+  "name": "@nx-clean-architecture/plugin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "generators": "./generators.json"
+}

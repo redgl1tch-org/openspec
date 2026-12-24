@@ -341,11 +341,14 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.doesNotMatch(frontend, /provide-<domain>\.ts/);
   assert.doesNotMatch(frontend, /<domain>\.module\.ts/);
   assert.doesNotMatch(frontend, /<module>\.module\.ts/);
-  assert.match(monorepo, /pnpm nx g @nx\/angular:application/);
-  assert.match(monorepo, /Post-generate checklist/);
-  assert.match(monorepo, /\/docs-json/);
-  assert.match(monorepo, /outside production/);
-  assert.match(monorepo, /module folder/);
+  assert.match(monorepo, /pnpm nx g @nx-clean-architecture\/plugin:angular-application/);
+  assert.match(monorepo, /pnpm nx g @nx-clean-architecture\/plugin:nest-service/);
+  assert.match(monorepo, /pnpm nx g @nx-clean-architecture\/plugin:docs/);
+  assert.doesNotMatch(monorepo, /pnpm nx g @nx\/angular:application/);
+  assert.doesNotMatch(monorepo, /Post-generate checklist/);
+  assert.match(microservices, /\/docs-json/);
+  assert.match(microservices, /outside production/);
+  assert.match(microservices, /module folder/);
   assert.match(frontendTesting, /@nx\/playwright/);
   assert.match(frontendTesting, /workers: 1/);
   assert.match(designSystem, /outDir/);
@@ -354,7 +357,7 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(artTesting, /Storybook/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 23$/m);
+  assert.match(schemaYaml, /^version: 24$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');

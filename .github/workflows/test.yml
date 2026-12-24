@@ -27,6 +27,12 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       - name: Install OpenSpec CLI
         run: npm install -g @fission-ai/openspec@2.4.1
 
@@ -38,7 +44,7 @@ jobs:
       - name: Run tests
         env:
           OPENSPEC_TELEMETRY: '0'
-        run: node --test
+        run: pnpm test
 
       - name: Validate schema
         env:

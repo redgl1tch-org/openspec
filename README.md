@@ -53,6 +53,7 @@ openspec preset add <schema-name> https://github.com/redgl1tch-org/openspec
 ## Local checks
 
 ```sh
-node --test
+pnpm install
+pnpm test
 openspec schema validate nx-clean-architecture
 ```

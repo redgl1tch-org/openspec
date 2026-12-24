@@ -12,7 +12,7 @@ Specify the smallest useful initial behavior and smoke tests. Confirm project di
 
 ## Scaffold
 
-Consult `workspace-engineer` for `pnpm nx g … --no-interactive` recipes and the post-generate checklist. Generators alone are not done.
+Consult `workspace-engineer` and run the matching `@nx-clean-architecture/plugin` generator. If the plugin is missing, pause and reinstall the schema.
 
 ## Guides
 

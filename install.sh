@@ -373,6 +373,42 @@ copy_engineer_skills() {
   done
 }
 
+copy_plugin() {
+  [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]] || return 0
+  local source="${SCHEMA_ROOT}/plugins/nx-clean-architecture"
+  local target="tools/nx-clean-architecture"
+  [[ -f "${source}/package.json" ]] || die "Missing plugins/nx-clean-architecture/package.json in the schema source"
+  mkdir -p tools
+  rm -rf "${target}"
+  run_step "Installing nx-clean-architecture plugin..." cp -R "${source}" "${target}"
+
+  if [[ -f pnpm-workspace.yaml ]]; then
+    if ! grep -Eq '^packages:' pnpm-workspace.yaml; then
+      printf '\npackages:\n  - tools/*\n' >> pnpm-workspace.yaml
+    elif ! grep -Fq 'tools/*' pnpm-workspace.yaml; then
+      printf '  - tools/*\n' >> pnpm-workspace.yaml
+    fi
+  else
+    printf 'packages:\n  - tools/*\n' > pnpm-workspace.yaml
+  fi
+
+  if have pnpm; then
+    local nx_version=""
+    if [[ -f node_modules/nx/package.json ]]; then
+      nx_version="$(node -p "require('./node_modules/nx/package.json').version")"
+    fi
+    if [[ -n "${nx_version}" ]]; then
+      run_step "Linking nx-clean-architecture plugin..." \
+        pnpm add -D "@nx-clean-architecture/plugin@workspace:*" \
+          "@nx/devkit@${nx_version}" "@nx/js@${nx_version}" \
+          "@nx/angular@${nx_version}" "@nx/nest@${nx_version}"
+    else
+      run_step "Linking nx-clean-architecture plugin..." \
+        pnpm add -D "@nx-clean-architecture/plugin@workspace:*"
+    fi
+  fi
+}
+
 example_config() {
   local path="${SCHEMA_ROOT}/examples/config.yaml"
   [[ -f "${path}" ]] || die "Missing examples/config.yaml in the schema source"
@@ -556,6 +592,7 @@ main() {
   install_skills
   copy_schema
   copy_engineer_skills
+  copy_plugin
   set_schema_config
   verify_install
 }

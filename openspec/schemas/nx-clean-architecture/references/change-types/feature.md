@@ -12,7 +12,7 @@ Identify contract changes and consumers. When a frontend in this change consumes
 
 ## Guides
 
-When scaffolding new projects in the same feature, consult `workspace-engineer`.
+When scaffolding new projects in the same feature, consult `workspace-engineer` and run the matching `@nx-clean-architecture/plugin` generator.
 
 | Applies when | Consult |
 | --- | --- |

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "id": "nest-service",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Service name",
+      "$default": { "$source": "argv", "index": 0 }
+    },
+    "scope": {
+      "type": "string",
+      "description": "Business scope tag without the scope: prefix"
+    }
+  },
+  "required": ["name", "scope"]
+}

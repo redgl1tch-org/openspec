@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "id": "api-client",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Service name",
+      "$default": { "$source": "argv", "index": 0 }
+    }
+  },
+  "required": ["name"]
+}

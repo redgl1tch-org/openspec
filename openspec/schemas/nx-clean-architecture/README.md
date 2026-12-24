@@ -51,7 +51,8 @@ Select `nx-clean-architecture` when prompted. The installer:
 3. Runs `openspec init --tools none --no-animation`.
 4. Installs the OpenSpec, `design-system`, and `frontend-design` skills and adds the installed skill paths to `.gitignore`.
 5. Copies this schema and the four engineer skills into `.agents/skills/`, updates `schema:` in `openspec/config.yaml`, preserves existing keys, and adds this schema's stack and guidance where absent.
-6. Validates the installed schema.
+6. Copies `tools/nx-clean-architecture/` and leaves that plugin visible to Git.
+7. Validates the installed schema.
 
 For a non-interactive install, set `OPENSPEC_SCHEMA=nx-clean-architecture`, `OPENSPEC_SCHEMAS_REF` to the desired repository ref, and `OPENSPEC_YES=1`. Set `OPENSPEC_NX_NAME` when the installer must create an Nx workspace.
 
@@ -155,6 +156,8 @@ See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recor
 | A controller injects a repository or `EntityManager` | Invoke one use case from the controller. Consult `backend-engineer` |
 | A required UI skill is missing | Install `design-system` from `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` or `frontend-design` from `https://github.com/anthropics/skills` and pause until it is present |
 | A required engineer skill is missing | Copy `skills/<name>/` from this repository to `.agents/skills/<name>/`, or rerun `install.sh` |
+| Workspace project scaffolding uses `@nx/angular:application` or `@nx/nest:application` | Run `@nx-clean-architecture/plugin:<generator>`. Consult `workspace-engineer` |
+| `tools/nx-clean-architecture/package.json` is missing | Reinstall the schema. Consult `workspace-engineer` |
 | A change invents a docs site outside `docs/` | Create or reuse the Zensical project at `docs/`. Consult `workspace-engineer` |
 | The docs sidebar shows `none` or nav links use titles | Write `nav = [...]` under `[project]` in `docs/zensical.toml`. Do not use `[project.nav]`. After `pnpm nx build docs`, confirm sidebar labels and that each link resolves. Consult `workspace-engineer` |
 | Angular `typecheck` fails after `nx sync` | Override app typecheck to `tsc --noEmit` without non-composite lib `references`. Read `references/conventions/typescript.md` |

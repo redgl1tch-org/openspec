@@ -60,6 +60,12 @@ echo "unexpected npx invocation: $*" >&2
 exit 1
 `);
 
+  stubBin(bin, 'pnpm', `#!/usr/bin/env bash
+set -euo pipefail
+printf 'pnpm %s\\n' "$*" >> "${log}"
+exit 0
+`);
+
   stubBin(bin, 'pnpx', `#!/usr/bin/env bash
 set -euo pipefail
 printf 'pnpx %s\\n' "$*" >> "${log}"
@@ -198,6 +204,11 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
   for (const name of ['frontend-engineer', 'backend-engineer', 'workspace-engineer', 'art-director']) {
     assert.equal(existsSync(join(root, `.agents/skills/${name}/SKILL.md`)), true);
   }
+  assert.equal(existsSync(join(root, 'tools/nx-clean-architecture/package.json')), true);
+  assert.equal(
+    JSON.parse(readFileSync(join(root, 'tools/nx-clean-architecture/package.json'), 'utf8')).name,
+    '@nx-clean-architecture/plugin'
+  );
 
   const commands = readFileSync(log, 'utf8');
   assert.match(
@@ -266,6 +277,11 @@ test('nx-clean-architecture creates an Nx workspace when the current directory i
   for (const name of ['frontend-engineer', 'backend-engineer', 'workspace-engineer', 'art-director']) {
     assert.equal(existsSync(join(created, `.agents/skills/${name}/SKILL.md`)), true);
   }
+  assert.equal(existsSync(join(created, 'tools/nx-clean-architecture/package.json')), true);
+  assert.equal(
+    JSON.parse(readFileSync(join(created, 'tools/nx-clean-architecture/package.json'), 'utf8')).name,
+    '@nx-clean-architecture/plugin'
+  );
   assert.equal(existsSync(join(root, 'openspec/schemas/nx-clean-architecture/schema.yaml')), false);
   assert.match(
     readFileSync(log, 'utf8'),

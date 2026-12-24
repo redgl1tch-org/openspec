@@ -1,0 +1,39 @@
+{
+  "generators": {
+    "angular-application": {
+      "factory": "./src/generators/angular-application/generator",
+      "schema": "./src/generators/angular-application/schema.json",
+      "description": "Create an Angular application with typecheck, proxy and Playwright repairs"
+    },
+    "nest-service": {
+      "factory": "./src/generators/nest-service/generator",
+      "schema": "./src/generators/nest-service/schema.json",
+      "description": "Create a NestJS service with MikroORM, OpenAPI and Swagger wiring"
+    },
+    "design-system": {
+      "factory": "./src/generators/design-system/generator",
+      "schema": "./src/generators/design-system/schema.json",
+      "description": "Create the design-system library shell"
+    },
+    "ui-library": {
+      "factory": "./src/generators/ui-library/generator",
+      "schema": "./src/generators/ui-library/schema.json",
+      "description": "Create the UI library and Storybook tooling"
+    },
+    "shared-library": {
+      "factory": "./src/generators/shared-library/generator",
+      "schema": "./src/generators/shared-library/schema.json",
+      "description": "Create a shared TypeScript library"
+    },
+    "api-client": {
+      "factory": "./src/generators/api-client/generator",
+      "schema": "./src/generators/api-client/schema.json",
+      "description": "Create a generated Angular API client package"
+    },
+    "docs": {
+      "factory": "./src/generators/docs/generator",
+      "schema": "./src/generators/docs/schema.json",
+      "description": "Create the Zensical docs project"
+    }
+  }
+}

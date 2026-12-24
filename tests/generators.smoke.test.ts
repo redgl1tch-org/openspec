@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+const repo = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+
+function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv = process.env) {
+  const result = spawnSync(command, args, {
+    cwd,
+    encoding: 'utf8',
+    env: { ...env, OPENSPEC_TELEMETRY: '0' },
+  });
+  assert.equal(result.status, 0, `${command} ${args.join(' ')}\n${result.stderr}\n${result.stdout}`);
+  return result;
+}
+
+test('generators create usable workspace projects', { timeout: 600_000 }, t => {
+  if (process.env.OPENSPEC_SKIP_GENERATOR_SMOKE === '1') {
+    t.skip('OPENSPEC_SKIP_GENERATOR_SMOKE=1');
+  }
+
+  const root = mkdtempSync(join(tmpdir(), 'openspec-generators-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+
+  run(
+    'pnpm',
+    [
+      'dlx',
+      'create-nx-workspace@24.1.1',
+      'smoke',
+      '--preset=apps',
+      '--pm=pnpm',
+      '--nxCloud=skip',
+      '--interactive=false',
+    ],
+    root
+  );
+  const workspace = join(root, 'smoke');
+  run('bash', [join(repo, 'install.sh')], workspace, {
+    ...process.env,
+    OPENSPEC_SCHEMA: 'nx-clean-architecture',
+    OPENSPEC_SCHEMAS_SOURCE: repo,
+    OPENSPEC_YES: '1',
+    OPENSPEC_SKIP_CLI_UPDATE: '1',
+    OPENSPEC_TELEMETRY: '0',
+  });
+
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:design-system', '--no-interactive'], workspace);
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:ui-library', '--no-interactive'], workspace);
+  run(
+    'pnpm',
+    ['nx', 'g', '@nx-clean-architecture/plugin:nest-service', 'customers', '--scope=customers', '--no-interactive'],
+    workspace
+  );
+  run(
+    'pnpm',
+    [
+      'nx',
+      'g',
+      '@nx-clean-architecture/plugin:angular-application',
+      'portal',
+      '--scope=customers',
+      '--backendProject=customers',
+      '--no-interactive',
+    ],
+    workspace
+  );
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:shared-library', 'arch', '--no-interactive'], workspace);
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:api-client', 'customers', '--no-interactive'], workspace);
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:docs', '--no-interactive'], workspace);
+
+  assert.match(readFileSync(join(workspace, 'apps/portal/project.json'), 'utf8'), /tsconfig\.typecheck\.json/);
+  assert.equal(existsSync(join(workspace, 'apps/portal/proxy.conf.mjs')), true);
+  assert.match(
+    readFileSync(join(workspace, 'microservices/customers/src/core/persistence/mikro-orm.module.ts'), 'utf8'),
+    /forRootAsync/
+  );
+  assert.match(
+    readFileSync(join(workspace, 'packages/frontend/ui/.storybook/tsconfig.json'), 'utf8'),
+    /dist\/out-tsc\/ui-storybook/
+  );
+  assert.match(readFileSync(join(workspace, 'docs/zensical.toml'), 'utf8'), /nav = \[/);
+});

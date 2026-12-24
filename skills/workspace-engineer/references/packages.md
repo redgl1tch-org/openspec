@@ -8,7 +8,7 @@ Before extraction, identify the responsibility, actual consumers, why the code c
 
 ## Existing projects
 
-Inspect the workspace for an existing `packages/shared/arch` package, another existing Result package, and an existing generated client of the service in scope. Reuse those projects. A typed `Result` is the use-case contract; a new shared `arch` package is not a default first project. Create `packages/shared/arch` only when this change needs `Result` or another generic TypeScript primitive and no reusable `arch` or Result package exists. Do not create `packages/shared/result`. Create a generated client under `packages/frontend/api-clients/<service-name>/` only when a frontend in this change consumes that HTTP service. Do not copy example project names or tags as if they were discovered in the workspace. Cite whether each proposed package already exists.
+Inspect the workspace for an existing `packages/shared/arch` package, another existing Result package, and an existing generated client of the service in scope. Reuse those projects. A typed `Result` is the use-case contract; a new shared `arch` package is not a default first project. Create `packages/shared/arch` only when this change needs `Result` or another generic TypeScript primitive and no reusable `arch` or Result package exists. Do not create `packages/shared/result`. Create a generated client under `packages/frontend/api-clients/<service-name>/` only when a frontend in this change consumes that HTTP service. Create a missing client package with the api-client generator. Do not copy example project names or tags as if they were discovered in the workspace. Cite whether each proposed package already exists.
 
 ## Package contract
 

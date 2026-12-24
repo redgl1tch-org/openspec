@@ -55,7 +55,7 @@ If a required skill is missing, report the install command and pause. Do not inv
 
 ## Scaffold correctives
 
-Scaffold `packages/frontend/ui` with the Nx library and Storybook recipes from `workspace-engineer`. After generation:
+Create `packages/frontend/ui` with the `ui-library` generator. Then verify:
 
 - Declare peers the primitives actually import (`tslib`, and `@angular/router` when a primitive uses `RouterLink`).
 - Configure Storybook with `--tsConfiguration=true`. Keep only `main.ts` / `preview.ts` under `.storybook`; delete emitted `main.js` / `preview.js` duplicates.

@@ -1,6 +1,6 @@
 # Nx workspace
 
-Read for impact analysis, project tags, scaffolding or the post-generate checklist.
+Read for impact analysis, project tags or scaffolding.
 
 ## Layout
 
@@ -46,44 +46,16 @@ Pin Node and pnpm. Commit the lockfile with the task that changed it, following 
 
 ## Scaffolding
 
-Always use `pnpm nx g … --no-interactive`. Prefer these recipes, then complete the post-generate checklist.
+Use only these commands. Pass `--no-interactive`. If the project already exists, reuse it. Do not regenerate it.
 
 ```sh
-# Primitive UI library
-pnpm nx g @nx/angular:library \
-  --directory=packages/frontend/ui --name=ui --importPath=@org/ui \
-  --buildable --prefix=nx --standalone --strict \
-  --tags=platform:frontend,type:library,scope:shared \
-  --unitTestRunner=vitest-angular --linter=eslint --no-interactive
-
-pnpm nx g @nx/angular:storybook-configuration ui \
-  --tsConfiguration=true --generateStories=true --interactionTests=true \
-  --configureStaticServe=true --linter=eslint --no-interactive
-
-# NestJS service
-pnpm nx g @nx/nest:application \
-  --directory=microservices/<service> --name=<service> \
-  --tags=platform:backend,type:microservice,scope:<ctx> \
-  --strict --unitTestRunner=vitest --linter=eslint --e2eTestRunner=none \
-  --no-interactive
-
-# Angular app (choose a free --port; default 4200 often collides)
-pnpm nx g @nx/angular:application \
-  --directory=apps/<app> --name=<app> \
-  --tags=platform:frontend,type:app,scope:<ctx> \
-  --routing --style=css --prefix=app --strict --port=4300 \
-  --unitTestRunner=vitest-angular --e2eTestRunner=playwright \
-  --linter=eslint --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:design-system --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:ui-library --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:angular-application <app> --scope=<ctx> --port=4300 --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-service <service> --scope=<ctx> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:shared-library <name> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:api-client <service> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:docs --no-interactive
 ```
 
-`--backendProject=<service>` or Nest `--frontendProject=<app>` creates a proxy stub. Treat that as incomplete until `frontend-engineer` proxy rules are applied. Pass explicit serve ports when defaults are occupied.
-
-## Post-generate checklist
-
-1. Override Angular app `typecheck` so it does not rely on `tsc --build` project references to non-composite libs. Follow the installed schema `references/conventions/typescript.md`.
-2. Replace JSON proxy stubs with an `.mjs` proxy that bypasses HTML navigations. Consult `frontend-engineer`.
-3. Repair Playwright so e2e starts the real API, PostgreSQL and the proxied web app. Consult `frontend-engineer`.
-4. Point Storybook `tsconfig` `outDir` outside `src` and declare UI peers. Consult `art-director`.
-5. Wire MikroORM with `forRootAsync` and runtime env. Consult `backend-engineer`.
-6. Automate OpenAPI + `ng-openapi` generation without editing generated client sources. Tag each OpenAPI business operation with its module folder name. Follow [packages.md](packages.md) and consult `backend-engineer`.
-7. Mount Swagger UI at `/docs` and OpenAPI JSON at `/docs-json` outside production. Consult `backend-engineer`.
+Each generator finishes typecheck, proxy, Playwright harness, Storybook emit, MikroORM wiring, OpenAPI targets, Swagger mount, client package wiring or the docs project files. Do not repeat those repairs for a project this change just generated. Repair an older incomplete project by hand with the current skill rules.
