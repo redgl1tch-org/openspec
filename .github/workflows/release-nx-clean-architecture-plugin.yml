@@ -42,4 +42,5 @@ jobs:
         with:
           name: '@nx-clean-architecture/plugin v${{ steps.package.outputs.version }}'
           files: ${{ runner.temp }}/nx-clean-architecture-plugin-${{ steps.package.outputs.version }}.tgz
+          prerelease: ${{ contains(steps.package.outputs.version, '-') }}
           generate_release_notes: true
