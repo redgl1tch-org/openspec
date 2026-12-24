@@ -11,6 +11,9 @@ Consult this skill during planning and apply when the work owns an Angular appli
 
 - Do not create or extend Angular UI until `packages/frontend/design-system` and `packages/frontend/ui` exist with the minimum catalog. Consult `art-director` first.
 - Inspect `@angular/core`. If the workspace is below Angular 22, pause Angular UI work and require an upgrade to Angular 22. Do not apply a compatibility subset.
+- Create Angular feature artifacts only with `pnpm nx g @nx-clean-architecture/plugin:<generator> --no-interactive`.
+- If `tools/nx-clean-architecture/package.json` is missing, report that path and pause. Do not call `@nx/angular:component` or other official Angular artifact generators for these types.
+- Use `pnpm nx g @nx-clean-architecture/plugin:angular-module`, `pnpm nx g @nx-clean-architecture/plugin:angular-page` and `pnpm nx g @nx-clean-architecture/plugin:angular-command` with `--app=<app>` and `--no-interactive`. The full catalog is in [references/architecture.md](references/architecture.md).
 - Pages live under `apps/<app>/src/app/pages/<page>/`. Modules compose with `provide-<module>.ts`.
 - User-facing text uses `@angular/localize`.
 - Only infrastructure adapters import generated clients. Never edit generated code.

@@ -11,6 +11,7 @@ Read when this change creates or extends a module facade, Signals state or `prov
 - `provide-<module>.ts` binds the repository contract, builds plain use cases with `useFactory` and `deps`, and scopes the facade to the module. Do not create an Angular `NgModule`.
 - Register each `provide-<module>.ts` once per injector tree.
 - Do not introduce NgRx, NGXS, Akita, Elf or another store. Reuse a store only when that module already uses it. Do not add the store to a module that does not already use it.
+- Create the facade with `angular-facade`. `provide-<module>.ts` is created by `angular-module` and updated when HTTP repositories, use cases or the facade appear.
 
 ## Dependencies
 

@@ -11,6 +11,7 @@ Read when this change creates or extends a page, module UI component or form.
 - New and touched forms use Signal Forms from `@angular/forms/signals`. Convert only the form this change modifies. Do not add template-driven forms.
 - Presentation validation stays on the page. Business rules stay in the use case or domain.
 - User-facing text uses `@angular/localize`.
+- Create pages with `angular-page` and module UI with `angular-ui-component`. Signal Forms stay required on new and touched forms.
 
 ## Dependencies
 

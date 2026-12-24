@@ -11,6 +11,7 @@ Read when this change creates or extends an HTTP repository, mapper or generated
 - Reads may call the generated client and convert with `firstValueFrom`. `httpResource` is optional for reads only, and only when the adapter still uses the generated client's `basePath`, credentials and interceptors. Resource types stay inside the adapter. If wrapping the generated client is impractical, use `firstValueFrom`.
 - Commands use the generated client. Do not use `httpResource` for `POST`, `PUT`, `PATCH` or `DELETE`.
 - Pages, facades and use cases never call `httpResource`, `HttpClient` or a generated client.
+- Create the mapper with `angular-mapper` and the HTTP adapter with `angular-http-repository`.
 
 ## Dependencies
 

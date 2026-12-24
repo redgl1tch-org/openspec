@@ -1,0 +1,16 @@
+import { formatFiles, joinPathFragments } from '@nx/devkit';
+import type { Tree } from '@nx/devkit';
+import { assertFileDoesNotExist, assertModuleExists, moduleRoot } from '../../lib/frontend.js';
+import { exportFromIndex } from '../../lib/frontend-wiring.js';
+import { classify } from '../../lib/names.js';
+import type { AngularModelGeneratorSchema } from './schema.js';
+
+export default async function angularModelGenerator(tree: Tree, schema: AngularModelGeneratorSchema) {
+  assertModuleExists(tree, schema.app, schema.module);
+  const path = joinPathFragments(moduleRoot(schema.app, schema.module), 'domain', `${schema.name}.model.ts`);
+  assertFileDoesNotExist(tree, path);
+  const model = classify(schema.name);
+  tree.write(path, `export interface ${model} {\n  readonly id: string;\n}\n`);
+  exportFromIndex(tree, schema.app, schema.module, `export type { ${model} } from './domain/${schema.name}.model';`);
+  await formatFiles(tree);
+}

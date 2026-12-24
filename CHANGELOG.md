@@ -1,9 +1,10 @@
 # Changelog
 
-Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `24`.
+Release versions are semantic. The schema YAML `version` is an independent integer revision. This tree uses schema revision `25`.
 
 ## Unreleased
 
+- Align `nx-clean-architecture` with schema revision `25`. The local Nx plugin generates Angular feature artifacts for `frontend-engineer`. New Angular apps wire `@angular/localize`. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `24`. A local Nx plugin at `tools/nx-clean-architecture` generates workspace projects. `workspace-engineer` runs those generators instead of official Nx recipes and a post-generate checklist. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `23`. `backend-engineer` requires NestJS 12 and MikroORM 7, keeps rich domain entities, and splits artifact cards for domain, application, HTTP, persistence and the Nest module. `events.md` gains payload, publisher and consumer snippets. `SKILL.md` stays a router. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.
 - Align `nx-clean-architecture` with schema revision `22`. `frontend-engineer` requires Angular 22, Signal Forms and a module Signals facade, and splits artifact cards for domain, application, infrastructure, state and UI. `SKILL.md` stays a router. Approval gates, the eight-artifact graph, checker and archive wrapper are unchanged.

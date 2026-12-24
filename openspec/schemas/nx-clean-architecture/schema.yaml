@@ -1,5 +1,5 @@
 name: nx-clean-architecture
-version: 24
+version: 25
 description: Plan and verify one business change across an Nx workspace using Angular, NestJS, MikroORM, PostgreSQL, typed Result contracts and generated Angular clients
 
 artifacts:
@@ -163,6 +163,7 @@ apply:
     Read `references/parallelization.md` and `references/conventions/git.md`. OpenSpec tracks checkboxes; it does not dispatch workers.
     Use the stack from project context. Follow the approved plan.
     If scaffolding is required, consult `workspace-engineer` and run the matching `@nx-clean-architecture/plugin` generator before claiming targets are ready.
+    If Angular feature artifacts are required, consult `frontend-engineer` and run the matching `@nx-clean-architecture/plugin` generator.
     Read the artifacts and the current wave. If the change is serial, or the runtime cannot isolate workspaces, execute one unblocked task at a time.
     If the runtime can run workers, the coordinator assigns only compatible tasks from the current wave, each in an isolated worktree or branch. Workers return code, changed files and test evidence. Only the coordinator edits `tasks.md`, `verification.md`, `design.md` and other planning files.
     Give each worker its task ID, `Skill`, acceptance check, owned writes, fixed contracts, allowed commands and the guides selected for that task. `Skill` is `frontend-engineer`, `backend-engineer`, `workspace-engineer` or `art-director`. The worker loads `.agents/skills/<Skill>/SKILL.md`.

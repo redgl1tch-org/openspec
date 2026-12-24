@@ -8,6 +8,7 @@ Read when this change creates or extends a frontend domain model, repository con
 - Define immutable interfaces and types, an abstract repository class with abstract methods, and typed errors.
 - Follow the installed schema `references/conventions/typescript.md` and `references/conventions/naming.md`.
 - Repository methods return `Promise<Result<…>>`.
+- Create the model, repository contract and module errors with `angular-model`, `angular-repository` and `angular-errors`.
 
 ## Dependencies
 

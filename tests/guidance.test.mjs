@@ -325,6 +325,11 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   }
   assert.match(frontendSkill, /Angular 22/);
   assert.match(frontendSkill, /pause/);
+  assert.match(frontendSkill, /pnpm nx g @nx-clean-architecture\/plugin:angular-module/);
+  assert.match(frontendSkill, /pnpm nx g @nx-clean-architecture\/plugin:angular-page/);
+  assert.match(frontendSkill, /pnpm nx g @nx-clean-architecture\/plugin:angular-command/);
+  assert.match(frontendSkill, /tools\/nx-clean-architecture\/package.json/);
+  assert.doesNotMatch(frontendSkill, /pnpm nx g @nx\/angular:component/);
   assert.match(frontend, /Angular 22/);
   assert.match(frontendUi, /Signal Forms/);
   assert.match(frontendUi, /@angular\/forms\/signals/);
@@ -357,7 +362,7 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(artTesting, /Storybook/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 24$/m);
+  assert.match(schemaYaml, /^version: 25$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');

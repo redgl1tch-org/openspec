@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -73,6 +73,71 @@ test('generators create usable workspace projects', { timeout: 600_000 }, t => {
   run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:api-client', 'customers', '--no-interactive'], workspace);
   run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:docs', '--no-interactive'], workspace);
 
+  writeFileSync(
+    join(workspace, 'packages/shared/arch/src/index.ts'),
+    'export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };\n'
+  );
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:angular-module', 'customers', '--app=portal', '--no-interactive'], workspace);
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:angular-errors', '--module=customers', '--app=portal', '--no-interactive'], workspace);
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:angular-model', 'customer', '--module=customers', '--app=portal', '--no-interactive'], workspace);
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:angular-repository', 'customer', '--module=customers', '--app=portal', '--no-interactive'], workspace);
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:angular-mapper', 'customer', '--module=customers', '--app=portal', '--no-interactive'], workspace);
+  run(
+    'pnpm',
+    [
+      'nx',
+      'g',
+      '@nx-clean-architecture/plugin:angular-http-repository',
+      'customer',
+      '--module=customers',
+      '--app=portal',
+      '--client=customers',
+      '--no-interactive',
+    ],
+    workspace
+  );
+  run(
+    'pnpm',
+    [
+      'nx',
+      'g',
+      '@nx-clean-architecture/plugin:angular-command',
+      'create-customer',
+      '--module=customers',
+      '--app=portal',
+      '--repository=customer',
+      '--no-interactive',
+    ],
+    workspace
+  );
+  run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:angular-facade', '--module=customers', '--app=portal', '--no-interactive'], workspace);
+  run(
+    'pnpm',
+    [
+      'nx',
+      'g',
+      '@nx-clean-architecture/plugin:angular-page',
+      'create-customer',
+      '--app=portal',
+      '--module=customers',
+      '--no-interactive',
+    ],
+    workspace
+  );
+  run(
+    'pnpm',
+    [
+      'nx',
+      'g',
+      '@nx-clean-architecture/plugin:angular-ui-component',
+      'customer-form',
+      '--module=customers',
+      '--app=portal',
+      '--no-interactive',
+    ],
+    workspace
+  );
+
   assert.match(readFileSync(join(workspace, 'apps/portal/project.json'), 'utf8'), /tsconfig\.typecheck\.json/);
   assert.equal(existsSync(join(workspace, 'apps/portal/proxy.conf.mjs')), true);
   assert.match(
@@ -84,4 +149,15 @@ test('generators create usable workspace projects', { timeout: 600_000 }, t => {
     /dist\/out-tsc\/ui-storybook/
   );
   assert.match(readFileSync(join(workspace, 'docs/zensical.toml'), 'utf8'), /nav = \[/);
+  assert.equal(existsSync(join(workspace, 'apps/portal/src/app/modules/customers/provide-customers.ts')), true);
+  assert.match(readFileSync(join(workspace, 'apps/portal/src/app/app.routes.ts'), 'utf8'), /create-customer/);
+  assert.match(
+    readFileSync(join(workspace, 'apps/portal/src/app/modules/customers/application/create-customer/create-customer.cmd.ts'), 'utf8'),
+    /exec\(/
+  );
+  assert.match(
+    readFileSync(join(workspace, 'apps/portal/src/app/modules/customers/infrastructure/state/customers.facade.ts'), 'utf8'),
+    /asReadonly/
+  );
+  assert.match(readFileSync(join(workspace, 'apps/portal/project.json'), 'utf8'), /@angular\/localize\/init/);
 });

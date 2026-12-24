@@ -66,3 +66,22 @@ Register each `provide-<module>.ts` once per injector tree, from the page route 
 
 - Dev and e2e proxies must not swallow SPA navigations. Prefer `proxy.conf.mjs`. When API path prefixes overlap app routes (`/dashboard`, `/projects`, and similar), bypass the proxy for requests whose `Accept` includes `text/html` and return `/index.html`. Keep a separate e2e proxy target when the API port differs from local defaults.
 - A new app from the angular-application generator already has `proxy.conf.mjs`.
+- A new app from the angular-application generator already has `@angular/localize`, the `@angular/localize/init` polyfill and Vitest `setupFiles`. An older app still needs that wiring by hand.
+
+## Scaffolding
+
+Use only these commands. Pass `--app=<app>` and `--no-interactive`. If the artifact already exists, reuse it.
+
+```sh
+pnpm nx g @nx-clean-architecture/plugin:angular-module <module> --app=<app> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:angular-page <page> --app=<app> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:angular-errors --module=<module> --app=<app> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:angular-model <entity> --module=<module> --app=<app> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:angular-repository <entity> --module=<module> --app=<app> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:angular-command <use-case> --module=<module> --app=<app> --repository=<entity> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:angular-query <use-case> --module=<module> --app=<app> --repository=<entity> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:angular-mapper <entity> --module=<module> --app=<app> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:angular-http-repository <entity> --module=<module> --app=<app> --client=<service> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:angular-facade --module=<module> --app=<app> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:angular-ui-component <component> --module=<module> --app=<app> --no-interactive
+```

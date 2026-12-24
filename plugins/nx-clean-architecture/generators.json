@@ -34,6 +34,61 @@
       "factory": "./src/generators/docs/generator",
       "schema": "./src/generators/docs/schema.json",
       "description": "Create the Zensical docs project"
+    },
+    "angular-module": {
+      "factory": "./src/generators/angular-module/generator",
+      "schema": "./src/generators/angular-module/schema.json",
+      "description": "Create an Angular feature module shell"
+    },
+    "angular-errors": {
+      "factory": "./src/generators/angular-errors/generator",
+      "schema": "./src/generators/angular-errors/schema.json",
+      "description": "Create Angular module errors"
+    },
+    "angular-model": {
+      "factory": "./src/generators/angular-model/generator",
+      "schema": "./src/generators/angular-model/schema.json",
+      "description": "Create an Angular domain model"
+    },
+    "angular-repository": {
+      "factory": "./src/generators/angular-repository/generator",
+      "schema": "./src/generators/angular-repository/schema.json",
+      "description": "Create an Angular domain repository contract"
+    },
+    "angular-command": {
+      "factory": "./src/generators/angular-command/generator",
+      "schema": "./src/generators/angular-command/schema.json",
+      "description": "Create an Angular command use case"
+    },
+    "angular-query": {
+      "factory": "./src/generators/angular-query/generator",
+      "schema": "./src/generators/angular-query/schema.json",
+      "description": "Create an Angular query use case"
+    },
+    "angular-mapper": {
+      "factory": "./src/generators/angular-mapper/generator",
+      "schema": "./src/generators/angular-mapper/schema.json",
+      "description": "Create an Angular HTTP mapper"
+    },
+    "angular-http-repository": {
+      "factory": "./src/generators/angular-http-repository/generator",
+      "schema": "./src/generators/angular-http-repository/schema.json",
+      "description": "Create an Angular HTTP repository adapter"
+    },
+    "angular-facade": {
+      "factory": "./src/generators/angular-facade/generator",
+      "schema": "./src/generators/angular-facade/schema.json",
+      "description": "Create an Angular module facade"
+    },
+    "angular-page": {
+      "factory": "./src/generators/angular-page/generator",
+      "schema": "./src/generators/angular-page/schema.json",
+      "description": "Create an Angular page and route"
+    },
+    "angular-ui-component": {
+      "factory": "./src/generators/angular-ui-component/generator",
+      "schema": "./src/generators/angular-ui-component/schema.json",
+      "description": "Create an Angular module UI component"
     }
   }
 }

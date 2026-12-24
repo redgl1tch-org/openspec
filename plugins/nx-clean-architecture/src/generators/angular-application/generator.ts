@@ -1,7 +1,7 @@
-import { formatFiles, readProjectConfiguration } from '@nx/devkit';
+import { formatFiles, installPackagesTask, readProjectConfiguration, runTasksInSerial } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { applicationGenerator } from '@nx/angular/generators';
-import { applyAngularApplicationRepairs } from '../../lib/angular-application.js';
+import { applyAngularApplicationRepairs, applyAngularLocalize } from '../../lib/angular-application.js';
 import { assertProjectDoesNotExist, tags } from '../../lib/project.js';
 import type { AngularApplicationGeneratorSchema } from './schema.js';
 
@@ -40,6 +40,7 @@ export default async function angularApplicationGenerator(
     port,
     apiOrigin: apiOrigin(tree, schema.backendProject),
   });
+  applyAngularLocalize(tree, schema.name);
   await formatFiles(tree);
-  return install;
+  return runTasksInSerial(install, () => installPackagesTask(tree));
 }

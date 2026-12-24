@@ -5,7 +5,7 @@ import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { assertProjectDoesNotExist, pinAngularCompatibleVitest } from '../plugins/nx-clean-architecture/src/lib/project.ts';
-import { applyAngularApplicationRepairs } from '../plugins/nx-clean-architecture/src/lib/angular-application.ts';
+import { applyAngularApplicationRepairs, applyAngularLocalize } from '../plugins/nx-clean-architecture/src/lib/angular-application.ts';
 import angularApplicationGenerator from '../plugins/nx-clean-architecture/src/generators/angular-application/generator.ts';
 import { applyNestServiceRepairs } from '../plugins/nx-clean-architecture/src/lib/nest-service.ts';
 import nestServiceGenerator from '../plugins/nx-clean-architecture/src/generators/nest-service/generator.ts';
@@ -49,6 +49,29 @@ test('applyAngularApplicationRepairs writes typecheck, proxy and Playwright file
   assert.match(tree.read('apps/portal/playwright.config.ts', 'utf8') ?? '', /workers:\s*1/);
   const project = JSON.parse(tree.read('apps/portal/project.json', 'utf8') ?? '{}');
   assert.match(JSON.stringify(project.targets.typecheck), /tsconfig\.typecheck\.json/);
+});
+
+test('applyAngularLocalize adds polyfill, Vitest setup and the localize dependency', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write('package.json', '{ "name": "smoke" }\n');
+  tree.write(
+    'apps/portal/project.json',
+    JSON.stringify({
+      name: 'portal',
+      root: 'apps/portal',
+      targets: {
+        build: { options: { polyfills: [] } },
+        test: { options: {} },
+      },
+    })
+  );
+  applyAngularLocalize(tree, 'portal');
+  const pkg = JSON.parse(tree.read('package.json', 'utf8') ?? '{}');
+  assert.equal(pkg.dependencies['@angular/localize'], '^22.0.0');
+  const project = JSON.parse(tree.read('apps/portal/project.json', 'utf8') ?? '{}');
+  assert.equal(project.targets.build.options.polyfills.includes('@angular/localize/init'), true);
+  assert.match(tree.read('apps/portal/src/test-setup.ts', 'utf8') ?? '', /@angular\/localize\/init/);
+  assert.equal(project.targets.test.options.setupFiles.includes('apps/portal/src/test-setup.ts'), true);
 });
 
 test('angular-application throws when the app already exists', async () => {
@@ -137,6 +160,17 @@ test('plugin generators load under Node native TypeScript stripping', () => {
     'shared-library',
     'api-client',
     'docs',
+    'angular-module',
+    'angular-errors',
+    'angular-model',
+    'angular-repository',
+    'angular-command',
+    'angular-query',
+    'angular-mapper',
+    'angular-http-repository',
+    'angular-facade',
+    'angular-page',
+    'angular-ui-component',
   ]) {
     const generator = pathToFileURL(join(plugin, 'src/generators', name, 'generator.ts')).href;
     const result = spawnSync(

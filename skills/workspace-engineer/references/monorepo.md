@@ -59,3 +59,5 @@ pnpm nx g @nx-clean-architecture/plugin:docs --no-interactive
 ```
 
 Each generator finishes typecheck, proxy, Playwright harness, Storybook emit, MikroORM wiring, OpenAPI targets, Swagger mount, client package wiring or the docs project files. Do not repeat those repairs for a project this change just generated. Repair an older incomplete project by hand with the current skill rules.
+
+`angular-application` also wires `@angular/localize`. Feature artifacts inside an Angular app belong to `frontend-engineer`.

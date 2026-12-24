@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "id": "angular-facade",
+  "type": "object",
+  "properties": {
+    "module": { "type": "string", "description": "Angular module name" },
+    "app": { "type": "string", "description": "Angular application name" }
+  },
+  "required": ["module", "app"]
+}

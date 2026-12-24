@@ -1,6 +1,7 @@
 import {
   joinPathFragments,
   readProjectConfiguration,
+  updateJson,
   updateProjectConfiguration,
 } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
@@ -84,4 +85,42 @@ export default defineConfig({
     },
   };
   updateProjectConfiguration(tree, options.name, project);
+}
+
+export function applyAngularLocalize(tree: Tree, app: string): void {
+  if (tree.exists('package.json')) {
+    updateJson(tree, 'package.json', json => {
+      json.dependencies = json.dependencies ?? {};
+      json.dependencies['@angular/localize'] = json.dependencies['@angular/localize'] ?? '^22.0.0';
+      return json;
+    });
+  }
+  const setup = joinPathFragments('apps', app, 'src/test-setup.ts');
+  const currentSetup = tree.exists(setup) ? tree.read(setup, 'utf8') ?? '' : '';
+  if (!currentSetup.includes('@angular/localize/init')) {
+    tree.write(setup, `${currentSetup}import '@angular/localize/init';\n`);
+  }
+  const project = readProjectConfiguration(tree, app);
+  project.targets = project.targets ?? {};
+  const build = project.targets.build ?? { options: {} };
+  const buildOptions = { ...(build.options ?? {}) };
+  const polyfills = Array.isArray(buildOptions.polyfills)
+    ? [...buildOptions.polyfills]
+    : buildOptions.polyfills
+      ? [buildOptions.polyfills]
+      : [];
+  if (!polyfills.includes('@angular/localize/init')) {
+    polyfills.push('@angular/localize/init');
+  }
+  buildOptions.polyfills = polyfills;
+  project.targets.build = { ...build, options: buildOptions };
+  const testTarget = project.targets.test ?? { options: {} };
+  const testOptions = { ...(testTarget.options ?? {}) };
+  const setupFiles = Array.isArray(testOptions.setupFiles) ? [...testOptions.setupFiles] : [];
+  if (!setupFiles.includes(setup)) {
+    setupFiles.push(setup);
+  }
+  testOptions.setupFiles = setupFiles;
+  project.targets.test = { ...testTarget, options: testOptions };
+  updateProjectConfiguration(tree, app, project);
 }

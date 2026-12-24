@@ -8,6 +8,7 @@ Read when this change creates or extends a frontend command or query.
 - Define `<UseCase>Input` and `<UseCase>Output` in that file. The sole public operation is `exec`.
 - Inject repository contracts by constructor into a plain TypeScript class.
 - Return `Promise<Result<…>>`. No decorators, containers, concrete repositories, navigation, UI, reactive state or HTTP.
+- Create commands with `angular-command` and queries with `angular-query`.
 
 ## Dependencies
 

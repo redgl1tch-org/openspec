@@ -1,0 +1,348 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
+import { classify, moduleErrorType } from '../plugins/nx-clean-architecture/src/lib/names.ts';
+import {
+  assertAppExists,
+  assertClientExists,
+  assertFileDoesNotExist,
+  assertModuleExists,
+  assertUiLibrariesExist,
+  resolveResultImport,
+} from '../plugins/nx-clean-architecture/src/lib/frontend.ts';
+
+test('classify turns kebab-case into PascalCase', () => {
+  assert.equal(classify('create-customer'), 'CreateCustomer');
+  assert.equal(moduleErrorType('customers'), 'CustomersError');
+});
+
+test('assertAppExists throws when the Angular app is missing', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  assert.throws(() => assertAppExists(tree, 'portal'), /angular-application/);
+});
+
+test('assertModuleExists throws when provide-<module>.ts is missing', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write('apps/portal/project.json', '{ "name": "portal", "root": "apps/portal" }\n');
+  assert.throws(() => assertModuleExists(tree, 'portal', 'customers'), /angular-module/);
+});
+
+test('assertFileDoesNotExist throws when the artifact exists', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write('apps/portal/src/app/modules/customers/index.ts', 'export {};\n');
+  assert.throws(
+    () => assertFileDoesNotExist(tree, 'apps/portal/src/app/modules/customers/index.ts'),
+    /already exists/
+  );
+});
+
+test('assertUiLibrariesExist throws when design-system or ui is missing', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  assert.throws(() => assertUiLibrariesExist(tree), /design-system|ui/);
+});
+
+test('resolveResultImport prefers packages/shared/arch when it exports Result', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write('packages/shared/arch/package.json', '{ "name": "@smoke/arch" }\n');
+  tree.write('packages/shared/arch/src/index.ts', 'export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };\n');
+  assert.equal(resolveResultImport(tree), '@smoke/arch');
+});
+
+test('resolveResultImport fails when no shared package exports Result', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  assert.throws(() => resolveResultImport(tree), /Result/);
+});
+
+test('assertClientExists throws when the api-client package is missing', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  assert.throws(() => assertClientExists(tree, 'customers'), /api-client/);
+});
+
+import angularModuleGenerator from '../plugins/nx-clean-architecture/src/generators/angular-module/generator.ts';
+import angularErrorsGenerator from '../plugins/nx-clean-architecture/src/generators/angular-errors/generator.ts';
+import angularModelGenerator from '../plugins/nx-clean-architecture/src/generators/angular-model/generator.ts';
+import angularRepositoryGenerator from '../plugins/nx-clean-architecture/src/generators/angular-repository/generator.ts';
+
+function seedApp(tree: ReturnType<typeof createTreeWithEmptyWorkspace>) {
+  tree.write('apps/portal/project.json', '{ "name": "portal", "root": "apps/portal" }\n');
+}
+
+function seedResult(tree: ReturnType<typeof createTreeWithEmptyWorkspace>) {
+  tree.write('packages/shared/arch/package.json', '{ "name": "@smoke/arch" }\n');
+  tree.write(
+    'packages/shared/arch/src/index.ts',
+    'export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };\n'
+  );
+}
+
+test('angular-module writes provide and index files', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  await angularModuleGenerator(tree, { name: 'customers', app: 'portal' });
+  assert.match(
+    tree.read('apps/portal/src/app/modules/customers/provide-customers.ts', 'utf8') ?? '',
+    /makeEnvironmentProviders\(\[\]\)/
+  );
+  assert.match(
+    tree.read('apps/portal/src/app/modules/customers/index.ts', 'utf8') ?? '',
+    /provideCustomers/
+  );
+});
+
+test('angular-module throws when the module already exists', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  tree.write('apps/portal/src/app/modules/customers/provide-customers.ts', 'export function provideCustomers() {}\n');
+  await assert.rejects(() => angularModuleGenerator(tree, { name: 'customers', app: 'portal' }), /already exists/);
+});
+
+test('angular-errors writes CustomersError and exports it from index', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  await angularModuleGenerator(tree, { name: 'customers', app: 'portal' });
+  await angularErrorsGenerator(tree, { module: 'customers', app: 'portal' });
+  assert.match(
+    tree.read('apps/portal/src/app/modules/customers/domain/customers.errors.ts', 'utf8') ?? '',
+    /export type CustomersError/
+  );
+  assert.match(tree.read('apps/portal/src/app/modules/customers/index.ts', 'utf8') ?? '', /CustomersError/);
+});
+
+test('angular-model writes an immutable Customer model', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  await angularModuleGenerator(tree, { name: 'customers', app: 'portal' });
+  await angularModelGenerator(tree, { name: 'customer', module: 'customers', app: 'portal' });
+  assert.match(
+    tree.read('apps/portal/src/app/modules/customers/domain/customer.model.ts', 'utf8') ?? '',
+    /readonly id: string/
+  );
+});
+
+test('angular-repository requires model, errors and Result', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  await angularModuleGenerator(tree, { name: 'customers', app: 'portal' });
+  await assert.rejects(
+    () => angularRepositoryGenerator(tree, { name: 'customer', module: 'customers', app: 'portal' }),
+    /model|errors|Result/
+  );
+});
+
+test('angular-repository writes an abstract CustomerRepository', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  seedResult(tree);
+  await angularModuleGenerator(tree, { name: 'customers', app: 'portal' });
+  await angularErrorsGenerator(tree, { module: 'customers', app: 'portal' });
+  await angularModelGenerator(tree, { name: 'customer', module: 'customers', app: 'portal' });
+  await angularRepositoryGenerator(tree, { name: 'customer', module: 'customers', app: 'portal' });
+  const source = tree.read('apps/portal/src/app/modules/customers/domain/customer.repository.ts', 'utf8') ?? '';
+  assert.match(source, /export abstract class CustomerRepository/);
+  assert.match(source, /findById\(id: string\): Promise<Result<Customer, CustomersError>>/);
+  assert.match(source, /@smoke\/arch/);
+});
+
+import angularCommandGenerator from '../plugins/nx-clean-architecture/src/generators/angular-command/generator.ts';
+import angularQueryGenerator from '../plugins/nx-clean-architecture/src/generators/angular-query/generator.ts';
+
+async function seedDomain(tree: ReturnType<typeof createTreeWithEmptyWorkspace>) {
+  seedApp(tree);
+  seedResult(tree);
+  await angularModuleGenerator(tree, { name: 'customers', app: 'portal' });
+  await angularErrorsGenerator(tree, { module: 'customers', app: 'portal' });
+  await angularModelGenerator(tree, { name: 'customer', module: 'customers', app: 'portal' });
+  await angularRepositoryGenerator(tree, { name: 'customer', module: 'customers', app: 'portal' });
+}
+
+test('angular-command writes exec boilerplate and registers the provider', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  await seedDomain(tree);
+  await angularCommandGenerator(tree, {
+    name: 'create-customer',
+    module: 'customers',
+    app: 'portal',
+    repository: 'customer',
+  });
+  const source =
+    tree.read('apps/portal/src/app/modules/customers/application/create-customer/create-customer.cmd.ts', 'utf8') ?? '';
+  assert.match(source, /export class CreateCustomerCommand/);
+  assert.match(source, /async exec\(/);
+  assert.match(source, /CreateCustomerCommand.exec is not implemented/);
+  assert.match(
+    tree.read('apps/portal/src/app/modules/customers/provide-customers.ts', 'utf8') ?? '',
+    /CreateCustomerCommand/
+  );
+  assert.doesNotMatch(tree.read('apps/portal/src/app/modules/customers/index.ts', 'utf8') ?? '', /CreateCustomerCommand/);
+});
+
+test('angular-command throws when the repository is missing', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  await angularModuleGenerator(tree, { name: 'customers', app: 'portal' });
+  await assert.rejects(
+    () =>
+      angularCommandGenerator(tree, {
+        name: 'create-customer',
+        module: 'customers',
+        app: 'portal',
+        repository: 'customer',
+      }),
+    /angular-repository|repository/
+  );
+});
+
+test('angular-query writes a qry file', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  await seedDomain(tree);
+  await angularQueryGenerator(tree, {
+    name: 'get-customer-by-id',
+    module: 'customers',
+    app: 'portal',
+    repository: 'customer',
+  });
+  assert.match(
+    tree.read('apps/portal/src/app/modules/customers/application/get-customer-by-id/get-customer-by-id.qry.ts', 'utf8') ?? '',
+    /export class GetCustomerByIdQuery/
+  );
+});
+
+import angularMapperGenerator from '../plugins/nx-clean-architecture/src/generators/angular-mapper/generator.ts';
+import angularHttpRepositoryGenerator from '../plugins/nx-clean-architecture/src/generators/angular-http-repository/generator.ts';
+
+test('angular-mapper writes toDomain and toDto placeholders', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  await angularModuleGenerator(tree, { name: 'customers', app: 'portal' });
+  await angularModelGenerator(tree, { name: 'customer', module: 'customers', app: 'portal' });
+  await angularMapperGenerator(tree, { name: 'customer', module: 'customers', app: 'portal' });
+  const source = tree.read('apps/portal/src/app/modules/customers/infrastructure/http/customer.mapper.ts', 'utf8') ?? '';
+  assert.match(source, /export function toDomain/);
+  assert.match(source, /export function toDto/);
+  assert.match(source, /toDomain is not implemented/);
+});
+
+test('angular-http-repository requires mapper and client', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  await seedDomain(tree);
+  await assert.rejects(
+    () =>
+      angularHttpRepositoryGenerator(tree, {
+        name: 'customer',
+        module: 'customers',
+        app: 'portal',
+        client: 'customers',
+      }),
+    /mapper|api-client/
+  );
+});
+
+test('angular-http-repository extends the abstract repository and binds the provider', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  await seedDomain(tree);
+  await angularMapperGenerator(tree, { name: 'customer', module: 'customers', app: 'portal' });
+  tree.write('packages/frontend/api-clients/customers/project.json', '{ "name": "customers-api-client" }\n');
+  await angularHttpRepositoryGenerator(tree, {
+    name: 'customer',
+    module: 'customers',
+    app: 'portal',
+    client: 'customers',
+  });
+  const source =
+    tree.read('apps/portal/src/app/modules/customers/infrastructure/http/customer.http-repository.ts', 'utf8') ?? '';
+  assert.match(source, /export class CustomerHttpRepository extends CustomerRepository/);
+  assert.match(source, /customers-api-client/);
+  assert.match(source, /CustomerHttpRepository.findById is not implemented/);
+  assert.match(
+    tree.read('apps/portal/src/app/modules/customers/provide-customers.ts', 'utf8') ?? '',
+    /useClass: CustomerHttpRepository/
+  );
+});
+
+import angularFacadeGenerator from '../plugins/nx-clean-architecture/src/generators/angular-facade/generator.ts';
+
+test('angular-facade writes readonly status and injects existing use cases', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  await seedDomain(tree);
+  await angularCommandGenerator(tree, {
+    name: 'create-customer',
+    module: 'customers',
+    app: 'portal',
+    repository: 'customer',
+  });
+  await angularFacadeGenerator(tree, { module: 'customers', app: 'portal' });
+  const source = tree.read('apps/portal/src/app/modules/customers/infrastructure/state/customers.facade.ts', 'utf8') ?? '';
+  assert.match(source, /export class CustomersFacade/);
+  assert.match(source, /asReadonly\(\)/);
+  assert.match(source, /inject\(CreateCustomerCommand\)/);
+  assert.match(tree.read('apps/portal/src/app/modules/customers/index.ts', 'utf8') ?? '', /CustomersFacade/);
+  assert.match(tree.read('apps/portal/src/app/modules/customers/provide-customers.ts', 'utf8') ?? '', /CustomersFacade/);
+});
+
+test('a later command updates an existing facade', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  await seedDomain(tree);
+  await angularFacadeGenerator(tree, { module: 'customers', app: 'portal' });
+  await angularCommandGenerator(tree, {
+    name: 'create-customer',
+    module: 'customers',
+    app: 'portal',
+    repository: 'customer',
+  });
+  assert.match(
+    tree.read('apps/portal/src/app/modules/customers/infrastructure/state/customers.facade.ts', 'utf8') ?? '',
+    /inject\(CreateCustomerCommand\)/
+  );
+});
+
+import angularPageGenerator from '../plugins/nx-clean-architecture/src/generators/angular-page/generator.ts';
+import angularUiComponentGenerator from '../plugins/nx-clean-architecture/src/generators/angular-ui-component/generator.ts';
+
+function seedUi(tree: ReturnType<typeof createTreeWithEmptyWorkspace>) {
+  tree.write('packages/frontend/design-system/project.json', '{ "name": "design-system" }\n');
+  tree.write('packages/frontend/ui/project.json', '{ "name": "ui" }\n');
+}
+
+test('angular-page throws when design-system or ui is missing', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  tree.write('apps/portal/src/app/app.routes.ts', 'export const appRoutes = [];\n');
+  await assert.rejects(() => angularPageGenerator(tree, { name: 'create-customer', app: 'portal' }), /design-system|ui/);
+});
+
+test('angular-page writes OnPush files and a route', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  seedUi(tree);
+  tree.write('apps/portal/src/app/app.routes.ts', 'export const appRoutes = [];\n');
+  await angularPageGenerator(tree, { name: 'create-customer', app: 'portal' });
+  const page = tree.read('apps/portal/src/app/pages/create-customer/create-customer.page.ts', 'utf8') ?? '';
+  assert.match(page, /ChangeDetectionStrategy.OnPush/);
+  assert.match(tree.read('apps/portal/src/app/pages/create-customer/create-customer.page.html', 'utf8') ?? '', /i18n/);
+  assert.match(tree.read('apps/portal/src/app/app.routes.ts', 'utf8') ?? '', /create-customer/);
+  assert.match(tree.read('apps/portal/src/app/app.routes.ts', 'utf8') ?? '', /loadComponent/);
+});
+
+test('angular-page --module requires the facade', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  seedUi(tree);
+  tree.write('apps/portal/src/app/app.routes.ts', 'export const appRoutes = [];\n');
+  await angularModuleGenerator(tree, { name: 'customers', app: 'portal' });
+  await assert.rejects(
+    () => angularPageGenerator(tree, { name: 'create-customer', app: 'portal', module: 'customers' }),
+    /facade/
+  );
+});
+
+test('angular-ui-component writes input/output OnPush files', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  seedUi(tree);
+  await angularModuleGenerator(tree, { name: 'customers', app: 'portal' });
+  await angularUiComponentGenerator(tree, { name: 'customer-form', module: 'customers', app: 'portal' });
+  const source =
+    tree.read('apps/portal/src/app/modules/customers/infrastructure/ui/customer-form/customer-form.component.ts', 'utf8') ?? '';
+  assert.match(source, /ChangeDetectionStrategy.OnPush/);
+  assert.match(source, /input\(/);
+});
