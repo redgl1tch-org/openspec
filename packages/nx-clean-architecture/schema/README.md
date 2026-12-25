@@ -2,7 +2,7 @@
 
 [![nx-clean-architecture](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml/badge.svg)](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml)
 
-This folder is the installable schema unit. The four engineer skills live in the repository `skills/` directory and are copied into the consumer with this schema. Tests, examples and repository notes are not runtime dependencies.
+This folder is the installable schema unit. The four engineer skills live in the sibling `skills/` Nx project and are copied into the consumer with this schema. Tests, examples and repository notes are not runtime dependencies.
 
 ## Contents
 
@@ -41,7 +41,7 @@ Angular modules compose with `provide-<module>.ts`. Pages live under `apps/<app>
 From the consumer repository root, on macOS or Linux:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/redgl1tch-org/openspec/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/redgl1tch-org/openspec/main/packages/nx-clean-architecture/installer/install.sh | bash
 ```
 
 Select `nx-clean-architecture` when prompted. The installer:
@@ -68,7 +68,7 @@ OpenSpec 2.4 can link this repository as a preset collection:
 openspec preset add nx-clean-architecture https://github.com/redgl1tch-org/openspec
 ```
 
-`openspec preset add` records the collection commit in `openspec/config.yaml`. After the first published revision, pin that SHA for a reproducible install. The collection schema lives at `schemas/nx-clean-architecture` and points at `openspec/schemas/nx-clean-architecture`. Preset add does not copy the four engineer skills. Use `install.sh`, or copy `skills/<name>/` to `.agents/skills/<name>/`.
+`openspec preset add` records the collection commit in `openspec/config.yaml`. After the first published revision, pin that SHA for a reproducible install. The collection schema lives at `schemas/nx-clean-architecture` and points to this project at `packages/nx-clean-architecture/schema`. Preset add does not copy the four engineer skills. Use `packages/nx-clean-architecture/installer/install.sh`, or copy `packages/nx-clean-architecture/skills/<name>/` to `.agents/skills/<name>/`.
 
 ### Resolve guidance
 
@@ -155,7 +155,7 @@ See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recor
 | A service uses MikroORM below 7 | Pause and upgrade to MikroORM 7. Consult `backend-engineer` |
 | A controller injects a repository or `EntityManager` | Invoke one use case from the controller. Consult `backend-engineer` |
 | A required UI skill is missing | Install `design-system` from `https://github.com/nextlevelbuilder/ui-ux-pro-max-skill` or `frontend-design` from `https://github.com/anthropics/skills` and pause until it is present |
-| A required engineer skill is missing | Copy `skills/<name>/` from this repository to `.agents/skills/<name>/`, or rerun `install.sh` |
+| A required engineer skill is missing | Copy `packages/nx-clean-architecture/skills/<name>/` from this repository to `.agents/skills/<name>/`, or rerun `packages/nx-clean-architecture/installer/install.sh` |
 | Workspace project scaffolding uses `@nx/angular:application` or `@nx/nest:application` | Run `@nx-clean-architecture/plugin:<generator>`. Consult `workspace-engineer` |
 | Angular feature scaffolding copies skill cards by hand | Run `@nx-clean-architecture/plugin:angular-<artifact>`. Consult `frontend-engineer` |
 | Nest feature scaffolding copies skill cards by hand | Run `@nx-clean-architecture/plugin:nest-<artifact>`. Consult `backend-engineer` |

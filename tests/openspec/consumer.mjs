@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 export const schema = 'openspec/schemas/nx-clean-architecture';
+const schemaSource = 'packages/nx-clean-architecture/schema';
 
 export function consumer(t, name) {
   const root = mkdtempSync(join(tmpdir(), 'nx-schema-'));
@@ -35,11 +36,11 @@ export function consumer(t, name) {
   }
 
   run('init', '--tools', 'none');
-  cpSync(schema, join(root, schema), { recursive: true });
+  cpSync(schemaSource, join(root, schema), { recursive: true });
   cpSync('tests/openspec/examples/config.yaml', join(root, 'openspec/config.yaml'));
   mkdirSync(join(root, '.agents/skills'), { recursive: true });
   for (const skillName of ['frontend-engineer', 'backend-engineer', 'workspace-engineer', 'art-director']) {
-    cpSync(join('skills', skillName), join(root, '.agents/skills', skillName), { recursive: true });
+    cpSync(join('packages/nx-clean-architecture/skills', skillName), join(root, '.agents/skills', skillName), { recursive: true });
   }
   run('new', 'change', name);
   return { root, dir, put, run, json: (...args) => JSON.parse(run(...args, '--json')) };

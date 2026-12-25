@@ -43,7 +43,7 @@ const movedSchemaPaths = [
 const changeTypeGuides = ['change-types/bootstrap', 'change-types/feature', 'change-types/bugfix', 'change-types/refactor'];
 
 function skillFile(name, relative = 'SKILL.md') {
-  return join(repo, 'skills', name, relative);
+  return join(repo, 'packages/nx-clean-architecture/skills', name, relative);
 }
 
 test('rendered prompts route to skills and shared schema guidance', t => {

@@ -11,20 +11,20 @@
 
 [![Tests](https://github.com/redgl1tch-org/openspec/actions/workflows/test.yml/badge.svg)](https://github.com/redgl1tch-org/openspec/actions/workflows/test.yml)
 
-Portable OpenSpec schemas for consumer repositories. Each schema is documented at its installable path under `openspec/schemas/`.
+Portable OpenSpec schemas for consumer repositories. The nx-clean-architecture schema source is in `packages/nx-clean-architecture/schema`; the installer copies it to `openspec/schemas/` in consumer repositories.
 
 ## Schema catalog
 
 | Schema | Status | Description |
 | --- | --- | --- |
-| [`nx-clean-architecture`](openspec/schemas/nx-clean-architecture/README.md) | [![nx-clean-architecture](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml/badge.svg)](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml) | Schema for one business change in an Nx and pnpm workspace. |
+| [`nx-clean-architecture`](packages/nx-clean-architecture/schema/README.md) | [![nx-clean-architecture](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml/badge.svg)](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml) | Schema for one business change in an Nx and pnpm workspace. |
 
 ## Install
 
 From the consumer repository root, on macOS or Linux:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/redgl1tch-org/openspec/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/redgl1tch-org/openspec/main/packages/nx-clean-architecture/installer/install.sh | bash
 ```
 
 The installer uses [Gum](https://github.com/charmbracelet/gum) for prompts, spinners, and the completion summary. If `gum` is missing, it installs the latest release into `~/.local/bin`.

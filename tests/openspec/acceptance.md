@@ -1,6 +1,6 @@
 # Nx consumer acceptance
 
-Run these scenarios in an authorized disposable Nx/pnpm workspace. Do not use an author's working checkout. Create the workspace with `pnpx create-nx-workspace@24.1.1 --preset=apps --pm=pnpm --nxCloud=skip --interactive=false`. The workspace must contain no Angular application and no Nest service. Copy `openspec/schemas/nx-clean-architecture/` to the same relative path and merge `tests/openspec/examples/config.yaml` into `openspec/config.yaml`, keeping any other existing keys.
+Run these scenarios in an authorized disposable Nx/pnpm workspace. Do not use an author's working checkout. Create the workspace with `pnpx create-nx-workspace@24.1.1 --preset=apps --pm=pnpm --nxCloud=skip --interactive=false`. The workspace must contain no Angular application and no Nest service. Copy `packages/nx-clean-architecture/schema/` from this repository to `openspec/schemas/nx-clean-architecture/` in the workspace and merge `tests/openspec/examples/config.yaml` into `openspec/config.yaml`, keeping any other existing keys.
 
 Record environment, input, expected outcome, actual outcome, commands, evidence location, status and reviewer for `AC-001` through `AC-010`. Missing tooling or a missing representative workspace is `BLOCKED`. Do not invent results. Docker must be running before any Testcontainers check.
 

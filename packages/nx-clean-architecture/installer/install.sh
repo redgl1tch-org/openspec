@@ -354,6 +354,9 @@ install_skills() {
 copy_schema() {
   local source="${SCHEMA_ROOT}/openspec/schemas/${SELECTED_SCHEMA}"
   local target="openspec/schemas/${SELECTED_SCHEMA}"
+  if [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" && -d "${SCHEMA_ROOT}/packages/nx-clean-architecture/schema" ]]; then
+    source="${SCHEMA_ROOT}/packages/nx-clean-architecture/schema"
+  fi
   mkdir -p openspec/schemas
   if [[ -d "${target}" ]]; then
     confirm "Schema ${SELECTED_SCHEMA} already exists. Replace it?" || die "Schema replacement cancelled"
@@ -364,7 +367,7 @@ copy_schema() {
 
 copy_engineer_skills() {
   [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]] || return 0
-  local source="${SCHEMA_ROOT}/skills"
+  local source="${SCHEMA_ROOT}/packages/nx-clean-architecture/skills"
   local name
   [[ -d "${source}" ]] || die "Missing skills directory in the schema source"
   mkdir -p .agents/skills
@@ -377,8 +380,8 @@ copy_engineer_skills() {
 
 copy_plugin() {
   [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]] || return 0
-  local source="${SCHEMA_ROOT}/plugins/nx-clean-architecture"
-  [[ -f "${source}/package.json" ]] || die "Missing plugins/nx-clean-architecture/package.json in the schema source"
+  local source="${SCHEMA_ROOT}/packages/nx-clean-architecture/plugin"
+  [[ -f "${source}/package.json" ]] || die "Missing packages/nx-clean-architecture/plugin/package.json in the schema source"
   local package_url="${OPENSPEC_NX_PLUGIN_URL:-https://github.com/${NX_PLUGIN_REPOSITORY}/releases/download/nx-plugin-v${NX_PLUGIN_VERSION}/nx-clean-architecture-plugin-${NX_PLUGIN_VERSION}.tgz}"
 
   if have pnpm; then

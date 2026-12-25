@@ -14,7 +14,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '../..');
-const canonical = join(repo, 'openspec/schemas/nx-clean-architecture');
+const canonical = join(repo, 'packages/nx-clean-architecture/schema');
 const collectionSchema = join(repo, 'schemas/nx-clean-architecture');
 const presetFile = join(repo, 'presets/nx-clean-architecture.yaml');
 const exampleConfig = join(repo, 'tests/openspec/examples/config.yaml');

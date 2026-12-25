@@ -149,8 +149,8 @@ test('docs generator fails when docs already exists', async () => {
 });
 
 test('plugin generators load under Node native TypeScript stripping', () => {
-  const repo = join(fileURLToPath(new URL('.', import.meta.url)), '../../../..');
-  const plugin = join(repo, 'plugins/nx-clean-architecture');
+  const repo = join(fileURLToPath(new URL('.', import.meta.url)), '../../../../..');
+  const plugin = join(repo, 'packages/nx-clean-architecture/plugin');
   const register = join(repo, 'node_modules/nx/dist/src/plugins/js/utils/register.js');
   for (const name of [
     'angular-application',
