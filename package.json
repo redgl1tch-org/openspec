@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.test.mjs && node --import tsx --test plugins/nx-clean-architecture/src/lib/generators.test.ts plugins/nx-clean-architecture/src/generators/angular/generators.test.ts plugins/nx-clean-architecture/src/generators/nest/generators.test.ts plugins/nx-clean-architecture/src/lib/render-template.test.ts tests/generators.smoke.test.ts"
+    "test": "node --test && nx run @nx-clean-architecture/plugin:test && nx run workspace-tests:test-smoke"
   },
   "devDependencies": {
     "@nx/angular": "24.1.1",
@@ -11,11 +11,13 @@
     "@nx/js": "24.1.1",
     "@nx/nest": "24.1.1",
     "@nx/storybook": "24.1.1",
+    "@nx/vitest": "24.1.1",
     "@types/ejs": "^3.1.5",
     "ejs": "5.0.1",
     "nx": "24.1.1",
     "tsx": "4.20.6",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vitest": "^4.0.8"
   },
   "packageManager": "pnpm@10.33.2+sha512.a90faf6feeab71ad6c6e57f94e0fe1a12f5dcc22cd754db40ae9593eb6a3e0b6b12e3540218bb37ae083404b1f2ce6db2a4121e979829b4aff94b99f49da1cf8"
 }
