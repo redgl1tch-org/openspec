@@ -390,10 +390,11 @@ copy_plugin() {
       run_step "Linking nx-clean-architecture plugin..." \
         pnpm add -D "${package_url}" \
           "@nx/devkit@${nx_version}" "@nx/js@${nx_version}" \
-          "@nx/angular@${nx_version}" "@nx/nest@${nx_version}"
+          "@nx/angular@${nx_version}" "@nx/nest@${nx_version}" \
+          --allow-build=@parcel/watcher
     else
       run_step "Linking nx-clean-architecture plugin..." \
-        pnpm add -D "${package_url}"
+        pnpm add -D "${package_url}" --allow-build=@parcel/watcher
     fi
   fi
 }
