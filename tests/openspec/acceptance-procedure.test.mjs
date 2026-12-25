@@ -4,8 +4,9 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
-const text = readFileSync(join(repo, 'tests/acceptance.md'), 'utf8');
+const testRoot = dirname(fileURLToPath(import.meta.url));
+const repo = join(testRoot, '../..');
+const text = readFileSync(join(testRoot, 'acceptance.md'), 'utf8');
 
 test('acceptance procedure follows schema revision 7', () => {
   assert.match(text, /create-nx-workspace@24\.1\.1/);

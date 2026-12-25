@@ -5,7 +5,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { consumer, schema } from './consumer.mjs';
 
-const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
+const repo = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const skills = ['frontend-engineer', 'backend-engineer', 'workspace-engineer', 'art-director'];
 
 const schemaRoutes = {

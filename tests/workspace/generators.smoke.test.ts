@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const repo = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+const repo = join(fileURLToPath(new URL('.', import.meta.url)), '../..');
 
 function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv = process.env) {
   const result = spawnSync(command, args, {

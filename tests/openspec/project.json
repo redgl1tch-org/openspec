@@ -1,0 +1,15 @@
+{
+  "name": "openspec-tests",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "tests/openspec",
+  "tags": ["type:test", "scope:openspec"],
+  "targets": {
+    "test": {
+      "command": "node tests/run.mjs --test tests/openspec/*.test.mjs",
+      "options": {
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}
