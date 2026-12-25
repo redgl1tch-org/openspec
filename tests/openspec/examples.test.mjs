@@ -7,7 +7,7 @@ import { consumer } from './consumer.mjs';
 for (const name of ['change-email', 'extract-mapper']) {
   test(`strict validation: ${name}`, t => {
     const { dir, run, json, put } = consumer(t, name);
-    const example = `examples/changes/${name}`;
+    const example = `tests/openspec/examples/changes/${name}`;
     assert.ok(existsSync(example), `missing example: ${example}`);
     cpSync(example, dir, { recursive: true });
     const skipped = name === 'extract-mapper';

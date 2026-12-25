@@ -114,7 +114,7 @@ test('example task plans pass the task graph check', () => {
     const result = spawnSync(process.execPath, [
       join(schema, 'bin/check-tasks.mjs'),
       '--file',
-      `examples/changes/${name}/tasks.md`,
+      `tests/openspec/examples/changes/${name}/tasks.md`,
     ], { encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr || result.stdout);
   }

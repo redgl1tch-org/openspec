@@ -66,7 +66,7 @@ Email update for the current customer.
 
   for (const name of ['change-email', 'extract-mapper']) {
     const example = consumer(t, name);
-    cpSync(`examples/changes/${name}`, example.dir, { recursive: true });
+    cpSync(`tests/openspec/examples/changes/${name}`, example.dir, { recursive: true });
     const planning = runNode(example.root, join(example.root, schema, check), ['--change', name]);
     assert.equal(planning.status, 0, planning.stderr || planning.stdout);
     const closing = runNode(example.root, join(example.root, schema, check), ['--change', name, '--for', 'archive']);

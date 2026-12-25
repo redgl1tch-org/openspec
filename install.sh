@@ -400,8 +400,8 @@ copy_plugin() {
 }
 
 example_config() {
-  local path="${SCHEMA_ROOT}/examples/config.yaml"
-  [[ -f "${path}" ]] || die "Missing examples/config.yaml in the schema source"
+  local path="${SCHEMA_ROOT}/tests/openspec/examples/config.yaml"
+  [[ -f "${path}" ]] || die "Missing tests/openspec/examples/config.yaml in the schema source"
   printf '%s\n' "${path}"
 }
 

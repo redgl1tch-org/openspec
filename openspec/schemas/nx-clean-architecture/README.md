@@ -123,8 +123,8 @@ Each tracked task is one Conventional Commit whose scope is the Nx project name.
 
 Reviewed plans, not successful runs:
 
-- `examples/changes/change-email/` — feature with a `customer-email` delta
-- `examples/changes/extract-mapper/` — refactor that requires `skip_specs: true` and no `specs/` directory
+- `tests/openspec/examples/changes/change-email/` — feature with a `customer-email` delta
+- `tests/openspec/examples/changes/extract-mapper/` — refactor that requires `skip_specs: true` and no `specs/` directory
 
 ## Validate and troubleshoot
 
@@ -147,7 +147,7 @@ See `CHANGELOG.md` and `docs/validation/nx-clean-architecture.md`. The ten recor
 | Validation fails after an upstream update | Fork the new upstream schema under a temporary name and compare it with this folder before replacing files |
 | Instructions mention a missing reference or skill | Restore the named schema file or copy `skills/<name>/` to `.agents/skills/<name>/`. Do not invent the missing rule |
 | An agent asks which framework or database to use | The schema stack is Angular, NestJS, MikroORM and PostgreSQL. Record it in `openspec/config.yaml` `context`, including when that key already holds other notes |
-| Archive instructions omit verification evidence | Confirm `operations.archive` and the `review-verification` lifecycle action from `examples/config.yaml` |
+| Archive instructions omit verification evidence | Confirm `operations.archive` and the `review-verification` lifecycle action from `tests/openspec/examples/config.yaml` |
 | An Angular app is planned before a design system | Create or reuse `packages/frontend/design-system` and `packages/frontend/ui` first. Consult `art-director` |
 | Angular UI is planned below Angular 22 | Pause and upgrade to Angular 22. Consult `frontend-engineer` |
 | A new form uses Reactive or template-driven Forms | Use Signal Forms from `@angular/forms/signals`. Consult `frontend-engineer` |

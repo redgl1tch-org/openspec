@@ -17,7 +17,7 @@ const repo = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const canonical = join(repo, 'openspec/schemas/nx-clean-architecture');
 const collectionSchema = join(repo, 'schemas/nx-clean-architecture');
 const presetFile = join(repo, 'presets/nx-clean-architecture.yaml');
-const exampleConfig = join(repo, 'examples/config.yaml');
+const exampleConfig = join(repo, 'tests/openspec/examples/config.yaml');
 
 function tempDir(t, prefix) {
   const dir = mkdtempSync(join(tmpdir(), prefix));
