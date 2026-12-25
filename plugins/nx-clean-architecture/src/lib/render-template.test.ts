@@ -8,7 +8,7 @@ import {
   generatorTemplate,
   libTemplate,
   renderTemplate,
-} from '../plugins/nx-clean-architecture/src/lib/render-template.ts';
+} from './render-template.ts';
 
 test('renderTemplate interpolates values', () => {
   const dir = mkdtempSync(join(tmpdir(), 'plugin-templates-'));
@@ -37,7 +37,7 @@ test('renderTemplate throws when the template is missing', () => {
 });
 
 test('generatorTemplate resolves files next to the generator module', () => {
-  const url = new URL('../plugins/nx-clean-architecture/src/generators/nest/nest-entity/generator.ts', import.meta.url).href;
+  const url = new URL('../generators/nest/nest-entity/generator.ts', import.meta.url).href;
   assert.match(generatorTemplate(url, 'entity.ts'), /generators\/nest\/nest-entity\/files\/entity\.ts$/);
 });
 
@@ -53,9 +53,9 @@ function walk(dir: string): string[] {
 }
 
 test('plugin TypeScript no longer embeds generated workspace source', () => {
-  const root = join(dirname(fileURLToPath(import.meta.url)), '../plugins/nx-clean-architecture/src');
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   const leftovers = walk(root)
-    .filter(path => path.endsWith('.ts') && !path.includes('/files/') && !path.includes('/templates/'))
+    .filter(path => path.endsWith('.ts') && !path.endsWith('.test.ts') && !path.includes('/files/') && !path.includes('/templates/'))
     .flatMap(path => {
       const source = readFileSync(path, 'utf8');
       return /`export class \$\{|`export type \$\{|`import \{ Module \} from '@nestjs\/common'|JSON\.stringify\(/.test(source)

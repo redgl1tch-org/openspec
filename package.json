@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test && node --import tsx --test tests/generators.test.ts tests/frontend-generators.test.ts tests/backend-generators.test.ts tests/plugin-templates.test.ts tests/generators.smoke.test.ts"
+    "test": "node --test tests/*.test.mjs && node --import tsx --test plugins/nx-clean-architecture/src/lib/generators.test.ts plugins/nx-clean-architecture/src/generators/angular/generators.test.ts plugins/nx-clean-architecture/src/generators/nest/generators.test.ts plugins/nx-clean-architecture/src/lib/render-template.test.ts tests/generators.smoke.test.ts"
   },
   "devDependencies": {
     "@nx/angular": "24.1.1",

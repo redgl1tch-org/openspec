@@ -4,15 +4,15 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { assertProjectDoesNotExist, pinAngularCompatibleVitest } from '../plugins/nx-clean-architecture/src/lib/project.ts';
-import { applyAngularApplicationRepairs, applyAngularLocalize } from '../plugins/nx-clean-architecture/src/lib/angular-application.ts';
-import angularApplicationGenerator from '../plugins/nx-clean-architecture/src/generators/angular/angular-application/generator.ts';
-import { applyNestServiceRepairs } from '../plugins/nx-clean-architecture/src/lib/nest-service.ts';
-import nestServiceGenerator from '../plugins/nx-clean-architecture/src/generators/nest/nest-service/generator.ts';
-import { applyUiLibraryRepairs } from '../plugins/nx-clean-architecture/src/lib/ui-library.ts';
-import { writeApiClientProject } from '../plugins/nx-clean-architecture/src/lib/api-client.ts';
-import { writeDocsProject } from '../plugins/nx-clean-architecture/src/lib/docs.ts';
-import docsGenerator from '../plugins/nx-clean-architecture/src/generators/docs/generator.ts';
+import { assertProjectDoesNotExist, pinAngularCompatibleVitest } from './project.ts';
+import { applyAngularApplicationRepairs, applyAngularLocalize } from './angular-application.ts';
+import angularApplicationGenerator from '../generators/angular/angular-application/generator.ts';
+import { applyNestServiceRepairs } from './nest-service.ts';
+import nestServiceGenerator from '../generators/nest/nest-service/generator.ts';
+import { applyUiLibraryRepairs } from './ui-library.ts';
+import { writeApiClientProject } from './api-client.ts';
+import { writeDocsProject } from './docs.ts';
+import docsGenerator from '../generators/docs/generator.ts';
 
 test('pinAngularCompatibleVitest rewrites vitest 5 to the Angular 22 range', () => {
   const tree = createTreeWithEmptyWorkspace();
@@ -149,7 +149,7 @@ test('docs generator fails when docs already exists', async () => {
 });
 
 test('plugin generators load under Node native TypeScript stripping', () => {
-  const repo = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+  const repo = join(fileURLToPath(new URL('.', import.meta.url)), '../../../..');
   const plugin = join(repo, 'plugins/nx-clean-architecture');
   const register = join(repo, 'node_modules/nx/dist/src/plugins/js/utils/register.js');
   for (const name of [
