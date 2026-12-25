@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test && nx run @nx-clean-architecture/plugin:test && nx run workspace-tests:test-smoke"
+    "test": "node --test tests/*.test.mjs && nx run @nx-clean-architecture/plugin:test && nx run workspace-tests:test-smoke"
   },
   "devDependencies": {
     "@nx/angular": "24.1.1",
