@@ -257,7 +257,7 @@ select_schema() {
   elif [[ -z "${TTY_IN}" ]]; then
     die "Set OPENSPEC_SCHEMA to the custom schema to install. Available: ${schemas[*]}"
   elif use_gum_ui; then
-    printf '%s\n' ${schemas[@]+"${schemas[@]}"}
+    SELECTED_SCHEMA="$(printf '%s\n' ${schemas[@]+"${schemas[@]}"} | gum choose)"
   else
     log "Available custom schemas:"
     local i=1
