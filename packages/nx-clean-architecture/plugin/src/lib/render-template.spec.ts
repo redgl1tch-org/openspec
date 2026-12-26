@@ -55,7 +55,7 @@ function walk(dir: string): string[] {
 test('plugin TypeScript no longer embeds generated workspace source', () => {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
   const leftovers = walk(root)
-    .filter(path => path.endsWith('.ts') && !path.endsWith('.test.ts') && !path.includes('/files/') && !path.includes('/templates/'))
+    .filter(path => path.endsWith('.ts') && !path.endsWith('.spec.ts') && !path.includes('/files/') && !path.includes('/templates/'))
     .flatMap(path => {
       const source = readFileSync(path, 'utf8');
       return /`export class \$\{|`export type \$\{|`import \{ Module \} from '@nestjs\/common'|JSON\.stringify\(/.test(source)

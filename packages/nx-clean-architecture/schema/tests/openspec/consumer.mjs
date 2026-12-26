@@ -2,13 +2,14 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { onTestFinished } from 'vitest';
 
 export const schema = 'openspec/schemas/nx-clean-architecture';
 const schemaSource = 'packages/nx-clean-architecture/schema';
 
-export function consumer(t, name) {
+export function consumer(_testContext, name) {
   const root = mkdtempSync(join(tmpdir(), 'nx-schema-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   const dir = join(root, 'openspec/changes', name);
 
   function run(...args) {
@@ -37,7 +38,7 @@ export function consumer(t, name) {
 
   run('init', '--tools', 'none');
   cpSync(schemaSource, join(root, schema), { recursive: true });
-  cpSync('tests/openspec/examples/config.yaml', join(root, 'openspec/config.yaml'));
+  cpSync('packages/nx-clean-architecture/schema/tests/openspec/examples/config.yaml', join(root, 'openspec/config.yaml'));
   mkdirSync(join(root, '.agents/skills'), { recursive: true });
   for (const skillName of ['frontend-engineer', 'backend-engineer', 'workspace-engineer', 'art-director']) {
     cpSync(join('packages/nx-clean-architecture/skills', skillName), join(root, '.agents/skills', skillName), { recursive: true });

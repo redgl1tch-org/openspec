@@ -11,15 +11,15 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
-import test from 'node:test';
+import { onTestFinished, test } from 'vitest';
 import { fileURLToPath } from 'node:url';
 
-const repo = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../../..');
 const installer = join(repo, 'packages/nx-clean-architecture/installer/install.sh');
 
-function tempDir(t, prefix) {
+function tempDir(_testContext, prefix) {
   const dir = mkdtempSync(join(tmpdir(), prefix));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
 
@@ -176,6 +176,8 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
 
   const schema = join(root, 'openspec/schemas/nx-clean-architecture');
   assert.equal(existsSync(join(schema, 'schema.yaml')), true);
+  assert.equal(existsSync(join(schema, 'tests')), false);
+  assert.equal(existsSync(join(schema, 'vitest.config.ts')), false);
   assert.equal(existsSync(join(schema, 'templates/proposal.md')), true);
   assert.equal(existsSync(join(schema, 'references/architecture/monorepo.md')), false);
   assert.equal(existsSync(join(schema, 'references/architecture/events.md')), false);

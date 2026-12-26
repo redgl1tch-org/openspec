@@ -3,28 +3,31 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import test from 'node:test';
+import { onTestFinished, test } from 'vitest';
 import { fileURLToPath } from 'node:url';
 
-const repo = join(fileURLToPath(new URL('.', import.meta.url)), '../..');
+const repo = join(fileURLToPath(new URL('.', import.meta.url)), '../../../../..');
 
 function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv = process.env) {
+  const tsxLoader = join(repo, 'node_modules/tsx/dist/loader.mjs');
   const result = spawnSync(command, args, {
     cwd,
     encoding: 'utf8',
-    env: { ...env, OPENSPEC_TELEMETRY: '0' },
+    env: {
+      ...env,
+      OPENSPEC_TELEMETRY: '0',
+      NX_PREFER_NODE_STRIP_TYPES: 'false',
+      NODE_OPTIONS: [env.NODE_OPTIONS, `--import=${tsxLoader}`].filter(Boolean).join(' '),
+    },
   });
   assert.equal(result.status, 0, `${command} ${args.join(' ')}\n${result.stderr}\n${result.stdout}`);
   return result;
 }
 
-test('generators create usable workspace projects', { timeout: 600_000 }, t => {
-  if (process.env.OPENSPEC_SKIP_GENERATOR_SMOKE === '1') {
-    t.skip('OPENSPEC_SKIP_GENERATOR_SMOKE=1');
-  }
+test.skipIf(process.env.OPENSPEC_SKIP_GENERATOR_SMOKE === '1')('generators create usable workspace projects', { timeout: 600_000 }, () => {
 
   const root = mkdtempSync(join(tmpdir(), 'openspec-generators-'));
-  t.after(() => rmSync(root, { recursive: true, force: true }));
+  onTestFinished(() => rmSync(root, { recursive: true, force: true }));
   run('pnpm', ['pack', '--pack-destination', root], join(repo, 'packages/nx-clean-architecture/plugin'));
   const pluginPackage = join(root, 'nx-clean-architecture-plugin-0.0.0-beta.tgz');
 

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { appendFileSync, cpSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import test from 'node:test';
+import { test } from 'vitest';
 import { consumer } from './consumer.mjs';
 
 for (const name of ['change-email', 'extract-mapper']) {
   test(`strict validation: ${name}`, t => {
     const { dir, run, json, put } = consumer(t, name);
-    const example = `tests/openspec/examples/changes/${name}`;
+    const example = `packages/nx-clean-architecture/schema/tests/openspec/examples/changes/${name}`;
     assert.ok(existsSync(example), `missing example: ${example}`);
     cpSync(example, dir, { recursive: true });
     const skipped = name === 'extract-mapper';

@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "nx run openspec-tests:test && nx run installer-tests:test && nx run @nx-clean-architecture/plugin:test && nx run workspace-tests:test-smoke"
+    "test": "nx run-many -t test -p @nx-clean-architecture/schema @nx-clean-architecture/installer @nx-clean-architecture/plugin"
   },
   "devDependencies": {
     "@nx/angular": "24.1.1",

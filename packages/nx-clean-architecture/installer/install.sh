@@ -363,6 +363,7 @@ copy_schema() {
     rm -rf "${target}"
   fi
   run_step "Installing schema ${SELECTED_SCHEMA}..." cp -R "${source}" "${target}"
+  rm -rf "${target}/tests" "${target}/vitest.config.ts"
 }
 
 copy_engineer_skills() {
@@ -403,8 +404,8 @@ copy_plugin() {
 }
 
 example_config() {
-  local path="${SCHEMA_ROOT}/tests/openspec/examples/config.yaml"
-  [[ -f "${path}" ]] || die "Missing tests/openspec/examples/config.yaml in the schema source"
+  local path="${SCHEMA_ROOT}/packages/nx-clean-architecture/schema/tests/openspec/examples/config.yaml"
+  [[ -f "${path}" ]] || die "Missing schema test example config in the schema source"
   printf '%s\n' "${path}"
 }
 

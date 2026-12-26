@@ -10,18 +10,18 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import test from 'node:test';
+import { onTestFinished, test } from 'vitest';
 import { fileURLToPath } from 'node:url';
 
-const repo = join(dirname(fileURLToPath(import.meta.url)), '../..');
+const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../../../');
 const canonical = join(repo, 'packages/nx-clean-architecture/schema');
 const collectionSchema = join(repo, 'schemas/nx-clean-architecture');
 const presetFile = join(repo, 'presets/nx-clean-architecture.yaml');
-const exampleConfig = join(repo, 'tests/openspec/examples/config.yaml');
+const exampleConfig = join(repo, 'packages/nx-clean-architecture/schema/tests/openspec/examples/config.yaml');
 
-function tempDir(t, prefix) {
+function tempDir(_testContext, prefix) {
   const dir = mkdtempSync(join(tmpdir(), prefix));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  onTestFinished(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
 
