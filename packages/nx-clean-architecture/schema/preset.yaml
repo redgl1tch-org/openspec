@@ -5,21 +5,15 @@ context: |
   contracts, and Angular clients generated from OpenAPI. Do not ask which
   framework or database to use. Reuse packages/shared/arch or another existing
   Result package and generated clients. A missing plugin or project is work to
-  plan, not a reason to choose another stack. Do not create or extend Angular UI
-  before a decided packages/frontend/design-system and packages/frontend/ui
-  exist. Keep packages/frontend/ui limited to primitive components and include
-  the minimum primitive catalog from art-director. Decide the
-  design system with art-director and the design-system skill. Frontend
-  interface tasks use frontend-engineer and the frontend-design skill.
-  Backend work uses backend-engineer. Workspace layout, packages and docs/
-  use workspace-engineer. Each tracked task records Skill as one of those
-  four names. Generate OpenAPI with
+  plan, not a reason to choose another stack. Generate OpenAPI with
   @nestjs/swagger and Angular clients with ng-openapi. Keep MikroORM wiring
   under src/core/persistence/. Use Testcontainers and PostgreSQL for
   integration and e2e. Internationalize Angular user-facing text with
-  @angular/localize. Workspace documentation uses Zensical in docs/. Do not ask which
-  documentation generator to use. If docs/ is missing, plan that project
-  in the current change.
+  @angular/localize. Workspace documentation uses Zensical in docs/.
+  Do not create or extend Angular UI before packages/frontend/design-system and
+  packages/frontend/ui exist. Keep packages/frontend/ui limited to primitive
+  components. Each tracked task records Skill as one of frontend-engineer,
+  backend-engineer, workspace-engineer or art-director.
 rules:
   proposal:
     - Name each new capability for a durable system behavior, not the work in this change.

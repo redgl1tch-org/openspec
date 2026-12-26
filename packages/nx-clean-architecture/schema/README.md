@@ -56,7 +56,7 @@ Select `nx-clean-architecture` when prompted. The installer:
 
 For a non-interactive install, set `OPENSPEC_SCHEMA=nx-clean-architecture`, `OPENSPEC_SCHEMAS_REF` to the desired repository ref, and `OPENSPEC_YES=1`. Set `OPENSPEC_NX_NAME` when the installer must create an Nx workspace.
 
-OpenSpec 2.4.1 is the verified CLI baseline. Schema commands are experimental on that version.
+OpenSpec 2.4.2 is the verified CLI baseline. Schema commands are experimental on that version.
 
 ## Configure OpenSpec
 

@@ -31,6 +31,9 @@ for (const task of tasks) {
   if (task.skill && !allowedSkills.has(task.skill)) {
     issues.push(`${task.id}: unknown Skill ${task.skill}`);
   }
+  if (!task.verify || !task.verify.trim()) {
+    issues.push(`${task.id}: Verify is empty`);
+  }
 }
 
 for (const task of tasks) {
@@ -54,7 +57,7 @@ for (const [wave, group] of waves) {
       const left = group[i];
       const right = group[j];
       if (depends(ancestors, left.id, right.id) || depends(ancestors, right.id, left.id)) continue;
-      const sharedWrites = overlap(left.writes, right.writes);
+      const sharedWrites = overlapPaths(left.writes, right.writes);
       const sharedExclusive = overlap(left.exclusive, right.exclusive);
       if (sharedWrites.length) {
         issues.push(`wave ${wave}: ${left.id} and ${right.id} share Writes ${sharedWrites.join(', ')}`);
@@ -62,6 +65,18 @@ for (const [wave, group] of waves) {
       if (sharedExclusive.length) {
         issues.push(`wave ${wave}: ${left.id} and ${right.id} share Exclusive ${sharedExclusive.join(', ')}`);
       }
+    }
+  }
+}
+
+// Warn when a dependency is declared in a later wave than the task.
+const waveOrder = [...waves.keys()];
+for (const task of tasks) {
+  for (const dep of task.dependsOn ?? []) {
+    const depTask = tasks.find(t => t.id === dep);
+    if (!depTask) continue;
+    if (waveOrder.indexOf(task.wave) < waveOrder.indexOf(depTask.wave)) {
+      issues.push(`${task.id}: Depends on ${dep}, which is in a later wave`);
     }
   }
 }
@@ -115,7 +130,21 @@ function parseTasks(text) {
     if (checkbox) {
       flush();
       const idMatch = checkbox[2].match(/\[(TASK-\d+)\]/);
-      if (!idMatch) continue;
+      if (!idMatch) {
+        // Track a placeholder so missing IDs are reported instead of silently ignored.
+        current = {
+          id: `TASK-MISSING-${tasks.length + 1}`,
+          wave,
+          skill: null,
+          dependsOn: null,
+          writes: null,
+          exclusive: null,
+          verify: null,
+          missingId: true,
+        };
+        issues.push(`checkbox "${checkbox[2].trim()}" is missing a [TASK-NNN] ID`);
+        continue;
+      }
       current = {
         id: idMatch[1],
         wave,
@@ -155,6 +184,27 @@ function splitPaths(raw) {
   return raw.split(',').map(part => part.trim().replace(/^`|`$/g, '')).filter(Boolean);
 }
 
+function normalizePath(p) {
+  return p.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+}
+
+function pathsOverlap(a, b) {
+  const na = normalizePath(a);
+  const nb = normalizePath(b);
+  if (!na || !nb) return false;
+  return na === nb || na.startsWith(nb + '/') || nb.startsWith(na + '/');
+}
+
+function overlapPaths(left = [], right = []) {
+  const result = [];
+  for (const l of left) {
+    for (const r of right) {
+      if (pathsOverlap(l, r)) result.push(`${l} / ${r}`);
+    }
+  }
+  return result;
+}
+
 function overlap(left = [], right = []) {
   const set = new Set(left);
   return right.filter(item => set.has(item));
@@ -186,7 +236,6 @@ function findCycles(tasks) {
   const visiting = new Set();
   const visited = new Set();
   const cycles = [];
-
   const walk = (id, stack) => {
     if (visiting.has(id)) {
       const start = stack.indexOf(id);
@@ -199,7 +248,6 @@ function findCycles(tasks) {
     visiting.delete(id);
     visited.add(id);
   };
-
   for (const id of graph.keys()) walk(id, []);
   return cycles;
 }

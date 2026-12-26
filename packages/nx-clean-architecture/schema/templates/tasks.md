@@ -14,24 +14,13 @@
 
 ## Wave 1 — <!-- contracts, scaffolding or other serial gates -->
 
-- [ ] [TASK-001] RED: <!-- reproduce the missing behavior (REQ-001, AC-001); record the intended failure in VER-001. -->
+- [ ] [TASK-001] <!-- outcome and requirement or technical justification -->
   Skill: <!-- frontend-engineer | backend-engineer | workspace-engineer | art-director -->
   Depends on: none
   Writes: <!-- owned paths -->
   Exclusive: none
   Verify: <!-- command or VER-001 -->
-- [ ] [TASK-002] GREEN: <!-- implement REQ-001; confirm the expected result in VER-001. -->
-  Skill: <!-- same skill as the matching RED task -->
-  Depends on: TASK-001
-  Writes: <!-- owned paths -->
-  Exclusive: none
-  Verify: <!-- command or VER-001 -->
-- [ ] [TASK-003] REFACTOR: <!-- review boundaries; rerun the suite and update VER-001. -->
-  Skill: <!-- same skill as the matching RED task -->
-  Depends on: TASK-002
-  Writes: <!-- owned paths -->
-  Exclusive: none
-  Verify: <!-- command or VER-001 -->
+<!-- Add RED, GREEN and REFACTOR tasks only when the change alters observable behavior. Keep them serial with the same Skill. -->
 
 ## Wave 2 — <!-- independent implementation with disjoint writes -->
 
