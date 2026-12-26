@@ -105,6 +105,24 @@ Use only these commands. Pass `--service=<service>` and `--no-interactive`. If t
 | `nest-event-consumer` | consumer inside module | `<event> --module=<module> --service=<service>` | `--use-case=<use-case>` |
 | `nest-cron-job` | cron job (service-wide) | `<name> --service=<service>` | — |
 | `nest-cron-job` | cron job (module-bound) | `<name> --module=<module> --service=<service>` | `--use-case=<use-case>` |
+| `nest-local-dev` | `docker-compose.yml` + `.env` | `--service=<service>` | `--port=<port> --dbPort=<port>` |
+| `nest-health` | Health controller + terminus | `--service=<service>` | `--module=<module>` |
+
+For local development setup (Docker Compose + env files), use `nest-local-dev`:
+
+```bash
+pnpm nx g @nx-clean-architecture/plugin:nest-local-dev --service=customers --no-interactive
+```
+
+It creates `docker-compose.yml` for PostgreSQL and `.env`/`.env.example` files. Pass `--port` and `--dbPort` to override defaults.
+
+For health and readiness endpoints, use `nest-health`:
+
+```bash
+pnpm nx g @nx-clean-architecture/plugin:nest-health --service=customers --no-interactive
+```
+
+It adds a health controller with `@nestjs/terminus` and registers it in `app.module.ts`.
 
 For a complete vertical slice, use `nest-feature`:
 

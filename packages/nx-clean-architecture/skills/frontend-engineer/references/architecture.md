@@ -86,6 +86,15 @@ Use only these commands. Pass `--app=<app>` and `--no-interactive`. If the artif
 | `angular-http-repository` | `<entity>.http-repository.ts` | `<entity> --module=<module> --app=<app>` | `--client=<service>` |
 | `angular-facade` | `<module>.facade.ts` | `--module=<module> --app=<app>` | — |
 | `angular-ui-component` | `<component>` UI component | `<component> --module=<module> --app=<app>` | — |
+| `angular-environment` | `environment.ts` / `environment.prod.ts` | `--app=<app>` | `--apiUrl=<url>` |
+
+For Angular environment configuration, use `angular-environment`:
+
+```bash
+pnpm nx g @nx-clean-architecture/plugin:angular-environment --app=portal --no-interactive
+```
+
+It creates `environment.ts` and `environment.prod.ts` with the API base URL. Pass `--apiUrl=<url>` to override the default `http://localhost:3000`.
 
 For a complete vertical slice, use `angular-feature`:
 

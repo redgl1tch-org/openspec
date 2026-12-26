@@ -90,6 +90,11 @@
       "schema": "./src/generators/angular/angular-feature/schema.json",
       "description": "Create an Angular feature with domain, use case, facade and optional page/API adapter"
     },
+    "angular-environment": {
+      "factory": "./src/generators/angular/angular-environment/generator",
+      "schema": "./src/generators/angular/angular-environment/schema.json",
+      "description": "Create Angular environment files with API configuration"
+    },
     "angular-ui-component": {
       "factory": "./src/generators/angular/angular-ui-component/generator",
       "schema": "./src/generators/angular/angular-ui-component/schema.json",
@@ -139,6 +144,16 @@
       "factory": "./src/generators/nest/nest-feature/generator",
       "schema": "./src/generators/nest/nest-feature/schema.json",
       "description": "Create a Nest feature with domain, use case and optional HTTP/persistence adapters"
+    },
+    "nest-local-dev": {
+      "factory": "./src/generators/nest/nest-local-dev/generator",
+      "schema": "./src/generators/nest/nest-local-dev/schema.json",
+      "description": "Create local development setup with Docker Compose and environment files"
+    },
+    "nest-health": {
+      "factory": "./src/generators/nest/nest-health/generator",
+      "schema": "./src/generators/nest/nest-health/schema.json",
+      "description": "Add health and readiness endpoints using @nestjs/terminus"
     },
     "nest-orm-entity": {
       "factory": "./src/generators/nest/nest-orm-entity/generator",
