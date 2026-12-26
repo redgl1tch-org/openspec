@@ -1,6 +1,6 @@
 import { joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { libTemplate, renderTemplate } from './render-template.js';
+import { libTemplate, renderTemplate } from '../../lib/render-template.js';
 
 export function writeApiClientProject(tree: Tree, service: string): void {
   const root = joinPathFragments('packages/frontend/api-clients', service);

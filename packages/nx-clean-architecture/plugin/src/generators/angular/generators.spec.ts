@@ -8,8 +8,8 @@ import {
   assertFileDoesNotExist,
   assertModuleExists,
   assertUiLibrariesExist,
-  resolveResultImport,
-} from '../../lib/frontend.ts';
+  } from './shared/frontend.ts';
+import { resolveResultImport } from '../../lib/guards.ts';
 
 test('classify turns kebab-case into PascalCase', () => {
   assert.equal(classify('create-customer'), 'CreateCustomer');

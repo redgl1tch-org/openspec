@@ -5,7 +5,7 @@ import {
   assertModuleExists,
   assertUiLibrariesExist,
   moduleRoot,
-} from '../../../lib/frontend.js';
+} from '../shared/frontend.js';
 import { classify } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularUiComponentGeneratorSchema } from './schema.js';

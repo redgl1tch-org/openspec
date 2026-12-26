@@ -1,8 +1,8 @@
 import { joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { camel, classify } from './names.js';
-import { appModulePath, nestModuleRoot } from './backend.js';
-import { libTemplate, renderTemplate } from './render-template.js';
+import { camel, classify } from '../../../lib/names.js';
+import { appModulePath, nestModuleRoot } from '../shared/backend.js';
+import { libTemplate, renderTemplate } from '../../../lib/render-template.js';
 
 export function backendSnippet(relativePath: string, data: Record<string, unknown> = {}): string {
   return renderTemplate(libTemplate(`backend/${relativePath}`), data).replace(/\n$/, '');

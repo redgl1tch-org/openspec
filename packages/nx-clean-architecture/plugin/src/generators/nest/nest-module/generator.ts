@@ -1,8 +1,8 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { assertServiceExists, nestModuleRoot } from '../../../lib/backend.js';
-import { registerNestModule, writeNestModuleShell } from '../../../lib/backend-wiring.js';
-import { assertFileDoesNotExist } from '../../../lib/frontend.js';
+import { assertServiceExists, nestModuleRoot } from '../shared/backend.js';
+import { registerNestModule, writeNestModuleShell } from '../shared/backend-wiring.js';
+import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import type { NestModuleGeneratorSchema } from './schema.js';
 
 export default async function nestModuleGenerator(tree: Tree, schema: NestModuleGeneratorSchema) {

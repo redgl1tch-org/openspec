@@ -6,8 +6,8 @@ import {
   assertModuleExists,
   assertUiLibrariesExist,
   moduleRoot,
-} from '../../../lib/frontend.js';
-import { addAppRoute } from '../../../lib/frontend-wiring.js';
+} from '../shared/frontend.js';
+import { addAppRoute } from '../shared/frontend-wiring.js';
 import { classify } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularPageGeneratorSchema } from './schema.js';

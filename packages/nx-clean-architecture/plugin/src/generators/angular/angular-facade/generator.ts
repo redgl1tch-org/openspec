@@ -1,6 +1,6 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { assertFileDoesNotExist, assertModuleExists, moduleRoot } from '../../../lib/frontend.js';
+import { assertFileDoesNotExist, assertModuleExists, moduleRoot } from '../shared/frontend.js';
 import {
   addProvider,
   ensureProvideImport,
@@ -8,7 +8,7 @@ import {
   frontendSnippet,
   listUseCases,
   renderFacade,
-} from '../../../lib/frontend-wiring.js';
+} from '../shared/frontend-wiring.js';
 import { classify } from '../../../lib/names.js';
 import type { AngularFacadeGeneratorSchema } from './schema.js';
 

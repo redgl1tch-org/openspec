@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
-import { assertNestModuleExists, assertServiceExists, appModulePath } from '../../lib/backend.ts';
+import { assertNestModuleExists, assertServiceExists, appModulePath } from './shared/backend.ts';
 
 test('assertServiceExists throws when the Nest service is missing', () => {
   const tree = createTreeWithEmptyWorkspace();

@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import type { Tree } from '@nx/devkit';
-import { libTemplate, renderTemplate } from './render-template.js';
+import { libTemplate, renderTemplate } from '../../lib/render-template.js';
 
 export function assertUvAvailable(): void {
   const result = spawnSync('uv', ['--version'], { encoding: 'utf8' });

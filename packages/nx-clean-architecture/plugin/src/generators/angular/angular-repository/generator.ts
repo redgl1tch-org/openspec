@@ -4,8 +4,8 @@ import {
   assertFileDoesNotExist,
   assertModuleExists,
   moduleRoot,
-  resolveResultImport,
-} from '../../../lib/frontend.js';
+  } from '../shared/frontend.js';
+import { resolveResultImport } from '../../../lib/guards.js';
 import { classify, moduleErrorType } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularRepositoryGeneratorSchema } from './schema.js';

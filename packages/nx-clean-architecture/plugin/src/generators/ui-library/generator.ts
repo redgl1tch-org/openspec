@@ -1,7 +1,7 @@
 import { formatFiles, runTasksInSerial } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { libraryGenerator, storybookConfigurationGenerator } from '@nx/angular/generators';
-import { applyUiLibraryRepairs } from '../../lib/ui-library.js';
+import { applyUiLibraryRepairs } from './ui-library.js';
 import { assertProjectDoesNotExist, tags } from '../../lib/project.js';
 
 export default async function uiLibraryGenerator(tree: Tree) {

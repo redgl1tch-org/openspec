@@ -1,7 +1,7 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { assertNestModuleExists, nestModuleRoot } from '../../../lib/backend.js';
-import { assertFileDoesNotExist } from '../../../lib/frontend.js';
+import { assertNestModuleExists, nestModuleRoot } from '../shared/backend.js';
+import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { classify } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestMapperGeneratorSchema } from './schema.js';
@@ -17,8 +17,7 @@ export default async function nestMapperGenerator(tree: Tree, schema: NestMapper
       throw new Error(`${required} is missing`);
     }
   }
-  const path = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.mapper.ts`);
-  assertFileDoesNotExist(tree, path);
+  const path = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.mapper.ts`);(tree, path);
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'mapper.ts'), {

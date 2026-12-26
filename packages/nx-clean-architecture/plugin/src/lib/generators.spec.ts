@@ -5,13 +5,13 @@ import { test } from 'vitest';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createTreeWithEmptyWorkspace } from '@nx/devkit/testing';
 import { assertProjectDoesNotExist, pinAngularCompatibleVitest } from './project.ts';
-import { applyAngularApplicationRepairs, applyAngularLocalize } from './angular-application.ts';
+import { applyAngularApplicationRepairs, applyAngularLocalize } from '../generators/angular/angular-application/angular-application.ts';
 import angularApplicationGenerator from '../generators/angular/angular-application/generator.ts';
-import { applyNestServiceRepairs } from './nest-service.ts';
+import { applyNestServiceRepairs } from '../generators/nest/nest-service/nest-service.ts';
 import nestServiceGenerator from '../generators/nest/nest-service/generator.ts';
-import { applyUiLibraryRepairs } from './ui-library.ts';
-import { writeApiClientProject } from './api-client.ts';
-import { writeDocsProject } from './docs.ts';
+import { applyUiLibraryRepairs } from '../generators/ui-library/ui-library.ts';
+import { writeApiClientProject } from '../generators/api-client/api-client.ts';
+import { writeDocsProject } from '../generators/docs/docs.ts';
 import docsGenerator from '../generators/docs/generator.ts';
 
 test('pinAngularCompatibleVitest rewrites vitest 5 to the Angular 22 range', () => {

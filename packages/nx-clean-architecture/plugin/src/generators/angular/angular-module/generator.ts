@@ -1,7 +1,7 @@
 import { formatFiles } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { assertAppExists, assertFileDoesNotExist, moduleRoot } from '../../../lib/frontend.js';
-import { writeModuleShell } from '../../../lib/frontend-wiring.js';
+import { assertAppExists, assertFileDoesNotExist, moduleRoot } from '../shared/frontend.js';
+import { writeModuleShell } from '../shared/frontend-wiring.js';
 import type { AngularModuleGeneratorSchema } from './schema.js';
 
 export default async function angularModuleGenerator(tree: Tree, schema: AngularModuleGeneratorSchema) {

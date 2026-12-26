@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { formatFiles } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { assertUvAvailable, writeDocsProject } from '../../lib/docs.js';
+import { assertUvAvailable, writeDocsProject } from './docs.js';
 import { assertProjectDoesNotExist } from '../../lib/project.js';
 
 export default async function docsGenerator(tree: Tree) {

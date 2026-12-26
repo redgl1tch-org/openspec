@@ -5,7 +5,7 @@ import {
   updateProjectConfiguration,
 } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { libTemplate, renderTemplate } from './render-template.js';
+import { libTemplate, renderTemplate } from '../../../lib/render-template.js';
 
 export function applyNestServiceRepairs(tree: Tree, name: string) {
   const root = joinPathFragments('microservices', name);

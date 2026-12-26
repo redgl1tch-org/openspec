@@ -1,8 +1,8 @@
 import { joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { camel, classify } from './names.js';
+import { camel, classify } from '../../../lib/names.js';
 import { appRoot, moduleRoot } from './frontend.js';
-import { libTemplate, renderTemplate } from './render-template.js';
+import { libTemplate, renderTemplate } from '../../../lib/render-template.js';
 
 function snippet(relativePath: string, data: Record<string, unknown> = {}): string {
   return renderTemplate(libTemplate(relativePath), data).replace(/\n$/, '');

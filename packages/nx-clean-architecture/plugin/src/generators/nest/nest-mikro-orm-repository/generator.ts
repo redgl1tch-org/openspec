@@ -1,13 +1,13 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { assertNestModuleExists, nestModuleRoot } from '../../../lib/backend.js';
+import { assertNestModuleExists, nestModuleRoot } from '../shared/backend.js';
 import {
   addModuleImportItem,
   addModuleProvider,
   backendSnippet,
   ensureModuleImport,
-} from '../../../lib/backend-wiring.js';
-import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/frontend.js';
+} from '../shared/backend-wiring.js';
+import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
 import { classify, moduleErrorType } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestMikroOrmRepositoryGeneratorSchema } from './schema.js';
@@ -29,8 +29,7 @@ export default async function nestMikroOrmRepositoryGenerator(
     }
   }
   const resultImport = resolveResultImport(tree);
-  const path = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.mikro-orm-repository.ts`);
-  assertFileDoesNotExist(tree, path);
+  const path = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.mikro-orm-repository.ts`);(tree, path);
   const entity = classify(schema.name);
   tree.write(
     path,

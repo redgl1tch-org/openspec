@@ -1,6 +1,6 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { assertFileDoesNotExist, assertModuleExists, moduleRoot } from '../../../lib/frontend.js';
+import { assertFileDoesNotExist, assertModuleExists, moduleRoot } from '../shared/frontend.js';
 import { classify } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularMapperGeneratorSchema } from './schema.js';

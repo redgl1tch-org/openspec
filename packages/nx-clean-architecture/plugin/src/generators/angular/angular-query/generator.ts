@@ -4,9 +4,9 @@ import {
   assertFileDoesNotExist,
   assertModuleExists,
   moduleRoot,
-  resolveResultImport,
-} from '../../../lib/frontend.js';
-import { wireUseCase, wireUseCaseIntoFacade } from '../../../lib/frontend-wiring.js';
+  } from '../shared/frontend.js';
+import { resolveResultImport } from '../../../lib/guards.js';
+import { wireUseCase, wireUseCaseIntoFacade } from '../shared/frontend-wiring.js';
 import { classify, moduleErrorType } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularQueryGeneratorSchema } from './schema.js';

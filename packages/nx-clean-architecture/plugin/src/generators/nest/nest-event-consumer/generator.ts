@@ -1,8 +1,8 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { assertNestModuleExists, nestModuleRoot } from '../../../lib/backend.js';
-import { resolveUseCase } from '../../../lib/backend-wiring.js';
-import { assertFileDoesNotExist } from '../../../lib/frontend.js';
+import { assertNestModuleExists, nestModuleRoot } from '../shared/backend.js';
+import { resolveUseCase } from '../shared/backend-wiring.js';
+import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { camel, classify } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestEventConsumerGeneratorSchema } from './schema.js';
@@ -14,8 +14,7 @@ export default async function nestEventConsumerGenerator(tree: Tree, schema: Nes
     nestModuleRoot(schema.service, schema.module),
     'infrastructure/events',
     `${schema.name}.consumer.ts`
-  );
-  assertFileDoesNotExist(tree, path);
+  );(tree, path);
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'consumer.ts'), {

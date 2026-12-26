@@ -1,6 +1,6 @@
 import { formatFiles } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { writeApiClientProject } from '../../lib/api-client.js';
+import { writeApiClientProject } from './api-client.js';
 import { assertProjectDoesNotExist } from '../../lib/project.js';
 import type { ApiClientGeneratorSchema } from './schema.js';
 

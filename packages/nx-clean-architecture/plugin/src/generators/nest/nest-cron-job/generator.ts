@@ -1,8 +1,8 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { assertServiceExists, assertNestModuleExists, serviceRoot, nestModuleRoot } from '../../../lib/backend.js';
-import { resolveUseCase } from '../../../lib/backend-wiring.js';
-import { assertFileDoesNotExist } from '../../../lib/frontend.js';
+import { assertServiceExists, assertNestModuleExists, serviceRoot, nestModuleRoot } from '../shared/backend.js';
+import { resolveUseCase } from '../shared/backend-wiring.js';
+import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { camel, classify } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestCronJobGeneratorSchema } from './schema.js';
@@ -21,8 +21,7 @@ export default async function nestCronJobGenerator(tree: Tree, schema: NestCronJ
     ? nestModuleRoot(schema.service, schema.module!)
     : joinPathFragments(serviceRoot(schema.service), 'src');
   const dir = hasModule ? 'infrastructure/scheduling' : 'core/scheduling';
-  const path = joinPathFragments(base, dir, `${schema.name}.cron.ts`);
-  assertFileDoesNotExist(tree, path);
+  const path = joinPathFragments(base, dir, `${schema.name}.cron.ts`);(tree, path);
 
   tree.write(
     path,
