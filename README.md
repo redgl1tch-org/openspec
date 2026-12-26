@@ -18,7 +18,7 @@ The installer copies it to `openspec/schemas/` in consumer repositories.
 
 | Schema | Status | Description |
 | --- | --- | --- |
-| [`nx-clean-architecture`](packages/nx-clean-architecture/schema/README.md) | [![nx-clean-architecture](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml/badge.svg)](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml) | Schema for one business change in an Nx and pnpm workspace. |
+| [`nx-clean-architecture`](packages/nx-clean-architecture/schema/README.md) | [![](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml/badge.svg)](https://github.com/redgl1tch-org/openspec/actions/workflows/nx-clean-architecture.yml) | Schema for one business change in an Nx and pnpm workspace. |
 
 ## Install
 
