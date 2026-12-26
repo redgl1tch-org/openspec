@@ -3,6 +3,7 @@ import type { Tree } from '@nx/devkit';
 import { camel, classify } from '../../../lib/names.js';
 import { appModulePath, nestModuleRoot } from '../shared/backend.js';
 import { libTemplate, renderTemplate } from '../../../lib/render-template.js';
+import { appendDecoratorArrayElement, ensureNamedImport } from '../../../lib/typescript-edits.js';
 
 export function backendSnippet(relativePath: string, data: Record<string, unknown> = {}): string {
   return renderTemplate(libTemplate(`backend/${relativePath}`), data).replace(/\n$/, '');
@@ -29,69 +30,53 @@ export function exportFromNestIndex(tree: Tree, service: string, moduleName: str
   }
 }
 
-function addNamedImport(source: string, clause: string): string {
-  return source.includes(clause) ? source : `${clause}\n${source}`;
-}
-
-function addToArray(source: string, key: 'imports' | 'controllers' | 'providers', item: string): string {
-  if (source.includes(item) && source.includes(`${key}:`)) {
-    const block = source.match(new RegExp(`${key}:\\s*\\[([\\s\\S]*?)\\]`));
-    if (block?.[1].includes(item)) {
-      return source;
-    }
-  }
-  if (source.includes(`${key}: []`)) {
-    return source.replace(`${key}: []`, `${key}: [${item}]`);
-  }
-  return source.replace(new RegExp(`${key}:\\s*\\[`), `${key}: [${item}, `);
+function importParts(statement: string): { symbol: string; from: string } {
+  const parsed = statement.match(/^\s*import\s+\{\s*([A-Za-z_$][\w$]*)\s*\}\s+from\s+(['"])(.+)\2\s*;?\s*$/);
+  if (!parsed) throw new Error(`Unsupported Nest import statement: ${statement}`);
+  return { symbol: parsed[1]!, from: parsed[3]! };
 }
 
 export function registerNestModule(tree: Tree, service: string, moduleName: string): void {
   const path = appModulePath(tree, service);
-  if (!path) {
-    return;
-  }
+  if (!path) throw new Error(`Nest app.module.ts is missing for service ${service}`);
   const symbol = `${classify(moduleName)}Module`;
   const nested = path.endsWith('src/app/app.module.ts');
   const from = nested ? `../modules/${moduleName}` : `./modules/${moduleName}`;
-  let current = tree.read(path, 'utf8') ?? '';
-  current = addNamedImport(current, backendSnippet('app-module-import.ts', { symbol, from }));
-  tree.write(path, addToArray(current, 'imports', symbol));
+  const current = tree.read(path, 'utf8') ?? '';
+  const withImport = ensureNamedImport(current, symbol, from, path);
+  tree.write(path, appendDecoratorArrayElement(withImport, 'Module', 'imports', symbol, path));
 }
 
 export function ensureModuleImport(tree: Tree, service: string, moduleName: string, statement: string): void {
   const path = joinPathFragments(nestModuleRoot(service, moduleName), `${moduleName}.module.ts`);
-  if (!tree.exists(path)) {
-    return;
-  }
+  if (!tree.exists(path)) throw new Error(`${path} is missing`);
   const current = tree.read(path, 'utf8') ?? '';
-  if (!current.includes(statement)) {
-    tree.write(path, `${statement}\n${current}`);
-  }
+  const { symbol, from } = importParts(statement);
+  tree.write(path, ensureNamedImport(current, symbol, from, path));
 }
 
 export function addModuleController(tree: Tree, service: string, moduleName: string, controller: string): void {
   const path = joinPathFragments(nestModuleRoot(service, moduleName), `${moduleName}.module.ts`);
-  if (!tree.exists(path)) {
-    return;
-  }
-  tree.write(path, addToArray(tree.read(path, 'utf8') ?? '', 'controllers', controller));
+  if (!tree.exists(path)) throw new Error(`${path} is missing`);
+  tree.write(
+    path,
+    appendDecoratorArrayElement(tree.read(path, 'utf8') ?? '', 'Module', 'controllers', controller, path)
+  );
 }
 
 export function addModuleProvider(tree: Tree, service: string, moduleName: string, providerLiteral: string): void {
   const path = joinPathFragments(nestModuleRoot(service, moduleName), `${moduleName}.module.ts`);
-  if (!tree.exists(path)) {
-    return;
-  }
-  tree.write(path, addToArray(tree.read(path, 'utf8') ?? '', 'providers', providerLiteral));
+  if (!tree.exists(path)) throw new Error(`${path} is missing`);
+  tree.write(
+    path,
+    appendDecoratorArrayElement(tree.read(path, 'utf8') ?? '', 'Module', 'providers', providerLiteral, path)
+  );
 }
 
 export function addModuleImportItem(tree: Tree, service: string, moduleName: string, item: string): void {
   const path = joinPathFragments(nestModuleRoot(service, moduleName), `${moduleName}.module.ts`);
-  if (!tree.exists(path)) {
-    return;
-  }
-  tree.write(path, addToArray(tree.read(path, 'utf8') ?? '', 'imports', item));
+  if (!tree.exists(path)) throw new Error(`${path} is missing`);
+  tree.write(path, appendDecoratorArrayElement(tree.read(path, 'utf8') ?? '', 'Module', 'imports', item, path));
 }
 
 export function wireNestUseCase(

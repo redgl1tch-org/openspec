@@ -6,53 +6,61 @@ import {
 } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { libTemplate, renderTemplate } from '../../../lib/render-template.js';
+import { assertGeneratorName } from '../../../lib/names.js';
 
 export function applyAngularApplicationRepairs(
   tree: Tree,
   options: { name: string; port: number; apiOrigin: string }
 ): void {
+  assertGeneratorName(options.name, 'Angular app name');
   const root = joinPathFragments('apps', options.name);
-  tree.write(
-    joinPathFragments(root, 'tsconfig.typecheck.json'),
-    renderTemplate(libTemplate('angular-application/tsconfig.typecheck.json'))
-  );
-  const proxy = renderTemplate(libTemplate('angular-application/proxy.conf.mjs'), { apiOrigin: options.apiOrigin });
-  tree.write(joinPathFragments(root, 'proxy.conf.mjs'), proxy);
-  tree.write(joinPathFragments(root, 'proxy.e2e.conf.mjs'), proxy);
-  tree.write(
-    joinPathFragments(root, 'playwright.config.ts'),
-    renderTemplate(libTemplate('angular-application/playwright.config.ts'), {
-      name: options.name,
-      port: options.port,
-    })
-  );
+  const typecheckConfigPath = joinPathFragments(root, 'tsconfig.typecheck.json');
+  const proxyPath = joinPathFragments(root, 'proxy.conf.mjs');
+  const proxyE2ePath = joinPathFragments(root, 'proxy.e2e.conf.mjs');
+  const playwrightPath = joinPathFragments(root, 'playwright.config.ts');
 
   const project = readProjectConfiguration(tree, options.name);
   project.targets = project.targets ?? {};
-  project.targets.typecheck = {
+  project.targets.typecheck ??= {
     executor: 'nx:run-commands',
     options: {
       command: `tsc -p apps/${options.name}/tsconfig.typecheck.json --noEmit`,
     },
   };
+  const serve = project.targets.serve ?? {};
+  const port = serve.options?.port ?? options.port;
   project.targets.serve = {
-    ...(project.targets.serve ?? {}),
+    ...serve,
     options: {
-      ...(project.targets.serve?.options ?? {}),
-      port: options.port,
-      proxyConfig: `apps/${options.name}/proxy.conf.mjs`,
+      ...(serve.options ?? {}),
+      port,
+      proxyConfig: serve.options?.proxyConfig ?? `apps/${options.name}/proxy.conf.mjs`,
     },
   };
-  project.targets['serve-e2e'] = {
+  project.targets['serve-e2e'] ??= {
     executor: 'nx:run-commands',
     options: {
-      command: `pnpm nx serve ${options.name} --port=${options.port} --proxyConfig=apps/${options.name}/proxy.e2e.conf.mjs`,
+      command: `pnpm nx serve ${options.name} --port=${port} --proxyConfig=apps/${options.name}/proxy.e2e.conf.mjs`,
     },
   };
+
+  const proxy = renderTemplate(libTemplate('angular-application/proxy.conf.mjs'), { apiOrigin: options.apiOrigin });
+  const playwright = renderTemplate(libTemplate('angular-application/playwright.config.ts'), {
+    name: options.name,
+    port,
+  });
+
+  if (!tree.exists(typecheckConfigPath)) {
+    tree.write(typecheckConfigPath, renderTemplate(libTemplate('angular-application/tsconfig.typecheck.json')));
+  }
+  if (!tree.exists(proxyPath)) tree.write(proxyPath, proxy);
+  if (!tree.exists(proxyE2ePath)) tree.write(proxyE2ePath, proxy);
+  if (!tree.exists(playwrightPath)) tree.write(playwrightPath, playwright);
   updateProjectConfiguration(tree, options.name, project);
 }
 
 export function applyAngularLocalize(tree: Tree, app: string): void {
+  assertGeneratorName(app, 'Angular app name');
   if (tree.exists('package.json')) {
     updateJson(tree, 'package.json', json => {
       json.dependencies = json.dependencies ?? {};

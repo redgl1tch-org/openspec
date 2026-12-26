@@ -3,6 +3,7 @@ import type { Tree } from '@nx/devkit';
 import { applicationGenerator } from '@nx/angular/generators';
 import { applyAngularApplicationRepairs, applyAngularLocalize } from './angular-application.js';
 import { assertProjectDoesNotExist, tags } from '../../../lib/project.js';
+import { assertGeneratorName } from '../../../lib/names.js';
 import type { AngularApplicationGeneratorSchema } from './schema.js';
 
 function apiOrigin(tree: Tree, backendProject?: string): string {
@@ -21,6 +22,7 @@ export default async function angularApplicationGenerator(
   tree: Tree,
   schema: AngularApplicationGeneratorSchema
 ) {
+  assertGeneratorName(schema.name, 'Angular app name');
   assertProjectDoesNotExist(tree, `apps/${schema.name}`);
   const port = schema.port ?? 4300;
   const install = await applicationGenerator(tree, {

@@ -14,6 +14,7 @@ import { resolveResultImport } from '../../lib/guards.ts';
 test('classify turns kebab-case into PascalCase', () => {
   assert.equal(classify('create-customer'), 'CreateCustomer');
   assert.equal(moduleErrorType('customers'), 'CustomersError');
+  assert.throws(() => classify('../customers'), /lowercase kebab-case/);
 });
 
 test('assertAppExists throws when the Angular app is missing', () => {
@@ -297,6 +298,7 @@ test('a later command updates an existing facade', async () => {
 
 import angularPageGenerator from './angular-page/generator.ts';
 import angularUiComponentGenerator from './angular-ui-component/generator.ts';
+import { addAppRoute } from './shared/frontend-wiring.ts';
 
 function seedUi(tree: ReturnType<typeof createTreeWithEmptyWorkspace>) {
   tree.write('packages/frontend/design-system/project.json', '{ "name": "design-system" }\n');
@@ -321,6 +323,30 @@ test('angular-page writes OnPush files and a route', async () => {
   assert.match(tree.read('apps/portal/src/app/pages/create-customer/create-customer.page.html', 'utf8') ?? '', /i18n/);
   assert.match(tree.read('apps/portal/src/app/app.routes.ts', 'utf8') ?? '', /create-customer/);
   assert.match(tree.read('apps/portal/src/app/app.routes.ts', 'utf8') ?? '', /loadComponent/);
+});
+
+test('adding a page route merges imports and does not duplicate existing routes', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  const routesPath = 'apps/portal/src/app/app.routes.ts';
+  tree.write(
+    routesPath,
+    `import { Route } from '@angular/router';
+import { provideCustomers } from './modules/customers';
+
+export const appRoutes: Route[] = [
+  { path: 'home', loadComponent: () => import('./home.page').then(m => m.HomePage) },
+];
+`
+  );
+  addAppRoute(tree, 'portal', 'customer-list', 'customers');
+  const once = tree.read(routesPath, 'utf8') ?? '';
+  assert.equal((once.match(/provideCustomers/g) ?? []).length, 2);
+  assert.match(once, /path: 'home'/);
+  assert.match(once, /path: 'customer-list'/);
+
+  assert.throws(() => addAppRoute(tree, 'portal', 'customer-list', 'customers'), /already exists/);
+  assert.equal(tree.read(routesPath, 'utf8'), once);
 });
 
 test('angular-page --module requires the facade', async () => {

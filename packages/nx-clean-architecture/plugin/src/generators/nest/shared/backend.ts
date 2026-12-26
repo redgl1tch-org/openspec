@@ -1,11 +1,14 @@
 import { joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
+import { assertGeneratorName } from '../../../lib/names.js';
 
 export function serviceRoot(service: string): string {
+  assertGeneratorName(service, 'Nest service name');
   return joinPathFragments('microservices', service);
 }
 
 export function nestModuleRoot(service: string, moduleName: string): string {
+  assertGeneratorName(moduleName, 'Nest module name');
   return joinPathFragments(serviceRoot(service), 'src/modules', moduleName);
 }
 

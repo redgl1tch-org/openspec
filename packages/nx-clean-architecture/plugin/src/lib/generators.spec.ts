@@ -34,7 +34,7 @@ test('applyAngularApplicationRepairs writes typecheck, proxy and Playwright file
     JSON.stringify({
       name: 'portal',
       root: 'apps/portal',
-      targets: { typecheck: { executor: 'nx:run-commands' }, serve: { options: {} } },
+      targets: { serve: { options: {} } },
     })
   );
   tree.write('apps/portal/tsconfig.app.json', '{ "compilerOptions": {} }\n');
@@ -49,6 +49,46 @@ test('applyAngularApplicationRepairs writes typecheck, proxy and Playwright file
   assert.match(tree.read('apps/portal/playwright.config.ts', 'utf8') ?? '', /workers:\s*1/);
   const project = JSON.parse(tree.read('apps/portal/project.json', 'utf8') ?? '{}');
   assert.match(JSON.stringify(project.targets.typecheck), /tsconfig\.typecheck\.json/);
+});
+
+test('applyAngularApplicationRepairs preserves existing targets and generated files', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write(
+    'apps/portal/project.json',
+    JSON.stringify({
+      name: 'portal',
+      root: 'apps/portal',
+      targets: {
+        typecheck: { executor: 'custom:check', options: { command: 'custom typecheck' } },
+        serve: { executor: 'custom:serve', options: { port: 4400, proxyConfig: 'custom-proxy.mjs', watch: true } },
+        'serve-e2e': { executor: 'custom:e2e', options: { command: 'custom e2e' } },
+      },
+    })
+  );
+  tree.write('apps/portal/proxy.conf.mjs', 'export default { custom: true };\n');
+  tree.write('apps/portal/playwright.config.ts', 'export default { custom: true };\n');
+
+  applyAngularApplicationRepairs(tree, {
+    name: 'portal',
+    port: 4300,
+    apiOrigin: 'http://localhost:3000',
+  });
+
+  const project = JSON.parse(tree.read('apps/portal/project.json', 'utf8') ?? '{}');
+  assert.deepEqual(project.targets.typecheck, {
+    executor: 'custom:check',
+    options: { command: 'custom typecheck' },
+  });
+  assert.deepEqual(project.targets.serve, {
+    executor: 'custom:serve',
+    options: { port: 4400, proxyConfig: 'custom-proxy.mjs', watch: true },
+  });
+  assert.deepEqual(project.targets['serve-e2e'], {
+    executor: 'custom:e2e',
+    options: { command: 'custom e2e' },
+  });
+  assert.equal(tree.read('apps/portal/proxy.conf.mjs', 'utf8'), 'export default { custom: true };\n');
+  assert.equal(tree.read('apps/portal/playwright.config.ts', 'utf8'), 'export default { custom: true };\n');
 });
 
 test('applyAngularLocalize adds polyfill, Vitest setup and the localize dependency', () => {
@@ -102,6 +142,50 @@ test('applyNestServiceRepairs writes MikroORM, OpenAPI and Swagger wiring', () =
   assert.equal(pkg.dependencies['@mikro-orm/decorators/legacy'], undefined);
   assert.equal(pkg.dependencies['@nestjs/swagger'], '^12.0.0');
   assert.equal(pkg.dependencies['reflect-metadata'], '^0.2.0');
+});
+
+test('applyNestServiceRepairs preserves existing OpenAPI target and generated files', () => {
+  const tree = createTreeWithEmptyWorkspace();
+  tree.write(
+    'microservices/customers/project.json',
+    JSON.stringify({
+      name: 'customers',
+      root: 'microservices/customers',
+      targets: { openapi: { executor: 'custom:openapi', options: { command: 'custom command' } } },
+    })
+  );
+  tree.write('microservices/customers/src/main.ts', 'async function bootstrap() {\n  await app.listen(3000);\n}\n');
+  tree.write(
+    'microservices/customers/src/app.module.ts',
+    `import { Module } from '@nestjs/common';
+
+@Module({
+  imports: [],
+})
+export class AppModule {}
+`
+  );
+  tree.write('microservices/customers/src/core/persistence/mikro-orm.config.ts', 'export const customConfig = true;\n');
+  tree.write('microservices/customers/src/generate-openapi.ts', 'export const customOpenApi = true;\n');
+  tree.write('package.json', '{ "name": "smoke" }\n');
+
+  applyNestServiceRepairs(tree, 'customers');
+
+  const project = JSON.parse(tree.read('microservices/customers/project.json', 'utf8') ?? '{}');
+  assert.deepEqual(project.targets.openapi, {
+    executor: 'custom:openapi',
+    options: { command: 'custom command' },
+  });
+  assert.equal(
+    tree.read('microservices/customers/src/core/persistence/mikro-orm.config.ts', 'utf8'),
+    'export const customConfig = true;\n'
+  );
+  assert.equal(
+    tree.read('microservices/customers/src/generate-openapi.ts', 'utf8'),
+    'export const customOpenApi = true;\n'
+  );
+  const appModule = tree.read('microservices/customers/src/app.module.ts', 'utf8') ?? '';
+  assert.equal((appModule.match(/PersistenceModule/g) ?? []).length, 2);
 });
 
 test('nest-service throws when the service already exists', async () => {
