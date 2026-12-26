@@ -42,7 +42,7 @@ test('generatorTemplate resolves files next to the generator module', () => {
 });
 
 test('libTemplate resolves src/templates', () => {
-  assert.match(libTemplate('frontend/facade.ts'), /src\/templates\/frontend\/facade\.ts$/);
+  assert.match(libTemplate('frontend/facade.ts'), /src\/generators\/angular\/shared\/templates\/facade\.ts$/);
 });
 
 function walk(dir: string): string[] {
