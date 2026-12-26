@@ -97,4 +97,6 @@ pnpm nx g @nx-clean-architecture/plugin:nest-mikro-orm-repository <entity> --mod
 pnpm nx g @nx-clean-architecture/plugin:nest-event <event> --service=<service> --no-interactive
 pnpm nx g @nx-clean-architecture/plugin:nest-event-publisher <event> --module=<module> --service=<service> --no-interactive
 pnpm nx g @nx-clean-architecture/plugin:nest-event-consumer <event> --module=<module> --service=<service> --use-case=<use-case> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-cron-job <name> --service=<service> --no-interactive
+pnpm nx g @nx-clean-architecture/plugin:nest-cron-job <name> --module=<module> --service=<service> --use-case=<use-case> --no-interactive
 ```

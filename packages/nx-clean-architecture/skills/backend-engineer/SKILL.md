@@ -1,6 +1,6 @@
 ---
 name: backend-engineer
-description: Plans and implements NestJS microservices, MikroORM persistence, OpenAPI, Testcontainers, events, and service documentation. Use when a change creates or touches a backend service, HTTP contract, PostgreSQL schema, or Redis events.
+description: Plans and implements NestJS microservices, MikroORM persistence, OpenAPI, Testcontainers, events, cron jobs, and service documentation. Use when a change creates or touches a backend service, HTTP contract, PostgreSQL schema, Redis events, or scheduled work.
 ---
 
 # Backend engineer
@@ -35,6 +35,7 @@ Load only the cards this change needs.
 - ORM entity, MikroORM repository or persistence mapper: [references/persistence.md](references/persistence.md)
 - Nest `<module>.module.ts`: [references/module.md](references/module.md)
 - Events published or consumed: [references/events.md](references/events.md)
+- Cron jobs and scheduled work: [references/cron.md](references/cron.md)
 - Backend tests: [references/testing.md](references/testing.md)
 - Service docs pages: the matching template under [references/documentation/](references/documentation/)
 
