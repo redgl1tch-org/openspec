@@ -13,11 +13,21 @@ export default async function angularMapperGenerator(tree: Tree, schema: Angular
     throw new Error(`${modelPath} is missing. Run angular-model.`);
   }
   const path = joinPathFragments(root, 'infrastructure/http', `${schema.name}.mapper.ts`);
+  const specPath = joinPathFragments(root, 'infrastructure/http', `${schema.name}.mapper.spec.ts`);
   assertFileDoesNotExist(tree, path);
+  assertFileDoesNotExist(tree, specPath);
+  const model = classify(schema.name);
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'mapper.ts'), {
-      model: classify(schema.name),
+      model,
+      name: schema.name,
+    })
+  );
+  tree.write(
+    specPath,
+    renderTemplate(generatorTemplate(import.meta.url, 'mapper.spec.template.ts'), {
+      model,
       name: schema.name,
     })
   );
