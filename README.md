@@ -28,7 +28,7 @@ From the consumer repository root, on macOS or Linux:
 curl -fsSL https://raw.githubusercontent.com/redgl1tch-org/openspec/main/packages/nx-clean-architecture/installer/install.sh | bash
 ```
 
-See [installer/README.md](packages/nx-clean-architecture/installer/README.md) for details.
+[See installer details](packages/nx-clean-architecture/installer/README.md)
 
 ## Local checks
 
