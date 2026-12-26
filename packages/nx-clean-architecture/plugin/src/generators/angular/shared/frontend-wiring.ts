@@ -3,6 +3,12 @@ import type { Tree } from '@nx/devkit';
 import { camel, classify } from '../../../lib/names.js';
 import { appRoot, moduleRoot } from './frontend.js';
 import { libTemplate, renderTemplate } from '../../../lib/render-template.js';
+import {
+  appendCallArrayElement,
+  appendVariableArrayElement,
+  arrayHasStringProperty,
+  ensureNamedImport,
+} from '../../../lib/typescript-edits.js';
 
 function snippet(relativePath: string, data: Record<string, unknown> = {}): string {
   return renderTemplate(libTemplate(relativePath), data).replace(/\n$/, '');
@@ -32,23 +38,18 @@ export function exportFromIndex(tree: Tree, app: string, moduleName: string, sta
 
 export function addProvider(tree: Tree, app: string, moduleName: string, providerLiteral: string): void {
   const path = joinPathFragments(moduleRoot(app, moduleName), `provide-${moduleName}.ts`);
+  if (!tree.exists(path)) throw new Error(`${path} is missing`);
   const current = tree.read(path, 'utf8') ?? '';
-  if (current.includes(providerLiteral)) {
-    return;
-  }
-  if (current.includes('makeEnvironmentProviders([])')) {
-    tree.write(path, current.replace('makeEnvironmentProviders([])', `makeEnvironmentProviders([\n    ${providerLiteral},\n  ])`));
-    return;
-  }
-  tree.write(path, current.replace('makeEnvironmentProviders([', `makeEnvironmentProviders([\n    ${providerLiteral},`));
+  tree.write(path, appendCallArrayElement(current, 'makeEnvironmentProviders', providerLiteral, path));
 }
 
 export function ensureProvideImport(tree: Tree, app: string, moduleName: string, statement: string): void {
   const path = joinPathFragments(moduleRoot(app, moduleName), `provide-${moduleName}.ts`);
+  if (!tree.exists(path)) throw new Error(`${path} is missing`);
   const current = tree.read(path, 'utf8') ?? '';
-  if (!current.includes(statement)) {
-    tree.write(path, `${statement}\n${current}`);
-  }
+  const parsed = statement.match(/^\s*import\s+\{\s*([A-Za-z_$][\w$]*)\s*\}\s+from\s+(['"])(.+)\2\s*;?\s*$/);
+  if (!parsed) throw new Error(`Unsupported import statement for ${path}`);
+  tree.write(path, ensureNamedImport(current, parsed[1]!, parsed[3]!, path));
 }
 
 export function wireUseCase(
@@ -122,11 +123,14 @@ export function wireUseCaseIntoFacade(
 
 export function addAppRoute(tree: Tree, app: string, page: string, moduleName?: string): void {
   const path = joinPathFragments(appRoot(app), 'src/app/app.routes.ts');
-  const current = tree.read(path, 'utf8') ?? '';
-  if (!current.includes('export const appRoutes')) {
+  if (!tree.exists(path)) {
     throw new Error(`${path} is missing export const appRoutes`);
   }
-  if (current.includes(`path: '${page}'`)) {
+  let next = tree.read(path, 'utf8') ?? '';
+  if (!/export\s+const\s+appRoutes\b/.test(next)) {
+    throw new Error(`${path} is missing export const appRoutes`);
+  }
+  if (arrayHasStringProperty(next, 'appRoutes', 'path', page, path)) {
     throw new Error(`Route ${page} already exists`);
   }
   const route = frontendSnippet('route.ts', {
@@ -135,14 +139,9 @@ export function addAppRoute(tree: Tree, app: string, page: string, moduleName?: 
     moduleName: moduleName ?? '',
     moduleSymbol: moduleName ? classify(moduleName) : '',
   });
-  let next = current;
   if (moduleName) {
-    next = `${frontendSnippet('route-provide-import.ts', { moduleSymbol: classify(moduleName), moduleName })}\n${next}`;
+    next = ensureNamedImport(next, `provide${classify(moduleName)}`, `./modules/${moduleName}`, path);
   }
-  if (next.includes('export const appRoutes = [];') || next.includes('export const appRoutes: Route[] = [];')) {
-    next = next.replace(/export const appRoutes(?:: Route\[\])? = \[\];/, `export const appRoutes = [\n  ${route},\n];`);
-  } else {
-    next = next.replace(/export const appRoutes(?:: Route\[\])? = \[/, `export const appRoutes = [\n  ${route},`);
-  }
+  next = appendVariableArrayElement(next, 'appRoutes', route, path);
   tree.write(path, next);
 }

@@ -1,11 +1,14 @@
 import { joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
+import { assertGeneratorName } from '../../../lib/names.js';
 
 export function appRoot(app: string): string {
+  assertGeneratorName(app, 'Angular app name');
   return joinPathFragments('apps', app);
 }
 
 export function moduleRoot(app: string, moduleName: string): string {
+  assertGeneratorName(moduleName, 'Angular module name');
   return joinPathFragments(appRoot(app), 'src/app/modules', moduleName);
 }
 

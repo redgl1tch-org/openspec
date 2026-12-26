@@ -3,9 +3,11 @@ import type { Tree } from '@nx/devkit';
 import { applicationGenerator } from '@nx/nest';
 import { applyNestServiceRepairs } from './nest-service.js';
 import { assertProjectDoesNotExist, pinAngularCompatibleVitest, tags } from '../../../lib/project.js';
+import { assertGeneratorName } from '../../../lib/names.js';
 import type { NestServiceGeneratorSchema } from './schema.js';
 
 export default async function nestServiceGenerator(tree: Tree, schema: NestServiceGeneratorSchema) {
+  assertGeneratorName(schema.name, 'Nest service name');
   assertProjectDoesNotExist(tree, `microservices/${schema.name}`);
   const installOfficial = await applicationGenerator(tree, {
     name: schema.name,

@@ -22,6 +22,7 @@ test('appModulePath prefers src/app/app.module.ts when that nested file exists',
 });
 
 import nestModuleGenerator from './nest-module/generator.ts';
+import { registerNestModule } from './shared/backend-wiring.ts';
 
 function seedService(tree: ReturnType<typeof createTreeWithEmptyWorkspace>) {
   tree.write('microservices/customers/project.json', '{ "name": "customers", "root": "microservices/customers" }\n');
@@ -50,6 +51,9 @@ test('nest-module writes module shell and registers app.module', async () => {
     /CustomersModule/
   );
   assert.match(tree.read('microservices/customers/src/app.module.ts', 'utf8') ?? '', /CustomersModule/);
+  registerNestModule(tree, 'customers', 'customers');
+  const appModule = tree.read('microservices/customers/src/app.module.ts', 'utf8') ?? '';
+  assert.equal((appModule.match(/CustomersModule/g) ?? []).length, 2);
 });
 
 test('nest-module throws when the module already exists', async () => {
