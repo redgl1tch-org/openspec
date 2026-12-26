@@ -1,6 +1,23 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Load steps
+source "$(dirname "$0")/steps/setup_tty.sh"
+source "$(dirname "$0")/steps/install_gum.sh"
+source "$(dirname "$0")/steps/install_openspec_cli.sh"
+source "$(dirname "$0")/steps/fetch_schemas.sh"
+source "$(dirname "$0")/steps/select_schema.sh"
+source "$(dirname "$0")/steps/ensure_nx_workspace.sh"
+source "$(dirname "$0")/steps/init_openspec.sh"
+source "$(dirname "$0")/steps/install_skills.sh"
+source "$(dirname "$0")/steps/copy_schema.sh"
+source "$(dirname "$0")/steps/copy_engineer_skills.sh"
+source "$(dirname "$0")/steps/copy_plugin.sh"
+source "$(dirname "$0")/steps/set_schema_config.sh"
+source "$(dirname "$0")/steps/verify_install.sh"
+source "$(dirname "$0")/steps/commit_workspace.sh"
+
+
 SCHEMAS_REPO="${OPENSPEC_SCHEMAS_REPO:-https://github.com/redgl1tch-org/openspec}"
 SCHEMAS_REF="${OPENSPEC_SCHEMAS_REF:-main}"
 NX_SCHEMA="nx-clean-architecture"
@@ -51,11 +68,6 @@ die() {
   exit 1
 }
 
-setup_tty() {
-  if [[ -r /dev/tty ]] && { : < /dev/tty; } 2>/dev/null; then
-    TTY_IN="/dev/tty"
-  fi
-}
 
 prompt() {
   local message="$1"
@@ -159,69 +171,8 @@ latest_gum_version() {
   printf '%s\n' "${latest}"
 }
 
-install_gum() {
-  ensure_path
-  if have gum; then
-    return
-  fi
-  if [[ "${OPENSPEC_SKIP_GUM_INSTALL:-}" == "1" ]]; then
-    return
-  fi
 
-  local os arch version archive binary
-  read -r os arch < <(gum_os_arch)
-  version="$(latest_gum_version)"
-  GUM_WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/openspec-gum.XXXXXX")"
-  archive="${GUM_WORKDIR}/gum.tar.gz"
-  log "Installing Gum ${version}..."
-  curl -fsSL "https://github.com/charmbracelet/gum/releases/download/v${version}/gum_${version}_${os}_${arch}.tar.gz" -o "${archive}"
-  tar -xzf "${archive}" -C "${GUM_WORKDIR}"
-  binary="$(find "${GUM_WORKDIR}" -type f -name gum | head -n 1)"
-  [[ -n "${binary}" ]] || die "Downloaded Gum archive does not contain a gum binary"
-  mkdir -p "${HOME}/.local/bin"
-  cp "${binary}" "${HOME}/.local/bin/gum"
-  chmod +x "${HOME}/.local/bin/gum"
-  ensure_path
-  have gum || die "gum is not on PATH after installation"
-}
 
-install_openspec_cli() {
-  ensure_path
-  if have openspec; then
-    if [[ "${OPENSPEC_SKIP_CLI_UPDATE:-}" != "1" ]]; then
-      if openspec version 2>/dev/null | grep -qi standalone; then
-        run_step "Updating OpenSpec CLI..." openspec install
-      elif have npm; then
-        run_step "Updating OpenSpec CLI..." npm install -g @fission-ai/openspec@latest
-      else
-        run_step "Updating OpenSpec CLI..." bash -c 'curl -fsSL https://openspec.dev/cli/install.sh | sh'
-      fi
-      ensure_path
-    fi
-  else
-    run_step "Installing the latest OpenSpec CLI..." bash -c 'curl -fsSL https://openspec.dev/cli/install.sh | sh'
-    ensure_path
-  fi
-  have openspec || die "openspec is not on PATH after installation"
-}
-
-fetch_schemas() {
-  if [[ -n "${OPENSPEC_SCHEMAS_SOURCE:-}" ]]; then
-    SCHEMA_ROOT="${OPENSPEC_SCHEMAS_SOURCE}"
-    if [[ ! -d "${SCHEMA_ROOT}/openspec/schemas" && ! -f "${SCHEMA_ROOT}/packages/nx-clean-architecture/schema/schema.yaml" ]]; then
-      die "OPENSPEC_SCHEMAS_SOURCE has no packaged schema or openspec/schemas directory"
-    fi
-    return
-  fi
-
-  WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/openspec-schemas.XXXXXX")"
-  export WORKDIR SCHEMAS_REPO SCHEMAS_REF
-  run_step "Downloading custom schemas..." bash -c 'curl -fsSL "${SCHEMAS_REPO}/archive/${SCHEMAS_REF}.tar.gz" -o "${WORKDIR}/schemas.tar.gz" && tar -xzf "${WORKDIR}/schemas.tar.gz" -C "${WORKDIR}"'
-  SCHEMA_ROOT="$(find "${WORKDIR}" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
-  if [[ -z "${SCHEMA_ROOT}" ]] || { [[ ! -d "${SCHEMA_ROOT}/openspec/schemas" ]] && [[ ! -f "${SCHEMA_ROOT}/packages/nx-clean-architecture/schema/schema.yaml" ]]; }; then
-    die "Downloaded archive does not contain openspec/schemas or a packaged schema"
-  fi
-}
 
 list_schemas() {
   local schema_yaml
@@ -245,46 +196,6 @@ list_schemas() {
     printf '%s\n' ${schemas[@]+"${schemas[@]}"}
 }
 
-select_schema() {
-  local schemas=()
-  local schema
-  while IFS= read -r schema; do
-    schemas+=("${schema}")
-  done < <(list_schemas)
-
-  if [[ -n "${OPENSPEC_SCHEMA:-}" ]]; then
-    SELECTED_SCHEMA="${OPENSPEC_SCHEMA}"
-  elif [[ -z "${TTY_IN}" ]]; then
-    die "Set OPENSPEC_SCHEMA to the custom schema to install. Available: ${schemas[*]}"
-  elif use_gum_ui; then
-    SELECTED_SCHEMA="$(printf '%s\n' ${schemas[@]+"${schemas[@]}"} | gum choose)"
-  else
-    log "Available custom schemas:"
-    local i=1
-    for schema in ${schemas[@]+"${schemas[@]}"}; do
-      log "  ${i}) ${schema}"
-      i=$((i + 1))
-    done
-    local choice
-    choice="$(prompt "Select a schema to install [1-${#schemas[@]}]: ")"
-    [[ "${choice}" =~ ^[0-9]+$ ]] || die "Invalid schema selection"
-    [[ "${choice}" -ge 1 && "${choice}" -le "${#schemas[@]}" ]] || die "Invalid schema selection"
-    SELECTED_SCHEMA="${schemas[$((choice - 1))]}"
-  fi
-
-  local found=0
-  for schema in ${schemas[@]+"${schemas[@]}"}; do
-    if [[ "${schema}" == "${SELECTED_SCHEMA}" ]]; then
-      found=1
-      break
-    fi
-  done
-  [[ "${found}" -eq 1 ]] || die "Unknown schema '${SELECTED_SCHEMA}'. Available: ${schemas[*]}"
-  if [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" && -f "${SCHEMA_ROOT}/packages/nx-clean-architecture/schema/schema.yaml" ]]; then
-    return
-  fi
-  [[ -f "${SCHEMA_ROOT}/openspec/schemas/${SELECTED_SCHEMA}/schema.yaml" ]] || die "Schema '${SELECTED_SCHEMA}' is missing schema.yaml"
-}
 
 list_nx_children() {
   local dir
@@ -317,38 +228,7 @@ enter_created_workspace() {
   die "create-nx-workspace did not leave an Nx workspace in this directory"
 }
 
-ensure_nx_workspace() {
-  [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]] || return 0
-  if is_nx_workspace; then
-    return 0
-  fi
 
-  have pnpx || die "pnpx is required to create an Nx workspace"
-  local name existing_nx
-  name="$(prompt_nx_workspace_name)"
-  [[ ! -e "${name}" ]] || die "Path '${name}' already exists"
-  existing_nx="$(list_nx_children)"
-  run_step "Creating Nx workspace ${name}..." \
-    pnpx create-nx-workspace@latest "${name}" \
-      --preset=apps \
-      --pm=pnpm \
-      --nxCloud=skip \
-      --analytics=false \
-      --interactive=false
-  if [[ -d "${name}" ]]; then
-    cd "${name}"
-  else
-    enter_created_workspace "${existing_nx}"
-  fi
-  is_nx_workspace || die "Nx workspace was not created"
-}
-
-init_openspec() {
-  if [[ ! -d openspec ]]; then
-    run_step "Initializing OpenSpec..." openspec init --tools none --no-animation
-  fi
-  [[ -d openspec ]] || die "openspec init did not create openspec/"
-}
 
 run_skills_add() {
   local title="$1"
@@ -357,73 +237,9 @@ run_skills_add() {
   run_step "${title}" npx "${skills_args[@]}"
 }
 
-install_skills() {
-  have npx || die "npx is required to install OpenSpec skills from skills.sh"
-  run_skills_add "Installing OpenSpec skills from skills.sh..." \
-    skills add Fission-AI/OpenSpec --copy --skill '*'
-  if [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]]; then
-    run_skills_add "Installing design-system skill..." \
-      skills add https://github.com/nextlevelbuilder/ui-ux-pro-max-skill --skill design-system --copy
-    run_skills_add "Installing frontend-design skill..." \
-      skills add https://github.com/anthropics/skills --skill frontend-design --copy
-  fi
-}
 
-copy_schema() {
-  local source="${SCHEMA_ROOT}/openspec/schemas/${SELECTED_SCHEMA}"
-  local target="openspec/schemas/${SELECTED_SCHEMA}"
-  local packaged_schema=0
-  if [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" && -d "${SCHEMA_ROOT}/packages/nx-clean-architecture/schema" ]]; then
-    source="${SCHEMA_ROOT}/packages/nx-clean-architecture/schema"
-    packaged_schema=1
-  fi
-  mkdir -p openspec/schemas
-  if [[ -d "${target}" ]]; then
-    confirm "Schema ${SELECTED_SCHEMA} already exists. Replace it?" || die "Schema replacement cancelled"
-    rm -rf "${target}"
-  fi
-  run_step "Installing schema ${SELECTED_SCHEMA}..." cp -R "${source}" "${target}"
-  if [[ "${packaged_schema}" -eq 1 ]]; then
-    rm -rf "${target}/tests" "${target}/vitest.config.ts" "${target}/preset.yaml"
-  fi
-}
 
-copy_engineer_skills() {
-  [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]] || return 0
-  local source="${SCHEMA_ROOT}/packages/nx-clean-architecture/skills"
-  local name
-  [[ -d "${source}" ]] || die "Missing skills directory in the schema source"
-  mkdir -p .agents/skills
-  for name in frontend-engineer backend-engineer workspace-engineer art-director; do
-    [[ -f "${source}/${name}/SKILL.md" ]] || die "Missing skill ${name}"
-    rm -rf ".agents/skills/${name}"
-    cp -R "${source}/${name}" ".agents/skills/${name}"
-  done
-}
 
-copy_plugin() {
-  [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]] || return 0
-  local source="${SCHEMA_ROOT}/packages/nx-clean-architecture/plugin"
-  [[ -f "${source}/package.json" ]] || die "Missing packages/nx-clean-architecture/plugin/package.json in the schema source"
-  local package_url="${OPENSPEC_NX_PLUGIN_URL:-https://github.com/${NX_PLUGIN_REPOSITORY}/releases/download/nx-plugin-v${NX_PLUGIN_VERSION}/nx-clean-architecture-plugin-${NX_PLUGIN_VERSION}.tgz}"
-
-  if have pnpm; then
-    local nx_version=""
-    if [[ -f node_modules/nx/package.json ]]; then
-      nx_version="$(node -p "require('./node_modules/nx/package.json').version")"
-    fi
-    if [[ -n "${nx_version}" ]]; then
-      run_step "Linking nx-clean-architecture plugin..." \
-        pnpm add -D "${package_url}" \
-          "@nx/devkit@${nx_version}" "@nx/js@${nx_version}" \
-          "@nx/angular@${nx_version}" "@nx/nest@${nx_version}" \
-          --allow-build=@parcel/watcher
-    else
-      run_step "Linking nx-clean-architecture plugin..." \
-        pnpm add -D "${package_url}" --allow-build=@parcel/watcher
-    fi
-  fi
-}
 
 example_config() {
   local path="${SCHEMA_ROOT}/packages/nx-clean-architecture/schema/tests/openspec/examples/config.yaml"
@@ -516,40 +332,6 @@ ensure_schema_guidance() {
   done
 }
 
-set_schema_config() {
-  local config="openspec/config.yaml"
-  mkdir -p openspec
-  if [[ ! -f "${config}" ]]; then
-    printf 'schema: %s\n' "${SELECTED_SCHEMA}" > "${config}"
-    ensure_schema_context
-    ensure_schema_guidance
-    return
-  fi
-  if grep -Eq '^schema:[[:space:]]*' "${config}"; then
-    local tmp
-    tmp="$(mktemp "${TMPDIR:-/tmp}/openspec-config.XXXXXX")"
-    awk -v schema="${SELECTED_SCHEMA}" '
-      BEGIN { replaced = 0 }
-      /^schema:[[:space:]]*/ && replaced == 0 {
-        print "schema: " schema
-        replaced = 1
-        next
-      }
-      { print }
-    ' "${config}" > "${tmp}"
-    mv "${tmp}" "${config}"
-  else
-    local tmp
-    tmp="$(mktemp "${TMPDIR:-/tmp}/openspec-config.XXXXXX")"
-    {
-      printf 'schema: %s\n' "${SELECTED_SCHEMA}"
-      cat "${config}"
-    } > "${tmp}"
-    mv "${tmp}" "${config}"
-  fi
-  ensure_schema_context
-  ensure_schema_guidance
-}
 
 run_captured() {
   local output status
@@ -571,26 +353,6 @@ validate_installed_schema() {
   run_captured openspec schema validate "${SELECTED_SCHEMA}"
 }
 
-verify_install() {
-  validate_installed_schema
-  local version summary
-  version="$(openspec --version 2>/dev/null | awk 'NF { print; exit }')"
-  summary="$(cat <<EOF
-OpenSpec install complete
-
-CLI      ${version}
-Schema   ${SELECTED_SCHEMA}
-Root     $(pwd)
-
-Next     openspec new change <name>
-EOF
-)"
-  if use_gum; then
-    gum style --border rounded --padding "1 2" "${summary}"
-  else
-    printf '\n%s\n' "${summary}"
-  fi
-}
 
 main() {
   case "$(uname -s)" in
@@ -611,6 +373,7 @@ main() {
   copy_plugin
   set_schema_config
   verify_install
+  commit_workspace
 }
 
 main "$@"
