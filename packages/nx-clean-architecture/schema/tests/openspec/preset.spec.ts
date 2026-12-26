@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import {
+  copyFileSync,
+  cpSync,
   existsSync,
-  lstatSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
-  realpathSync,
   rmSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -15,7 +16,6 @@ import { fileURLToPath } from 'node:url';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../../../');
 const canonical = join(repo, 'packages/nx-clean-architecture/schema');
-const collectionSchema = join(repo, 'schemas/nx-clean-architecture');
 const presetFile = join(repo, 'presets/nx-clean-architecture.yaml');
 const exampleConfig = join(repo, 'packages/nx-clean-architecture/schema/tests/openspec/examples/config.yaml');
 
@@ -41,10 +41,8 @@ function run(cwd, ...args) {
 }
 
 test('preset collection points at the canonical schema and matches example config keys', () => {
-  assert.equal(lstatSync(collectionSchema).isSymbolicLink(), true);
-  assert.equal(realpathSync(collectionSchema), realpathSync(canonical));
-  assert.equal(existsSync(join(collectionSchema, 'schema.yaml')), true);
-  assert.equal(existsSync(join(collectionSchema, 'references/testing/tdd.md')), true);
+  assert.equal(existsSync(join(canonical, 'schema.yaml')), true);
+  assert.equal(existsSync(join(canonical, 'references/testing/tdd.md')), true);
 
   const preset = readFileSync(presetFile, 'utf8');
   const example = readFileSync(exampleConfig, 'utf8');
@@ -58,10 +56,15 @@ test('preset collection points at the canonical schema and matches example confi
 
 test('openspec preset add links the local collection and selects the custom schema', t => {
   const root = tempDir(t, 'nx-schema-preset-');
+  const collection = tempDir(t, 'nx-schema-collection-');
+  mkdirSync(join(collection, 'schemas'), { recursive: true });
+  mkdirSync(join(collection, 'presets'), { recursive: true });
+  cpSync(canonical, join(collection, 'schemas/nx-clean-architecture'), { recursive: true });
+  copyFileSync(presetFile, join(collection, 'presets/nx-clean-architecture.yaml'));
   const init = run(root, 'init', '--tools', 'none');
   assert.equal(init.status, 0, init.stderr || init.stdout);
 
-  const added = run(root, 'preset', 'add', 'nx-clean-architecture', repo);
+  const added = run(root, 'preset', 'add', 'nx-clean-architecture', collection);
   assert.equal(added.status, 0, added.stderr || added.stdout);
 
   const config = readFileSync(join(root, 'openspec/config.yaml'), 'utf8');

@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'vitest';
 import { consumer, schema } from './consumer.mjs';
+
+const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../../../');
 
 function runNode(cwd, script, args) {
   return spawnSync(process.execPath, [script, ...args], {
@@ -109,13 +112,14 @@ test('check-tasks rejects a missing or unknown Skill', t => {
   assert.match(`${unknown.stderr}${unknown.stdout}`, /unknown Skill/);
 });
 
-test('example task plans pass the task graph check', () => {
+test('example task plans pass the task graph check', t => {
+  const { root } = consumer(t, 'examples');
   for (const name of ['change-email', 'extract-mapper']) {
     const result = spawnSync(process.execPath, [
-      join(schema, 'bin/check-tasks.mjs'),
+      join(root, schema, 'bin/check-tasks.mjs'),
       '--file',
-      `packages/nx-clean-architecture/schema/tests/openspec/examples/changes/${name}/tasks.md`,
-    ], { encoding: 'utf8' });
+      join(repo, 'packages/nx-clean-architecture/schema/tests/openspec/examples/changes', name, 'tasks.md'),
+    ], { cwd: root, encoding: 'utf8' });
     assert.equal(result.status, 0, result.stderr || result.stdout);
   }
 });

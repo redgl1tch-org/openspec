@@ -62,13 +62,7 @@ OpenSpec 2.4.1 is the verified CLI baseline. Schema commands are experimental on
 
 ### Preset
 
-OpenSpec 2.4 can link this repository as a preset collection:
-
-```sh
-openspec preset add nx-clean-architecture https://github.com/redgl1tch-org/openspec
-```
-
-`openspec preset add` records the collection commit in `openspec/config.yaml`. After the first published revision, pin that SHA for a reproducible install. The collection schema lives at `schemas/nx-clean-architecture` and points to this project at `packages/nx-clean-architecture/schema`. Preset add does not copy the four engineer skills. Use `packages/nx-clean-architecture/installer/install.sh`, or copy `packages/nx-clean-architecture/skills/<name>/` to `.agents/skills/<name>/`.
+OpenSpec preset collections expect a `schemas/<name>` directory and a matching `presets/<name>.yaml` file at the collection root. This repository keeps the canonical schema source in `packages/nx-clean-architecture/schema` and does not expose a root-level collection link. To install the schema and the four engineer skills in a consumer workspace, use `packages/nx-clean-architecture/installer/install.sh`, or copy `packages/nx-clean-architecture/skills/<name>/` to `.agents/skills/<name>/`.
 
 ### Resolve guidance
 
