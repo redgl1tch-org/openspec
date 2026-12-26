@@ -6,7 +6,7 @@ Read when this change creates or extends an HTTP repository, mapper or generated
 
 - Only this layer imports generated clients. Never edit generated code.
 - Map DTOs explicitly in both directions.
-- Translate recognized HTTP failures to module errors. Unknown outages stay technical failures.
+- Translate recognized HTTP failures to module errors and preserve the original cause. Unknown outages stay technical failures; do not present them as business rejections.
 - Public adapter methods return `Promise` and hide Observables, `httpResource` and DTOs.
 - Reads may call the generated client and convert with `firstValueFrom`. `httpResource` is optional for reads only, and only when the adapter still uses the generated client's `basePath`, credentials and interceptors. Resource types stay inside the adapter. If wrapping the generated client is impractical, use `firstValueFrom`.
 - Commands use the generated client. Do not use `httpResource` for `POST`, `PUT`, `PATCH` or `DELETE`.

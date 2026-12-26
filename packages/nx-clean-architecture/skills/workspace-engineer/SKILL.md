@@ -29,4 +29,4 @@ Consult this skill during planning and apply when the work owns Nx workspace str
 - Angular application code: `frontend-engineer`
 - NestJS services, OpenAPI runtime or events: `backend-engineer`
 - Design system, `packages/frontend/ui` catalog or Storybook: `art-director`
-- Shared TypeScript, naming, error handling, Git and TDD stay in the installed schema references.
+- Shared TypeScript quality, naming, Git workflow, TDD cycle and cross-platform failure rules stay in the installed schema references; Nx package and documentation guidance lives in this skill.

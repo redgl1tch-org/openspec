@@ -1,6 +1,6 @@
 # Guidance router
 
-`references/` is not loaded automatically. Resolve the schema path with `openspec schema which nx-clean-architecture --json` and open only the shared files the current instruction selects. Domain decisions live in project skills under `.agents/skills/<name>/SKILL.md`.
+`references/` is not loaded automatically. Resolve the schema path with `openspec schema which nx-clean-architecture --json` and open only the shared files the current instruction selects. Platform-specific implementation and verification details live in project skills under `.agents/skills/<name>/SKILL.md`; use both the relevant skill and shared references when a task crosses those concerns.
 
 | Read when | Consult |
 | --- | --- |
@@ -12,11 +12,11 @@
 | `docs/` missing or Zensical project/Home/Workspace pages may change | `workspace-engineer` |
 | App Zensical pages | `frontend-engineer` |
 | Service Zensical pages | `backend-engineer` |
-| Use-case signatures or TypeScript/tsconfig | `conventions/typescript.md` |
+| Shared TypeScript compiler and code-quality rules | `conventions/typescript.md` |
 | Names and comments | `conventions/naming.md` |
 | Commits, branches, worktrees or Git baseline | `conventions/git.md` |
-| Failure mapping and atomicity | `conventions/error-handling.md` |
-| Any implementation or verification plan | `testing/tdd.md`, `testing/quality-gates.md` |
+| Cross-platform failure rules and atomicity | `conventions/error-handling.md` |
+| Any implementation or verification plan | `testing/tdd.md`, `testing/quality-gates.md`; use the relevant skill for platform checks |
 | Writing tasks or applying a plan | `parallelization.md` |
 
 If a required skill or file is missing, report its path and pause the affected work.

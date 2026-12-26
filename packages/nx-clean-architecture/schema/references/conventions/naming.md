@@ -4,7 +4,7 @@ Read when writing TypeScript identifiers, comments, or Zensical pages.
 
 ## Language
 
-Use English identifiers, comments, technical errors and documentation. Internationalize user-facing text with `@angular/localize`. Never mix languages in one identifier.
+Use English identifiers, comments, technical errors and documentation. Never mix languages in one identifier.
 
 Zensical pages under `docs/content/` are English documentation.
 

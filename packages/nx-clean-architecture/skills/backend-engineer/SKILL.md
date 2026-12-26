@@ -43,4 +43,4 @@ Load only the cards this change needs.
 
 - Nx scaffolding and generated-client package creation: `workspace-engineer`
 - Angular consumers and client regeneration: `frontend-engineer`
-- Shared TypeScript, naming, error handling, Git and TDD stay in the installed schema references.
+- Shared TypeScript quality, naming, Git workflow, TDD cycle and cross-platform failure rules stay in the installed schema references; NestJS-specific guidance lives in this skill.

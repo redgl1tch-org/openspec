@@ -10,10 +10,6 @@ Read when writing tasks, verification or implementing a behavior change.
 
 RED, GREEN and REFACTOR stay separate tracked tasks with the same `Skill`. After each of those tasks passes `Verify`, create that task's Git commit per [git.md](../conventions/git.md) before starting the next task.
 
-## Project runner
-
-Use the unit runner of that project's Nx `test` target. Do not add a second runner to an existing project. For a new Angular project, use Vitest when that is the runner this workspace scaffolds. For a new NestJS service, use the runner scaffolded by this workspace's `@nx/nest`. Keep `*.integration.spec.ts` and `*.e2e.spec.ts` out of unit selection.
-
 ## Isolation
 
 Cover each rule, boundary, transition and failure independently. Use in-memory repositories for use cases; no framework or database for inner layers. Avoid unnecessary mocks, order dependencies and production data.

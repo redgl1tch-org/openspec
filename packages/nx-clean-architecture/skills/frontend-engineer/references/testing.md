@@ -4,7 +4,8 @@ Read when this change touches a frontend application. Catalog and Storybook chec
 
 ## Unit and facade
 
-- Vitest: verify each facade action exposes the right loading, success, empty and error states. Exercise transport mapping and recognized HTTP failures separately. Initialize `@angular/localize` in Vitest `setupFiles` when the app uses `$localize`.
+- Use the runner configured on the Angular project's Nx `test` target. Do not add a second runner or migrate an existing project without approved scope. New apps use the runner scaffolded by this workspace. Keep integration and e2e specs out of unit selection.
+- Verify each facade action exposes the right loading, success, empty and error states. Exercise transport mapping and recognized HTTP failures separately. Initialize `@angular/localize` in Vitest `setupFiles` when the app uses `$localize`.
 
 ## Testing Library
 

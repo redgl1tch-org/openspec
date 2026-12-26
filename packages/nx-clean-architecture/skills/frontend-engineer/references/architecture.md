@@ -5,6 +5,7 @@ Read when this change creates or extends an Angular application, page, module UI
 ## Baseline
 
 - Require Angular 22 or later. Inspect `@angular/core`. Below Angular 22, pause Angular UI work and require the upgrade.
+- For Angular apps that import path-mapped workspace packages, use a plain `tsc -p <tsconfig.typecheck.json> --noEmit` typecheck target. Do not treat `@nx/js:typescript-sync` project references to non-composite frontend libraries as a complete typecheck setup. Keep the typecheck config free of those references and set `rootDir` wide enough for mapped sources. Avoid `declarationMap` without `declaration`.
 - New Angular apps stay zoneless when Nx scaffolds them that way. Do not add `zone.js` unless the workspace already requires it.
 - Angular classes use `inject()`. Use-case classes keep constructor injection, matching the installed schema `references/conventions/typescript.md`.
 - Components are standalone. Use `input()` / `output()`. Use `@if` / `@for` / `@switch`. Do not add `*ngIf`, `*ngFor` or `@Input()` / `@Output()` decorators in new or touched templates and components.

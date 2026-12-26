@@ -40,4 +40,4 @@ Load only the cards this change needs.
 - Design system, primitive catalog and Storybook: `art-director`
 - NestJS contracts and OpenAPI: `backend-engineer`
 - Nx scaffolding, client package creation and docs project: `workspace-engineer`
-- Shared TypeScript, naming, error handling, Git and TDD stay in the installed schema references.
+- Shared TypeScript quality, naming, Git workflow, TDD cycle and cross-platform failure rules stay in the installed schema references; Angular-specific guidance lives in this skill.
