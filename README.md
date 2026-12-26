@@ -11,7 +11,8 @@
 
 [![Tests](https://github.com/redgl1tch-org/openspec/actions/workflows/test.yml/badge.svg)](https://github.com/redgl1tch-org/openspec/actions/workflows/test.yml)
 
-Portable OpenSpec schemas for consumer repositories. The nx-clean-architecture schema source is in `packages/nx-clean-architecture/schema`; the installer copies it to `openspec/schemas/` in consumer repositories.
+Portable OpenSpec schemas for consumer repositories.
+The installer copies it to `openspec/schemas/` in consumer repositories.
 
 ## Schema catalog
 
@@ -28,16 +29,6 @@ curl -fsSL https://raw.githubusercontent.com/redgl1tch-org/openspec/main/package
 ```
 
 See [installer/README.md](packages/nx-clean-architecture/installer/README.md) for details.
-
-## Preset collections
-
-Schemas may also be linked as a preset collection:
-
-```sh
-openspec preset add <schema-name> https://github.com/redgl1tch-org/openspec
-```
-
-`openspec preset add` records the collection commit in `openspec/config.yaml`. After the first published revision, pin that commit for a reproducible install.
 
 ## Local checks
 
