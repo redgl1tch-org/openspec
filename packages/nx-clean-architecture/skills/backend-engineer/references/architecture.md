@@ -20,9 +20,11 @@ microservices/<service-name>/src/
 ├── app.module.ts
 ├── config/
 ├── core/
-│   └── persistence/
-│       ├── mikro-orm.config.ts
-│       └── unit-of-work.interceptor.ts
+│   ├── persistence/
+│   │   ├── mikro-orm.config.ts
+│   │   └── unit-of-work.interceptor.ts
+│   └── scheduling/
+│       └── <name>.cron.ts
 ├── migrations/
 └── modules/<module>/
     ├── index.ts
@@ -39,10 +41,12 @@ microservices/<service-name>/src/
         ├── http/<use-case>/
         │   ├── <use-case>.controller.ts
         │   └── <use-case>.dto.ts
-        └── persistence/
-            ├── <entity>.orm-entity.ts
-            ├── <entity>.mikro-orm-repository.ts
-            └── <entity>.mapper.ts
+        ├── persistence/
+        │   ├── <entity>.orm-entity.ts
+        │   ├── <entity>.mikro-orm-repository.ts
+        │   └── <entity>.mapper.ts
+        └── scheduling/
+            └── <name>.cron.ts
 ```
 
 ## Cards
@@ -52,6 +56,7 @@ microservices/<service-name>/src/
 - Controllers and DTOs: [http.md](http.md)
 - MikroORM adapters and mappers: [persistence.md](persistence.md)
 - Nest modules: [module.md](module.md)
+- Cron jobs: [cron.md](cron.md)
 
 ## HTTP and OpenAPI
 
