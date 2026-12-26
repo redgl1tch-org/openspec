@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "id": "angular-environment",
+  "type": "object",
+  "properties": {
+    "app": {
+      "type": "string",
+      "description": "Angular application name",
+      "$default": { "$source": "argv", "index": 0 }
+    },
+    "apiUrl": {
+      "type": "string",
+      "description": "Base API URL for development (default: http://localhost:3000)"
+    }
+  },
+  "required": ["app"]
+}

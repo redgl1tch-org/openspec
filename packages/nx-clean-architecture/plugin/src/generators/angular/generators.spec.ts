@@ -300,6 +300,7 @@ import angularPageGenerator from './angular-page/generator.ts';
 import angularUiComponentGenerator from './angular-ui-component/generator.ts';
 import { addAppRoute } from './shared/frontend-wiring.ts';
 import angularFeatureGenerator from './angular-feature/generator.ts';
+import angularEnvironmentGenerator from './angular-environment/generator.ts';
 
 function seedUi(tree: ReturnType<typeof createTreeWithEmptyWorkspace>) {
   tree.write('packages/frontend/design-system/project.json', '{ "name": "design-system" }\n');
@@ -451,6 +452,29 @@ test('angular-feature optionally adds an HTTP adapter and routed page', async ()
   );
   assert.equal(tree.exists('apps/portal/src/app/pages/customer-list/customer-list.page.ts'), true);
   assert.match(tree.read('apps/portal/src/app/app.routes.ts', 'utf8') ?? '', /customer-list/);
+});
+
+test('angular-environment writes development and production environment files', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+
+  await angularEnvironmentGenerator(tree, { app: 'portal', apiUrl: 'http://localhost:4000' });
+
+  assert.equal(tree.exists('apps/portal/src/environments/environment.ts'), true);
+  assert.equal(tree.exists('apps/portal/src/environments/environment.prod.ts'), true);
+  assert.match(tree.read('apps/portal/src/environments/environment.ts', 'utf8') ?? '', /localhost:4000/);
+  assert.match(tree.read('apps/portal/src/environments/environment.prod.ts', 'utf8') ?? '', /production: true/);
+});
+
+test('angular-environment preserves existing environment files', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedApp(tree);
+  tree.write('apps/portal/src/environments/environment.ts', 'export const environment = { production: false, apiUrl: "custom" };\n');
+
+  await angularEnvironmentGenerator(tree, { app: 'portal' });
+
+  assert.match(tree.read('apps/portal/src/environments/environment.ts', 'utf8') ?? '', /custom/);
+  assert.equal(tree.exists('apps/portal/src/environments/environment.prod.ts'), true);
 });
 
 test('angular-feature validates collisions before creating the module', async () => {

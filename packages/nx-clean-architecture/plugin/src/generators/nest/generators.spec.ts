@@ -297,6 +297,8 @@ import nestEventGenerator from './nest-event/generator.ts';
 import nestEventPublisherGenerator from './nest-event-publisher/generator.ts';
 import nestEventConsumerGenerator from './nest-event-consumer/generator.ts';
 import nestFeatureGenerator from './nest-feature/generator.ts';
+import nestLocalDevGenerator from './nest-local-dev/generator.ts';
+import nestHealthGenerator from './nest-health/generator.ts';
 
 test('nest-event writes a versioned payload without a module', async () => {
   const tree = createTreeWithEmptyWorkspace();
@@ -440,6 +442,57 @@ test('nest-feature optionally adds MikroORM persistence and an HTTP controller',
   const moduleFile = tree.read(`${root}/customers.module.ts`, 'utf8') ?? '';
   assert.match(moduleFile, /MikroOrmModule\.forFeature/);
   assert.match(moduleFile, /CreateCustomerController/);
+});
+
+test('nest-local-dev writes Docker Compose and environment files', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+
+  await nestLocalDevGenerator(tree, { service: 'customers', port: 3001, dbPort: 5433 });
+
+  assert.equal(tree.exists('microservices/customers/docker-compose.yml'), true);
+  assert.equal(tree.exists('microservices/customers/.env.example'), true);
+  assert.equal(tree.exists('microservices/customers/.env'), true);
+  assert.match(tree.read('microservices/customers/docker-compose.yml', 'utf8') ?? '', /5433:5432/);
+  assert.match(tree.read('microservices/customers/.env', 'utf8') ?? '', /PORT=3001/);
+});
+
+test('nest-local-dev preserves existing files', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  tree.write('microservices/customers/.env', 'CUSTOM=value\n');
+
+  await nestLocalDevGenerator(tree, { service: 'customers' });
+
+  assert.match(tree.read('microservices/customers/.env', 'utf8') ?? '', /CUSTOM=value/);
+  assert.equal(tree.exists('microservices/customers/docker-compose.yml'), true);
+});
+
+test('nest-health adds a health controller and registers terminus', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+
+  await nestHealthGenerator(tree, { service: 'customers' });
+
+  assert.equal(tree.exists('microservices/customers/src/health/health.controller.ts'), true);
+  assert.match(tree.read('microservices/customers/src/app.module.ts', 'utf8') ?? '', /TerminusModule/);
+  assert.match(tree.read('microservices/customers/src/app.module.ts', 'utf8') ?? '', /HealthController/);
+});
+
+test('nest-health preserves an existing app.module registration', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  tree.write(
+    'microservices/customers/src/app.module.ts',
+    `import { Module } from '@nestjs/common';\n\n@Module({\n  imports: [],\n  controllers: [ExistingController],\n})\nexport class AppModule {}\n`
+  );
+
+  await nestHealthGenerator(tree, { service: 'customers' });
+
+  const appModule = tree.read('microservices/customers/src/app.module.ts', 'utf8') ?? '';
+  assert.match(appModule, /ExistingController/);
+  assert.match(appModule, /TerminusModule/);
+  assert.match(appModule, /HealthController/);
 });
 
 test('nest-feature validates collisions before creating the module', async () => {
