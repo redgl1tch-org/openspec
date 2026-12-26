@@ -26,6 +26,7 @@ Keep one Markdown checkbox per task. OpenSpec wraps the indented lines under tha
 ```
 
 - `TASK-NNN` IDs are unique and stable.
+- `Generator` is optional. When present, it is the exact `pnpm nx g @nx-clean-architecture/plugin:<generator> ... --no-interactive` command, or `none`. Give each scaffold command one task owner; include generated and auto-wired paths in `Writes`, and shared configuration in `Exclusive`. Do not rerun aggregate generators from consumer tasks.
 - `Skill` is exactly one of `frontend-engineer`, `backend-engineer`, `workspace-engineer` or `art-director`.
 - `Depends on` lists real prerequisites, or `none`.
 - `Writes` lists paths this task may modify.
