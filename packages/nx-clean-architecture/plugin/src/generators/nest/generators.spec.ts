@@ -119,7 +119,7 @@ test('nest-errors writes errors and HTTP failure mapper', async () => {
   assert.match(tree.read('microservices/customers/src/modules/customers/domain/customers.errors.ts', 'utf8') ?? '', /CustomersError/);
   assert.match(
     tree.read('microservices/customers/src/modules/customers/infrastructure/http/customers.failure.ts', 'utf8') ?? '',
-    /mapCustomersFailure is not implemented/
+    /InternalServerErrorException/
   );
 });
 
@@ -168,11 +168,12 @@ test('nest-command saves the entity and registers the provider', async () => {
   const commandPath =
     'microservices/customers/src/modules/customers/application/create-customer/create-customer.cmd.ts';
   const command = tree.read(commandPath, 'utf8') ?? '';
-  assert.match(command, /entity: Customer/);
+  assert.match(command, /readonly id: string/);
   assert.match(command, /type CreateCustomerOutput = Customer/);
-  assert.match(command, /return this\.customers\.save\(input\.entity\)/);
+  assert.match(command, /Customer\.create\(input\.id\)/);
+  assert.match(command, /return this\.customers\.save\(entity\)/);
   const spec = tree.read(commandPath.replace(/\.ts$/, '.spec.ts'), 'utf8') ?? '';
-  assert.match(spec, /saves the input entity and returns the repository result/);
+  assert.match(spec, /creates and saves the input entity and returns the repository result/);
   assert.match(spec, /returns repository errors/);
   assert.match(
     tree.read('microservices/customers/src/modules/customers/customers.module.ts', 'utf8') ?? '',
@@ -258,18 +259,52 @@ test('nest-controller writes ApiTags, DTOs and registers the controller', async 
       'utf8'
     ) ?? '';
   assert.match(controller, /@ApiTags\('customers'\)/);
+  assert.match(controller, /@Post\(\)/);
+  assert.match(controller, /exec\(\{ id: body\.id \}\)/);
   assert.match(controller, /mapCustomersFailure/);
+  const controllerSpec = tree.read(
+    'microservices/customers/src/modules/customers/infrastructure/http/create-customer/create-customer.controller.spec.ts',
+    'utf8'
+  ) ?? '';
+  assert.match(controllerSpec, /from 'supertest'/);
+  assert.match(controllerSpec, /\.post\('\/customers'\)/);
+  assert.match(controllerSpec, /maps use-case errors to HTTP 500/);
   assert.match(
     tree.read(
       'microservices/customers/src/modules/customers/infrastructure/http/create-customer/create-customer.dto.ts',
       'utf8'
     ) ?? '',
-    /CreateCustomerRequestDto/
+    /CreateCustomerRequestDto[\s\S]*id!: string/
   );
   assert.match(
     tree.read('microservices/customers/src/modules/customers/customers.module.ts', 'utf8') ?? '',
     /CreateCustomerController/
   );
+});
+
+test('nest-controller generates a GET endpoint for query inputs', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  await seedDomain(tree);
+  await nestQueryGenerator(tree, {
+    name: 'get-customer-by-id',
+    module: 'customers',
+    service: 'customers',
+    repository: 'customer',
+  });
+  await nestControllerGenerator(tree, {
+    name: 'get-customer-by-id',
+    module: 'customers',
+    service: 'customers',
+    useCase: 'get-customer-by-id',
+  });
+
+  const root = 'microservices/customers/src/modules/customers/infrastructure/http/get-customer-by-id';
+  const controller = tree.read(`${root}/get-customer-by-id.controller.ts`, 'utf8') ?? '';
+  assert.match(controller, /@Get\(':id'\)/);
+  assert.match(controller, /exec\(\{ id \}\)/);
+  const spec = tree.read(`${root}/get-customer-by-id.controller.spec.ts`, 'utf8') ?? '';
+  assert.match(spec, /\.get\(`\/customers\/\$\{id\}`\)/);
+  assert.match(spec, /toHaveBeenCalledWith\(\{ id \}\)/);
 });
 
 import nestOrmEntityGenerator from './nest-orm-entity/generator.ts';

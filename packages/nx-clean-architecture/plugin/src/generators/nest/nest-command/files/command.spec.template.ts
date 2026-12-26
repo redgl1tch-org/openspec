@@ -13,20 +13,19 @@ describe('<%= useCase %>Command', () => {
     vi.clearAllMocks();
   });
 
-  it('saves the input entity and returns the repository result', async () => {
+  it('creates and saves the input entity and returns the repository result', async () => {
     const entity = <%= entityClass %>.create('entity-1');
     const result = { ok: true, value: entity } as const;
     save.mockResolvedValue(result);
 
-    await expect(command.exec({ entity })).resolves.toEqual(result);
+    await expect(command.exec({ id: entity.id })).resolves.toEqual(result);
     expect(save).toHaveBeenCalledWith(entity);
   });
 
   it('returns repository errors', async () => {
-    const entity = <%= entityClass %>.create('entity-1');
     const result = { ok: false, error: { code: 'unexpected' } } as const;
     save.mockResolvedValue(result);
 
-    await expect(command.exec({ entity })).resolves.toEqual(result);
+    await expect(command.exec({ id: 'entity-1' })).resolves.toEqual(result);
   });
 });

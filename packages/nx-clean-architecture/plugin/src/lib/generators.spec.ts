@@ -135,6 +135,8 @@ test('applyNestServiceRepairs writes MikroORM, OpenAPI and Swagger wiring', () =
   assert.match(mikroOrmConfig, /@mikro-orm\/decorators\/legacy/);
   assert.match(tree.read('microservices/customers/src/main.ts', 'utf8') ?? '', /SwaggerModule\.setup\('docs'/);
   assert.match(tree.read('microservices/customers/src/main.ts', 'utf8') ?? '', /NODE_ENV/);
+  assert.match(tree.read('microservices/customers/src/main.ts', 'utf8') ?? '', /ValidationPipe/);
+  assert.match(tree.read('microservices/customers/src/main.ts', 'utf8') ?? '', /app\.useGlobalPipes/);
   const project = JSON.parse(tree.read('microservices/customers/project.json', 'utf8') ?? '{}');
   assert.equal(Boolean(project.targets.openapi), true);
   const pkg = JSON.parse(tree.read('package.json', 'utf8') ?? '{}');
@@ -142,6 +144,9 @@ test('applyNestServiceRepairs writes MikroORM, OpenAPI and Swagger wiring', () =
   assert.equal(pkg.dependencies['@mikro-orm/decorators/legacy'], undefined);
   assert.equal(pkg.dependencies['@nestjs/swagger'], '^12.0.0');
   assert.equal(pkg.dependencies['reflect-metadata'], '^0.2.0');
+  assert.equal(pkg.devDependencies['@nestjs/testing'], '^11.0.0');
+  assert.equal(pkg.devDependencies.supertest, '^7.0.0');
+  assert.equal(pkg.devDependencies['@types/supertest'], '^6.0.0');
 });
 
 test('applyNestServiceRepairs preserves existing OpenAPI target and generated files', () => {
