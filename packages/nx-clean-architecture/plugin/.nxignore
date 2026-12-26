@@ -1,2 +1,7 @@
 # Template project configs are workspace output, not Nx projects.
-src/lib/templates
+src/generators/angular/angular-application/templates
+src/generators/angular/shared/templates
+src/generators/api-client/templates
+src/generators/docs/templates
+src/generators/nest/nest-service/templates
+src/generators/nest/shared/templates
