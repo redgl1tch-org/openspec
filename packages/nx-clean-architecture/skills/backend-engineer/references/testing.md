@@ -18,12 +18,12 @@ Read when this change touches a backend service.
 ## HTTP and Supertest
 
 - Supertest: send valid and invalid HTTP requests. Compare validation, status, error mapping and response shape to the OpenAPI contract. Check compatibility with existing consumers.
-- Swagger runtime: with Supertest against the Nest app, assert that `GET /docs` serves the UI and `GET /docs-json` returns the OpenAPI document when `NODE_ENV` is not `production`. Assert that both routes return 404 when `NODE_ENV=production`. Follow [microservices.md](microservices.md).
-- OpenAPI module tags: inspect the compiled OpenAPI document or `GET /docs-json` outside production. Assert that each business operation owned by `modules/<module>/` has `"tags": ["<module>"]`, for example `["auth"]` or `["organizations"]`. Keep `/docs` and `/docs-json` out of the service OpenAPI business operations. Follow [microservices.md](microservices.md).
+- Swagger runtime: with Supertest against the Nest app, assert that `GET /docs` serves the UI and `GET /docs-json` returns the OpenAPI document when `NODE_ENV` is not `production`. Assert that both routes return 404 when `NODE_ENV=production`. Follow [architecture.md](architecture.md).
+- OpenAPI module tags: inspect the compiled OpenAPI document or `GET /docs-json` outside production. Assert that each business operation owned by `modules/<module>/` has `"tags": ["<module>"]`, for example `["auth"]` or `["organizations"]`. Keep `/docs` and `/docs-json` out of the service OpenAPI business operations. Follow [architecture.md](architecture.md).
 
 ## Testcontainers
 
-- Testcontainers: use real PostgreSQL to test repository queries, constraints and round-trip mapping. Start migrations from empty and compatible prior schemas. Keep service-wide MikroORM setup under `src/core/persistence/` with runtime config (`forRootAsync`) so Testcontainers ports are not captured at import time. Follow [microservices.md](microservices.md).
+- Testcontainers: use real PostgreSQL to test repository queries, constraints and round-trip mapping. Start migrations from empty and compatible prior schemas. Keep service-wide MikroORM setup under `src/core/persistence/` with runtime config (`forRootAsync`) so Testcontainers ports are not captured at import time. Follow [architecture.md](architecture.md).
 
 ## Atomicity
 

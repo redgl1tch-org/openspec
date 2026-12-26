@@ -177,7 +177,7 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(frontendTesting, /playwright\.config/);
   assert.match(frontendTesting, /PostgreSQL/);
   assert.match(frontendTesting, /DATABASE_URL/);
-  const microservices = readFileSync(skillFile('backend-engineer', 'references/microservices.md'), 'utf8');
+  const microservices = readFileSync(skillFile('backend-engineer', 'references/architecture.md'), 'utf8');
   const backendSkill = readFileSync(skillFile('backend-engineer'), 'utf8');
   const backendDomain = readFileSync(skillFile('backend-engineer', 'references/domain.md'), 'utf8');
   const backendApplication = readFileSync(skillFile('backend-engineer', 'references/application.md'), 'utf8');

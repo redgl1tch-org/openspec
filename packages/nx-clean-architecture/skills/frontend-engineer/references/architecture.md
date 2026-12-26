@@ -72,16 +72,18 @@ Register each `provide-<module>.ts` once per injector tree, from the page route 
 
 Use only these commands. Pass `--app=<app>` and `--no-interactive`. If the artifact already exists, reuse it.
 
-```sh
-pnpm nx g @nx-clean-architecture/plugin:angular-module <module> --app=<app> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:angular-page <page> --app=<app> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:angular-errors --module=<module> --app=<app> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:angular-model <entity> --module=<module> --app=<app> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:angular-repository <entity> --module=<module> --app=<app> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:angular-command <use-case> --module=<module> --app=<app> --repository=<entity> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:angular-query <use-case> --module=<module> --app=<app> --repository=<entity> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:angular-mapper <entity> --module=<module> --app=<app> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:angular-http-repository <entity> --module=<module> --app=<app> --client=<service> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:angular-facade --module=<module> --app=<app> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:angular-ui-component <component> --module=<module> --app=<app> --no-interactive
-```
+| Generator | Artifact | Required args | Optional args |
+| --- | --- | --- | --- |
+| `angular-module` | Module folder + `<module>` | `<module> --app=<app>` | — |
+| `angular-page` | Page folder + component | `<page> --app=<app>` | — |
+| `angular-errors` | `<module>.errors.ts` | `--module=<module> --app=<app>` | — |
+| `angular-model` | `<entity>.model.ts` | `<entity> --module=<module> --app=<app>` | — |
+| `angular-repository` | `<entity>.repository.ts` (interface) | `<entity> --module=<module> --app=<app>` | — |
+| `angular-command` | `<use-case>.command.ts` | `<use-case> --module=<module> --app=<app>` | `--repository=<entity>` |
+| `angular-query` | `<use-case>.query.ts` | `<use-case> --module=<module> --app=<app>` | `--repository=<entity>` |
+| `angular-mapper` | `<entity>.mapper.ts` | `<entity> --module=<module> --app=<app>` | — |
+| `angular-http-repository` | `<entity>.http-repository.ts` | `<entity> --module=<module> --app=<app>` | `--client=<service>` |
+| `angular-facade` | `<module>.facade.ts` | `--module=<module> --app=<app>` | — |
+| `angular-ui-component` | `<component>` UI component | `<component> --module=<module> --app=<app>` | — |
+
+All commands run as `pnpm nx g @nx-clean-architecture/plugin:<generator> ... --no-interactive`.

@@ -82,21 +82,23 @@ Create a feature module with nest-module. It registers the module on app.module.
 
 Use only these commands. Pass `--service=<service>` and `--no-interactive`. If the artifact already exists, reuse it.
 
-```sh
-pnpm nx g @nx-clean-architecture/plugin:nest-module <module> --service=<service> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-errors --module=<module> --service=<service> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-entity <entity> --module=<module> --service=<service> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-value-object <value-object> --module=<module> --service=<service> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-repository <entity> --module=<module> --service=<service> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-command <use-case> --module=<module> --service=<service> --repository=<entity> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-query <use-case> --module=<module> --service=<service> --repository=<entity> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-controller <use-case> --module=<module> --service=<service> --use-case=<use-case> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-orm-entity <entity> --module=<module> --service=<service> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-mapper <entity> --module=<module> --service=<service> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-mikro-orm-repository <entity> --module=<module> --service=<service> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-event <event> --service=<service> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-event-publisher <event> --module=<module> --service=<service> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-event-consumer <event> --module=<module> --service=<service> --use-case=<use-case> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-cron-job <name> --service=<service> --no-interactive
-pnpm nx g @nx-clean-architecture/plugin:nest-cron-job <name> --module=<module> --service=<service> --use-case=<use-case> --no-interactive
-```
+| Generator | Artifact | Required args | Optional args |
+| --- | --- | --- | --- |
+| `nest-module` | Module folder + `<module>.module.ts` | `<module> --service=<service>` | — |
+| `nest-errors` | `<module>.errors.ts` | `--module=<module> --service=<service>` | — |
+| `nest-entity` | `<entity>.ts` (domain entity) | `<entity> --module=<module> --service=<service>` | — |
+| `nest-value-object` | `<value-object>.vo.ts` | `<value-object> --module=<module> --service=<service>` | — |
+| `nest-repository` | `<entity>.repository.ts` (interface) | `<entity> --module=<module> --service=<service>` | — |
+| `nest-command` | `<command>.cmd.ts` | `<use-case> --module=<module> --service=<service>` | `--repository=<entity>` |
+| `nest-query` | `<query>.qry.ts` | `<use-case> --module=<module> --service=<service>` | `--repository=<entity>` |
+| `nest-controller` | `<use-case>.controller.ts` + DTOs | `<use-case> --module=<module> --service=<service>` | `--use-case=<use-case>` |
+| `nest-orm-entity` | `<entity>.orm-entity.ts` | `<entity> --module=<module> --service=<service>` | — |
+| `nest-mapper` | `<entity>.mapper.ts` | `<entity> --module=<module> --service=<service>` | — |
+| `nest-mikro-orm-repository` | `<entity>.mikro-orm-repository.ts` | `<entity> --module=<module> --service=<service>` | — |
+| `nest-event` | `<event>` (service-wide) | `<event> --service=<service>` | — |
+| `nest-event-publisher` | publisher inside module | `<event> --module=<module> --service=<service>` | — |
+| `nest-event-consumer` | consumer inside module | `<event> --module=<module> --service=<service>` | `--use-case=<use-case>` |
+| `nest-cron-job` | cron job (service-wide) | `<name> --service=<service>` | — |
+| `nest-cron-job` | cron job (module-bound) | `<name> --module=<module> --service=<service>` | `--use-case=<use-case>` |
+
+All commands run as `pnpm nx g @nx-clean-architecture/plugin:<generator> ... --no-interactive`.
