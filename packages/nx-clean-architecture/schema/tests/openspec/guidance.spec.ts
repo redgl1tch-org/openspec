@@ -137,6 +137,9 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(prompts.tasks, /Workflow follow-up/);
   assert.match(prompts.tasks, /final wave is\s+for integration checks only/i);
   assert.match(prompts.tasks, /Depends on/);
+  assert.match(prompts.tasks, /Generator/);
+  assert.match(prompts.tasks, /--no-interactive/);
+  assert.match(prompts.tasks, /auto-wired paths/);
   assert.match(prompts.tasks, /\bSkill\b/);
   assert.match(prompts.tasks, /one Git commit boundary/);
   assert.match(prompts.tasks, /references\/conventions\/git\.md/);

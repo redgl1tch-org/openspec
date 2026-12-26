@@ -1,7 +1,9 @@
 # Tasks
 
 <!-- Classify serial, parallel or hybrid. Waves follow real dependencies.
-     Each tracked task is one checkbox plus wrapped Skill, Depends on, Writes, Exclusive and Verify lines.
+     Each tracked task is one checkbox plus wrapped Generator, Skill, Depends on, Writes, Exclusive and Verify lines.
+     Generator is the exact plugin command with --no-interactive, or none. Give each scaffold command one owner;
+     include generated and auto-wired files in Writes. Scaffold before consumers; it is not behavior or test evidence.
      Skill is exactly one of frontend-engineer, backend-engineer, workspace-engineer or art-director.
      Keep TASK IDs stable. No blank line inside a task.
      Each completed task becomes one Conventional Commit scoped to the Nx project name, including the tests and documentation it owes.
@@ -15,6 +17,7 @@
 ## Wave 1 — <!-- contracts, scaffolding or other serial gates -->
 
 - [ ] [TASK-001] <!-- outcome and requirement or technical justification -->
+  Generator: <!-- exact pnpm nx g @nx-clean-architecture/plugin:<generator> ... --no-interactive | none -->
   Skill: <!-- frontend-engineer | backend-engineer | workspace-engineer | art-director -->
   Depends on: none
   Writes: <!-- owned paths -->
