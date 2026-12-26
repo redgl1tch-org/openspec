@@ -106,4 +106,14 @@ Use only these commands. Pass `--service=<service>` and `--no-interactive`. If t
 | `nest-cron-job` | cron job (service-wide) | `<name> --service=<service>` | — |
 | `nest-cron-job` | cron job (module-bound) | `<name> --module=<module> --service=<service>` | `--use-case=<use-case>` |
 
+For a complete vertical slice, use `nest-feature`:
+
+```bash
+pnpm nx g @nx-clean-architecture/plugin:nest-feature \
+  --service=customers --module=customers --entity=customer \
+  --useCase=create-customer --kind=command --no-interactive
+```
+
+It creates or reuses the module, then generates errors, entity, repository and use case. `--repository` defaults to `--entity`. Add `--controller=true` for an HTTP controller, or `--persistence=true` for MikroORM entity, mapper and repository adapter; persistence requires a service created with `nest-service`.
+
 All commands run as `pnpm nx g @nx-clean-architecture/plugin:<generator> ... --no-interactive`.

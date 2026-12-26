@@ -87,4 +87,14 @@ Use only these commands. Pass `--app=<app>` and `--no-interactive`. If the artif
 | `angular-facade` | `<module>.facade.ts` | `--module=<module> --app=<app>` | — |
 | `angular-ui-component` | `<component>` UI component | `<component> --module=<module> --app=<app>` | — |
 
+For a complete vertical slice, use `angular-feature`:
+
+```bash
+pnpm nx g @nx-clean-architecture/plugin:angular-feature \
+  --app=portal --module=customers --entity=customer \
+  --useCase=create-customer --kind=command --no-interactive
+```
+
+It creates or reuses the module, then generates errors, model, repository, use case and facade. `--repository` defaults to `--entity`. Add `--client=<client>` for an HTTP mapper/repository adapter, or `--page=<page>` for a routed page; a page also requires the UI and design-system libraries.
+
 All commands run as `pnpm nx g @nx-clean-architecture/plugin:<generator> ... --no-interactive`.
