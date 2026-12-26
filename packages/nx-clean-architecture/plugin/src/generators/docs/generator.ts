@@ -5,8 +5,8 @@ import { assertUvAvailable, writeDocsProject } from '../../lib/docs.js';
 import { assertProjectDoesNotExist } from '../../lib/project.js';
 
 export default async function docsGenerator(tree: Tree) {
-  assertUvAvailable();
   assertProjectDoesNotExist(tree, 'docs');
+  assertUvAvailable();
   writeDocsProject(tree);
   await formatFiles(tree);
   return () => {
