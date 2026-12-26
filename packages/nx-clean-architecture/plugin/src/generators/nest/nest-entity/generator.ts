@@ -9,9 +9,16 @@ import type { NestEntityGeneratorSchema } from './schema.js';
 
 export default async function nestEntityGenerator(tree: Tree, schema: NestEntityGeneratorSchema) {
   assertNestModuleExists(tree, schema.service, schema.module);
-  const path = joinPathFragments(nestModuleRoot(schema.service, schema.module), 'domain', `${schema.name}.ts`);(tree, path);
+  const domainRoot = joinPathFragments(nestModuleRoot(schema.service, schema.module), 'domain');
+  const path = joinPathFragments(domainRoot, `${schema.name}.ts`);
+  const specPath = joinPathFragments(domainRoot, `${schema.name}.spec.ts`);
+  assertFileDoesNotExist(tree, specPath);
   const entity = classify(schema.name);
   tree.write(path, renderTemplate(generatorTemplate(import.meta.url, 'entity.ts'), { className: entity }));
+  tree.write(
+    specPath,
+    renderTemplate(generatorTemplate(import.meta.url, 'entity.spec.ts'), { className: entity })
+  );
   exportFromNestIndex(
     tree,
     schema.service,

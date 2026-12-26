@@ -86,6 +86,10 @@ test('nest-entity writes a Customer class and exports it', async () => {
   await seedModule(tree);
   await nestEntityGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' });
   assert.match(tree.read('microservices/customers/src/modules/customers/domain/customer.ts', 'utf8') ?? '', /Customer.create is not implemented/);
+  const spec = tree.read('microservices/customers/src/modules/customers/domain/customer.spec.ts', 'utf8') ?? '';
+  assert.match(spec, /import \{ describe, it \} from 'vitest'/);
+  assert.match(spec, /describe\('Customer'/);
+  assert.match(spec, /it\.todo\('creates a Customer'\)/);
   assert.match(tree.read('microservices/customers/src/modules/customers/index.ts', 'utf8') ?? '', /Customer/);
 });
 
@@ -97,6 +101,11 @@ test('nest-value-object writes create placeholder', async () => {
     tree.read('microservices/customers/src/modules/customers/domain/customer-name.vo.ts', 'utf8') ?? '',
     /CustomerName.create is not implemented/
   );
+  const spec =
+    tree.read('microservices/customers/src/modules/customers/domain/customer-name.vo.spec.ts', 'utf8') ?? '';
+  assert.match(spec, /import \{ describe, it \} from 'vitest'/);
+  assert.match(spec, /describe\('CustomerName'/);
+  assert.match(spec, /it\.todo\('creates a CustomerName'\)/);
 });
 
 test('nest-errors writes errors and HTTP failure mapper', async () => {

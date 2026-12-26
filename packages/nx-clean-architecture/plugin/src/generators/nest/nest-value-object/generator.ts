@@ -9,9 +9,16 @@ import type { NestValueObjectGeneratorSchema } from './schema.js';
 
 export default async function nestValueObjectGenerator(tree: Tree, schema: NestValueObjectGeneratorSchema) {
   assertNestModuleExists(tree, schema.service, schema.module);
-  const path = joinPathFragments(nestModuleRoot(schema.service, schema.module), 'domain', `${schema.name}.vo.ts`);(tree, path);
+  const domainRoot = joinPathFragments(nestModuleRoot(schema.service, schema.module), 'domain');
+  const path = joinPathFragments(domainRoot, `${schema.name}.vo.ts`);
+  const specPath = joinPathFragments(domainRoot, `${schema.name}.vo.spec.ts`);
+  assertFileDoesNotExist(tree, specPath);
   const valueObject = classify(schema.name);
   tree.write(path, renderTemplate(generatorTemplate(import.meta.url, 'value-object.ts'), { className: valueObject }));
+  tree.write(
+    specPath,
+    renderTemplate(generatorTemplate(import.meta.url, 'value-object.spec.ts'), { className: valueObject })
+  );
   exportFromNestIndex(
     tree,
     schema.service,
