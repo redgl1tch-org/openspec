@@ -296,6 +296,7 @@ test('nest-mikro-orm-repository extends the abstract repository and binds the pr
 import nestEventGenerator from './nest-event/generator.ts';
 import nestEventPublisherGenerator from './nest-event-publisher/generator.ts';
 import nestEventConsumerGenerator from './nest-event-consumer/generator.ts';
+import nestFeatureGenerator from './nest-feature/generator.ts';
 
 test('nest-event writes a versioned payload without a module', async () => {
   const tree = createTreeWithEmptyWorkspace();
@@ -356,6 +357,134 @@ test('nest-event-consumer invokes the existing use case', async () => {
     ) ?? '',
     /CreateCustomerCommand/
   );
+});
+
+test('nest-feature creates a module and one domain/use-case vertical slice', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  seedResult(tree);
+
+  await nestFeatureGenerator(tree, {
+    service: 'customers',
+    module: 'customers',
+    entity: 'customer',
+    useCase: 'create-customer',
+    kind: 'command',
+  });
+
+  assert.equal(tree.exists('microservices/customers/src/modules/customers/customers.module.ts'), true);
+  assert.equal(tree.exists('microservices/customers/src/modules/customers/domain/customer.ts'), true);
+  assert.equal(tree.exists('microservices/customers/src/modules/customers/domain/customer.repository.ts'), true);
+  assert.equal(
+    tree.exists(
+      'microservices/customers/src/modules/customers/application/create-customer/create-customer.cmd.ts'
+    ),
+    true
+  );
+  assert.match(
+    tree.read('microservices/customers/src/modules/customers/customers.module.ts', 'utf8') ?? '',
+    /CreateCustomerCommand/
+  );
+});
+
+test('nest-feature adds a new slice to an existing module', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  await seedDomain(tree);
+
+  await nestFeatureGenerator(tree, {
+    service: 'customers',
+    module: 'customers',
+    entity: 'order',
+    useCase: 'create-order',
+    kind: 'command',
+  });
+
+  assert.equal(tree.exists('microservices/customers/src/modules/customers/domain/customers.errors.ts'), true);
+  assert.equal(tree.exists('microservices/customers/src/modules/customers/domain/order.repository.ts'), true);
+  assert.match(
+    tree.read('microservices/customers/src/modules/customers/customers.module.ts', 'utf8') ?? '',
+    /CreateOrderCommand/
+  );
+});
+
+test('nest-feature optionally adds MikroORM persistence and an HTTP controller', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  seedResult(tree);
+  tree.write(
+    'microservices/customers/src/core/persistence/mikro-orm.module.ts',
+    'export class PersistenceModule {}\n'
+  );
+
+  await nestFeatureGenerator(tree, {
+    service: 'customers',
+    module: 'customers',
+    entity: 'customer',
+    useCase: 'create-customer',
+    kind: 'command',
+    persistence: true,
+    controller: true,
+  });
+
+  const root = 'microservices/customers/src/modules/customers';
+  assert.equal(tree.exists(`${root}/infrastructure/persistence/customer.orm-entity.ts`), true);
+  assert.equal(tree.exists(`${root}/infrastructure/persistence/customer.mapper.ts`), true);
+  assert.equal(
+    tree.exists(`${root}/infrastructure/persistence/customer.mikro-orm-repository.ts`),
+    true
+  );
+  assert.equal(
+    tree.exists(`${root}/infrastructure/http/create-customer/create-customer.controller.ts`),
+    true
+  );
+  const moduleFile = tree.read(`${root}/customers.module.ts`, 'utf8') ?? '';
+  assert.match(moduleFile, /MikroOrmModule\.forFeature/);
+  assert.match(moduleFile, /CreateCustomerController/);
+});
+
+test('nest-feature validates collisions before creating the module', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  seedResult(tree);
+  tree.write(
+    'microservices/customers/src/modules/customers/domain/customer.ts',
+    'export class Customer {}\n'
+  );
+
+  await assert.rejects(
+    () =>
+      nestFeatureGenerator(tree, {
+        service: 'customers',
+        module: 'customers',
+        entity: 'customer',
+        useCase: 'create-customer',
+        kind: 'command',
+      }),
+    /entity already exists/
+  );
+  assert.equal(tree.exists('microservices/customers/src/modules/customers/customers.module.ts'), false);
+  assert.doesNotMatch(tree.read('microservices/customers/src/app.module.ts', 'utf8') ?? '', /CustomersModule/);
+});
+
+test('nest-feature rejects missing MikroORM setup before creating the module', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  seedResult(tree);
+
+  await assert.rejects(
+    () =>
+      nestFeatureGenerator(tree, {
+        service: 'customers',
+        module: 'customers',
+        entity: 'customer',
+        useCase: 'create-customer',
+        kind: 'command',
+        persistence: true,
+      }),
+    /MikroORM is not configured/
+  );
+  assert.equal(tree.exists('microservices/customers/src/modules/customers/customers.module.ts'), false);
+  assert.doesNotMatch(tree.read('microservices/customers/src/app.module.ts', 'utf8') ?? '', /CustomersModule/);
 });
 
 

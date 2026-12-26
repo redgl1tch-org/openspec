@@ -5,7 +5,7 @@
   "sourceRoot": "packages/nx-clean-architecture/plugin/src",
   "targets": {
     "test-smoke": {
-      "command": "vitest run --root packages/nx-clean-architecture/plugin tests/workspace/generators.smoke.spec.ts",
+      "command": "vitest run --config packages/nx-clean-architecture/plugin/vitest.smoke.config.ts",
       "options": {
         "cwd": "{workspaceRoot}"
       }

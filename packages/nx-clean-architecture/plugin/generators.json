@@ -85,6 +85,11 @@
       "schema": "./src/generators/angular/angular-page/schema.json",
       "description": "Create an Angular page and route"
     },
+    "angular-feature": {
+      "factory": "./src/generators/angular/angular-feature/generator",
+      "schema": "./src/generators/angular/angular-feature/schema.json",
+      "description": "Create an Angular feature with domain, use case, facade and optional page/API adapter"
+    },
     "angular-ui-component": {
       "factory": "./src/generators/angular/angular-ui-component/generator",
       "schema": "./src/generators/angular/angular-ui-component/schema.json",
@@ -129,6 +134,11 @@
       "factory": "./src/generators/nest/nest-controller/generator",
       "schema": "./src/generators/nest/nest-controller/schema.json",
       "description": "Create a Nest controller and DTOs"
+    },
+    "nest-feature": {
+      "factory": "./src/generators/nest/nest-feature/generator",
+      "schema": "./src/generators/nest/nest-feature/schema.json",
+      "description": "Create a Nest feature with domain, use case and optional HTTP/persistence adapters"
     },
     "nest-orm-entity": {
       "factory": "./src/generators/nest/nest-orm-entity/generator",
