@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'vitest';
 import { fileURLToPath } from 'node:url';
-import { consumer, schema } from './consumer.mjs';
+import { consumer, schema } from './consumer';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../../../');
 const skills = ['frontend-engineer', 'backend-engineer', 'workspace-engineer', 'art-director'];

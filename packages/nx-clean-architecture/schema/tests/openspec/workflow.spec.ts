@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'vitest';
-import { consumer } from './consumer.mjs';
+import { consumer } from './consumer';
 
 const graph = [
   ['proposal', 'proposal.md', []],

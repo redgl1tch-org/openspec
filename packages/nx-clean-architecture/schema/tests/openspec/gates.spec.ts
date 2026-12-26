@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'vitest';
-import { consumer, schema } from './consumer.mjs';
+import { consumer, schema } from './consumer';
 
 const check = 'bin/check-change.mjs';
 const archive = 'bin/archive-change.mjs';

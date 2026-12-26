@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'vitest';
-import { consumer, schema } from './consumer.mjs';
+import { consumer, schema } from './consumer';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../../../');
 
