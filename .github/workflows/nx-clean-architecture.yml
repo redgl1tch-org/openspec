@@ -35,6 +35,11 @@ jobs:
           node -v
           openspec --version
 
+      - name: Prepare schema
+        run: |
+          mkdir -p openspec/schemas
+          ln -s "$PWD/packages/nx-clean-architecture/schema" openspec/schemas/nx-clean-architecture
+
       - name: Validate schema
         env:
           OPENSPEC_TELEMETRY: '0'
