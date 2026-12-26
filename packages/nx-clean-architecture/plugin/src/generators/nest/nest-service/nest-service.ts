@@ -36,12 +36,23 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
   if (!tree.exists(mainPath)) throw new Error(`${mainPath} is missing`);
   const currentMain = tree.read(mainPath, 'utf8') ?? '';
   let updatedMain = currentMain;
-  if (!/\bSwaggerModule\.setup\s*\(/.test(currentMain)) {
-    const listenCount = currentMain.match(/await\s+app\.listen\b/g)?.length ?? 0;
+  if (!/\bapp\.useGlobalPipes\s*\(/.test(updatedMain)) {
+    updatedMain = ensureNamedImport(updatedMain, 'ValidationPipe', '@nestjs/common', mainPath);
+    const listenCount = updatedMain.match(/await\s+app\.listen\b/g)?.length ?? 0;
     if (listenCount !== 1) {
       throw new Error(`Expected one "await app.listen" in ${mainPath}, found ${listenCount}`);
     }
-    updatedMain = currentMain.replace(
+    updatedMain = updatedMain.replace(
+      'await app.listen',
+      'app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));\n  await app.listen'
+    );
+  }
+  if (!/\bSwaggerModule\.setup\s*\(/.test(currentMain)) {
+    const listenCount = updatedMain.match(/await\s+app\.listen\b/g)?.length ?? 0;
+    if (listenCount !== 1) {
+      throw new Error(`Expected one "await app.listen" in ${mainPath}, found ${listenCount}`);
+    }
+    updatedMain = updatedMain.replace(
       'await app.listen',
       renderTemplate(libTemplate('nest-service/swagger-main.ts'), { name }).replace(/\n$/, '')
     );
@@ -86,6 +97,10 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
       '@nestjs/swagger': '^12.0.0',
       'reflect-metadata': '^0.2.0',
     },
-    {}
+    {
+      '@nestjs/testing': '^11.0.0',
+      '@types/supertest': '^6.0.0',
+      supertest: '^7.0.0',
+    }
   );
 }

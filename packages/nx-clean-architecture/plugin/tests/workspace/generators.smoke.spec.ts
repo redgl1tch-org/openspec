@@ -190,6 +190,20 @@ test.skipIf(process.env.OPENSPEC_SKIP_GENERATOR_SMOKE === '1')('generators creat
     ],
     workspace
   );
+  run(
+    'pnpm',
+    [
+      'nx',
+      'g',
+      '@nx-clean-architecture/plugin:nest-controller',
+      'get-customer-by-id',
+      '--module=customers',
+      '--service=customers',
+      '--use-case=get-customer-by-id',
+      '--no-interactive',
+    ],
+    workspace
+  );
   run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:nest-orm-entity', 'customer', '--module=customers', '--service=customers', '--no-interactive'], workspace);
   run('pnpm', ['nx', 'g', '@nx-clean-architecture/plugin:nest-mapper', 'customer', '--module=customers', '--service=customers', '--no-interactive'], workspace);
   run(
@@ -217,6 +231,8 @@ test.skipIf(process.env.OPENSPEC_SKIP_GENERATOR_SMOKE === '1')('generators creat
     ],
     workspace
   );
+
+  run('pnpm', ['nx', 'test', 'customers'], workspace);
 
   assert.match(readFileSync(join(workspace, 'apps/portal/project.json'), 'utf8'), /tsconfig\.typecheck\.json/);
   assert.equal(existsSync(join(workspace, 'apps/portal/proxy.conf.mjs')), true);

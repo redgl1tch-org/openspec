@@ -1,15 +1,19 @@
 import type { Result } from '<%= resultImport %>';
-import { <%= repositoryClass %> } from '../../domain/<%= repository %>.repository';
+import { <%= entityClass %> } from '../../domain/<%= repository %>';
+import type { <%= repositoryClass %> } from '../../domain/<%= repository %>.repository';
 import type { <%= errorType %> } from '../../domain/<%= moduleName %>.errors';
 
-export interface <%= useCase %>Input {}
+export interface <%= useCase %>Input {
+  readonly id: string;
+}
 
-export interface <%= useCase %>Output {}
+export type <%= useCase %>Output = <%= entityClass %>;
 
 export class <%= useCase %>Command {
   constructor(private readonly <%= repository %>s: <%= repositoryClass %>) {}
 
-  async exec(_input: <%= useCase %>Input): Promise<Result<<%= useCase %>Output, <%= errorType %>>> {
-    throw new Error('<%= useCase %>Command.exec is not implemented');
+  async exec(input: <%= useCase %>Input): Promise<Result<<%= useCase %>Output, <%= errorType %>>> {
+    const entity = <%= entityClass %>.create(input.id);
+    return this.<%= repository %>s.save(entity);
   }
 }
