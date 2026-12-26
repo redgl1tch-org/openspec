@@ -118,15 +118,14 @@ test('check-tasks rejects a missing or unknown Skill', t => {
   assert.match(`${unknown.stderr}${unknown.stdout}`, /unknown Skill/);
 });
 
-test('check-tasks requires an explicit valid Generator command or none', t => {
+test('check-tasks validates Generator only when present', t => {
   const { root, put } = consumer(t, 'generator');
   const script = join(root, schema, 'bin/check-tasks.mjs');
   const command = 'pnpm nx g @nx-clean-architecture/plugin:nest-feature --service=customers --module=customers --entity=customer --useCase=create-customer --kind=command --no-interactive';
 
   put('tasks.md', parallelTasks.replace('  Generator: none\n', ''));
-  const missing = runNode(root, script, ['--change', 'generator']);
-  assert.notEqual(missing.status, 0);
-  assert.match(`${missing.stderr}${missing.stdout}`, /missing Generator/);
+  const omitted = runNode(root, script, ['--change', 'generator']);
+  assert.equal(omitted.status, 0, omitted.stderr || omitted.stdout);
 
   put('tasks.md', parallelTasks.replace('Generator: none', 'Generator: @nx/nest:application'));
   const invalid = runNode(root, script, ['--change', 'generator']);
