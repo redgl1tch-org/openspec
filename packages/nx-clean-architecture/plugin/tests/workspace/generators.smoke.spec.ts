@@ -37,7 +37,7 @@ test.skipIf(process.env.OPENSPEC_SKIP_GENERATOR_SMOKE === '1')('generators creat
       'dlx',
       'create-nx-workspace@24.1.1',
       'smoke',
-      '--preset=apps',
+      '--preset=empty',
       '--pm=pnpm',
       '--nxCloud=skip',
       '--interactive=false',

@@ -208,7 +208,9 @@ install_openspec_cli() {
 fetch_schemas() {
   if [[ -n "${OPENSPEC_SCHEMAS_SOURCE:-}" ]]; then
     SCHEMA_ROOT="${OPENSPEC_SCHEMAS_SOURCE}"
-    [[ -d "${SCHEMA_ROOT}/openspec/schemas" ]] || die "OPENSPEC_SCHEMAS_SOURCE is missing openspec/schemas"
+    if [[ ! -d "${SCHEMA_ROOT}/openspec/schemas" && ! -f "${SCHEMA_ROOT}/packages/nx-clean-architecture/schema/schema.yaml" ]]; then
+      die "OPENSPEC_SCHEMAS_SOURCE has no packaged schema or openspec/schemas directory"
+    fi
     return
   fi
 
@@ -221,10 +223,21 @@ fetch_schemas() {
 
 list_schemas() {
   local schema_yaml
+  local schema_name
+  local existing
+  local found
   local schemas=()
+  if [[ -f "${SCHEMA_ROOT}/packages/nx-clean-architecture/schema/schema.yaml" ]]; then
+    schemas+=("${NX_SCHEMA}")
+  fi
   for schema_yaml in "${SCHEMA_ROOT}"/openspec/schemas/*/schema.yaml; do
     [[ -f "${schema_yaml}" ]] || continue
-    schemas+=("$(basename "$(dirname "${schema_yaml}")")")
+    schema_name="$(basename "$(dirname "${schema_yaml}")")"
+    found=0
+    for existing in "${schemas[@]}"; do
+      [[ "${existing}" == "${schema_name}" ]] && found=1 && break
+    done
+    [[ "${found}" -eq 1 ]] || schemas+=("${schema_name}")
   done
   [[ "${#schemas[@]}" -gt 0 ]] || die "No custom schemas found under openspec/schemas"
   printf '%s\n' "${schemas[@]}"
@@ -265,6 +278,9 @@ select_schema() {
     fi
   done
   [[ "${found}" -eq 1 ]] || die "Unknown schema '${SELECTED_SCHEMA}'. Available: ${schemas[*]}"
+  if [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" && -f "${SCHEMA_ROOT}/packages/nx-clean-architecture/schema/schema.yaml" ]]; then
+    return
+  fi
   [[ -f "${SCHEMA_ROOT}/openspec/schemas/${SELECTED_SCHEMA}/schema.yaml" ]] || die "Schema '${SELECTED_SCHEMA}' is missing schema.yaml"
 }
 
@@ -354,8 +370,10 @@ install_skills() {
 copy_schema() {
   local source="${SCHEMA_ROOT}/openspec/schemas/${SELECTED_SCHEMA}"
   local target="openspec/schemas/${SELECTED_SCHEMA}"
+  local packaged_schema=0
   if [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" && -d "${SCHEMA_ROOT}/packages/nx-clean-architecture/schema" ]]; then
     source="${SCHEMA_ROOT}/packages/nx-clean-architecture/schema"
+    packaged_schema=1
   fi
   mkdir -p openspec/schemas
   if [[ -d "${target}" ]]; then
@@ -363,7 +381,9 @@ copy_schema() {
     rm -rf "${target}"
   fi
   run_step "Installing schema ${SELECTED_SCHEMA}..." cp -R "${source}" "${target}"
-  rm -rf "${target}/tests" "${target}/vitest.config.ts"
+  if [[ "${packaged_schema}" -eq 1 ]]; then
+    rm -rf "${target}/tests" "${target}/vitest.config.ts" "${target}/preset.yaml"
+  fi
 }
 
 copy_engineer_skills() {

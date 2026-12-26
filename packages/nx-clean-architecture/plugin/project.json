@@ -2,5 +2,13 @@
   "name": "@nx-clean-architecture/plugin",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
-  "sourceRoot": "packages/nx-clean-architecture/plugin/src"
+  "sourceRoot": "packages/nx-clean-architecture/plugin/src",
+  "targets": {
+    "test-smoke": {
+      "command": "vitest run --root packages/nx-clean-architecture/plugin tests/workspace/generators.smoke.spec.ts",
+      "options": {
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
 }
