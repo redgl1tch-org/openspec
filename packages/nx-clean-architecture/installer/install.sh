@@ -234,13 +234,13 @@ list_schemas() {
     [[ -f "${schema_yaml}" ]] || continue
     schema_name="$(basename "$(dirname "${schema_yaml}")")"
     found=0
-    for existing in "${schemas[@]}"; do
+    for existing in ${schemas[@]+"${schemas[@]}"}; do
       [[ "${existing}" == "${schema_name}" ]] && found=1 && break
     done
     [[ "${found}" -eq 1 ]] || schemas+=("${schema_name}")
   done
   [[ "${#schemas[@]}" -gt 0 ]] || die "No custom schemas found under openspec/schemas"
-  printf '%s\n' "${schemas[@]}"
+    printf '%s\n' ${schemas[@]+"${schemas[@]}"}
 }
 
 select_schema() {
@@ -255,11 +255,11 @@ select_schema() {
   elif [[ -z "${TTY_IN}" ]]; then
     die "Set OPENSPEC_SCHEMA to the custom schema to install. Available: ${schemas[*]}"
   elif use_gum_ui; then
-    SELECTED_SCHEMA="$(printf '%s\n' "${schemas[@]}" | gum choose --header "Select a custom schema")"
+    printf '%s\n' ${schemas[@]+"${schemas[@]}"}
   else
     log "Available custom schemas:"
     local i=1
-    for schema in "${schemas[@]}"; do
+    for schema in ${schemas[@]+"${schemas[@]}"}; do
       log "  ${i}) ${schema}"
       i=$((i + 1))
     done
@@ -271,7 +271,7 @@ select_schema() {
   fi
 
   local found=0
-  for schema in "${schemas[@]}"; do
+  for schema in ${schemas[@]+"${schemas[@]}"}; do
     if [[ "${schema}" == "${SELECTED_SCHEMA}" ]]; then
       found=1
       break
