@@ -12,7 +12,8 @@ context: |
   @angular/localize. Workspace documentation uses Zensical in docs/.
   Do not create or extend Angular UI before packages/frontend/design-system and
   packages/frontend/ui exist. Keep packages/frontend/ui limited to primitive
-  components. Each tracked task records Skill as one of frontend-engineer,
+  components. Frontend interface tasks use frontend-engineer and frontend-design.
+  Each tracked task records Skill as one of frontend-engineer,
   backend-engineer, workspace-engineer or art-director.
 rules:
   proposal:
