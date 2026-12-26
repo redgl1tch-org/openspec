@@ -56,6 +56,16 @@ describe('<%= controller %> HTTP', () => {
 
     expect(exec).toHaveBeenCalledWith({ id });
   });
+
+  it('maps missing entities to HTTP 404', async () => {
+    exec.mockResolvedValue({ ok: false, error: { code: 'not-found' } });
+
+    const response = await request(app.getHttpServer())
+      .get('/<%= moduleName %>/missing')
+      .expect(404);
+
+    expect(response.body).toEqual({ statusCode: 404, message: 'Not Found' });
+  });
 <% } %>
   it('maps use-case errors to HTTP 500', async () => {
     exec.mockResolvedValue({ ok: false, error: { code: 'unexpected' } });

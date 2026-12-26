@@ -116,10 +116,16 @@ test('nest-errors writes errors and HTTP failure mapper', async () => {
   const tree = createTreeWithEmptyWorkspace();
   await seedModule(tree);
   await nestErrorsGenerator(tree, { module: 'customers', service: 'customers' });
-  assert.match(tree.read('microservices/customers/src/modules/customers/domain/customers.errors.ts', 'utf8') ?? '', /CustomersError/);
+  const errors = tree.read('microservices/customers/src/modules/customers/domain/customers.errors.ts', 'utf8') ?? '';
+  assert.match(errors, /CustomersError/);
+  assert.match(errors, /code: 'not-found'/);
   assert.match(
     tree.read('microservices/customers/src/modules/customers/infrastructure/http/customers.failure.ts', 'utf8') ?? '',
     /InternalServerErrorException/
+  );
+  assert.match(
+    tree.read('microservices/customers/src/modules/customers/infrastructure/http/customers.failure.ts', 'utf8') ?? '',
+    /NotFoundException/
   );
 });
 
@@ -305,6 +311,7 @@ test('nest-controller generates a GET endpoint for query inputs', async () => {
   const spec = tree.read(`${root}/get-customer-by-id.controller.spec.ts`, 'utf8') ?? '';
   assert.match(spec, /\.get\(`\/customers\/\$\{id\}`\)/);
   assert.match(spec, /toHaveBeenCalledWith\(\{ id \}\)/);
+  assert.match(spec, /maps missing entities to HTTP 404/);
 });
 
 import nestOrmEntityGenerator from './nest-orm-entity/generator.ts';
@@ -324,6 +331,10 @@ test('nest-orm-entity requires the domain entity and uses legacy decorators', as
     tree.read('microservices/customers/src/modules/customers/infrastructure/persistence/customer.orm-entity.ts', 'utf8') ?? '',
     /@mikro-orm\/decorators\/legacy/
   );
+  const ormEntity =
+    tree.read('microservices/customers/src/modules/customers/infrastructure/persistence/customer.orm-entity.ts', 'utf8') ?? '';
+  assert.match(ormEntity, /id!: string/);
+  assert.doesNotMatch(ormEntity, /name!: string/);
 });
 
 test('nest-mapper requires domain and ORM entities', async () => {
@@ -334,6 +345,16 @@ test('nest-mapper requires domain and ORM entities', async () => {
     () => nestMapperGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' }),
     /orm-entity/
   );
+  await nestOrmEntityGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' });
+  await nestMapperGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' });
+  const mapper =
+    tree.read('microservices/customers/src/modules/customers/infrastructure/persistence/customer.mapper.ts', 'utf8') ?? '';
+  assert.match(mapper, /Customer\.create\(entity\.id\)/);
+  assert.match(mapper, /ormEntity\.id = entity\.id/);
+  const mapperSpec =
+    tree.read('microservices/customers/src/modules/customers/infrastructure/persistence/customer.mapper.spec.ts', 'utf8') ?? '';
+  assert.match(mapperSpec, /maps ORM records to domain entities/);
+  assert.match(mapperSpec, /maps domain entities to ORM records/);
 });
 
 test('nest-mikro-orm-repository extends the abstract repository and binds the provider', async () => {
@@ -348,7 +369,17 @@ test('nest-mikro-orm-repository extends the abstract repository and binds the pr
       'utf8'
     ) ?? '';
   assert.match(source, /export class CustomerMikroOrmRepository extends CustomerRepository/);
-  assert.match(source, /CustomerMikroOrmRepository.findById is not implemented/);
+  assert.match(source, /this\.em\.findOne\(CustomerOrmEntity, \{ id \}\)/);
+  assert.match(source, /code: 'not-found'/);
+  assert.match(source, /this\.em\.persist\(toPersistence\(entity\)\)\.flush\(\)/);
+  assert.match(source, /code: 'unexpected'/);
+  const repositorySpec =
+    tree.read(
+      'microservices/customers/src/modules/customers/infrastructure/persistence/customer.mikro-orm-repository.spec.ts',
+      'utf8'
+    ) ?? '';
+  assert.match(repositorySpec, /returns not-found when no record exists/);
+  assert.match(repositorySpec, /returns unexpected when insertion fails/);
   const moduleFile = tree.read('microservices/customers/src/modules/customers/customers.module.ts', 'utf8') ?? '';
   assert.match(moduleFile, /useClass: CustomerMikroOrmRepository/);
   assert.match(moduleFile, /MikroOrmModule.forFeature/);
@@ -498,8 +529,13 @@ test('nest-feature optionally adds MikroORM persistence and an HTTP controller',
   const root = 'microservices/customers/src/modules/customers';
   assert.equal(tree.exists(`${root}/infrastructure/persistence/customer.orm-entity.ts`), true);
   assert.equal(tree.exists(`${root}/infrastructure/persistence/customer.mapper.ts`), true);
+  assert.equal(tree.exists(`${root}/infrastructure/persistence/customer.mapper.spec.ts`), true);
   assert.equal(
     tree.exists(`${root}/infrastructure/persistence/customer.mikro-orm-repository.ts`),
+    true
+  );
+  assert.equal(
+    tree.exists(`${root}/infrastructure/persistence/customer.mikro-orm-repository.spec.ts`),
     true
   );
   assert.equal(
