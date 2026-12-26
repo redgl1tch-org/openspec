@@ -18,5 +18,5 @@ export function generatorTemplate(moduleUrl: string, fileName: string): string {
 }
 
 export function libTemplate(relativePath: string): string {
-  return join(dirname(fileURLToPath(import.meta.url)), 'templates', relativePath);
+  return join(dirname(fileURLToPath(import.meta.url)), '..', 'templates', relativePath);
 }

@@ -41,8 +41,8 @@ test('generatorTemplate resolves files next to the generator module', () => {
   assert.match(generatorTemplate(url, 'entity.ts'), /generators\/nest\/nest-entity\/files\/entity\.ts$/);
 });
 
-test('libTemplate resolves src/lib/templates', () => {
-  assert.match(libTemplate('frontend/facade.ts'), /src\/lib\/templates\/frontend\/facade\.ts$/);
+test('libTemplate resolves src/templates', () => {
+  assert.match(libTemplate('frontend/facade.ts'), /src\/templates\/frontend\/facade\.ts$/);
 });
 
 function walk(dir: string): string[] {
