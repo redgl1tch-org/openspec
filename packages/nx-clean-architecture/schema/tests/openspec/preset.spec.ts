@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../../../');
 const canonical = join(repo, 'packages/nx-clean-architecture/schema');
-const presetFile = join(repo, 'presets/nx-clean-architecture.yaml');
+const presetFile = join(repo, 'packages/nx-clean-architecture/schema/preset.yaml');
 const exampleConfig = join(repo, 'packages/nx-clean-architecture/schema/tests/openspec/examples/config.yaml');
 
 function tempDir(_testContext, prefix) {
