@@ -12,12 +12,16 @@ export default async function nestEntityGenerator(tree: Tree, schema: NestEntity
   const domainRoot = joinPathFragments(nestModuleRoot(schema.service, schema.module), 'domain');
   const path = joinPathFragments(domainRoot, `${schema.name}.ts`);
   const specPath = joinPathFragments(domainRoot, `${schema.name}.spec.ts`);
+  assertFileDoesNotExist(tree, path);
   assertFileDoesNotExist(tree, specPath);
   const entity = classify(schema.name);
   tree.write(path, renderTemplate(generatorTemplate(import.meta.url, 'entity.ts'), { className: entity }));
   tree.write(
     specPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'entity.spec.ts'), { className: entity })
+    renderTemplate(generatorTemplate(import.meta.url, 'entity.spec.template.ts'), {
+      className: entity,
+      name: schema.name,
+    })
   );
   exportFromNestIndex(
     tree,

@@ -85,11 +85,15 @@ test('nest-entity writes a Customer class and exports it', async () => {
   const tree = createTreeWithEmptyWorkspace();
   await seedModule(tree);
   await nestEntityGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' });
-  assert.match(tree.read('microservices/customers/src/modules/customers/domain/customer.ts', 'utf8') ?? '', /Customer.create is not implemented/);
+  assert.match(
+    tree.read('microservices/customers/src/modules/customers/domain/customer.ts', 'utf8') ?? '',
+    /return new Customer\(id\)/
+  );
   const spec = tree.read('microservices/customers/src/modules/customers/domain/customer.spec.ts', 'utf8') ?? '';
-  assert.match(spec, /import \{ describe, it \} from 'vitest'/);
+  assert.match(spec, /import \{ describe, expect, it \} from 'vitest'/);
   assert.match(spec, /describe\('Customer'/);
-  assert.match(spec, /it\.todo\('creates a Customer'\)/);
+  assert.match(spec, /Customer\.create\('entity-1'\)/);
+  assert.match(spec, /toBe\('entity-1'\)/);
   assert.match(tree.read('microservices/customers/src/modules/customers/index.ts', 'utf8') ?? '', /Customer/);
 });
 
@@ -152,7 +156,7 @@ async function seedDomain(tree: ReturnType<typeof createTreeWithEmptyWorkspace>)
   await nestRepositoryGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' });
 }
 
-test('nest-command writes exec boilerplate and registers the provider', async () => {
+test('nest-command saves the entity and registers the provider', async () => {
   const tree = createTreeWithEmptyWorkspace();
   await seedDomain(tree);
   await nestCommandGenerator(tree, {
@@ -161,10 +165,15 @@ test('nest-command writes exec boilerplate and registers the provider', async ()
     service: 'customers',
     repository: 'customer',
   });
-  assert.match(
-    tree.read('microservices/customers/src/modules/customers/application/create-customer/create-customer.cmd.ts', 'utf8') ?? '',
-    /CreateCustomerCommand.exec is not implemented/
-  );
+  const commandPath =
+    'microservices/customers/src/modules/customers/application/create-customer/create-customer.cmd.ts';
+  const command = tree.read(commandPath, 'utf8') ?? '';
+  assert.match(command, /entity: Customer/);
+  assert.match(command, /type CreateCustomerOutput = Customer/);
+  assert.match(command, /return this\.customers\.save\(input\.entity\)/);
+  const spec = tree.read(commandPath.replace(/\.ts$/, '.spec.ts'), 'utf8') ?? '';
+  assert.match(spec, /saves the input entity and returns the repository result/);
+  assert.match(spec, /returns repository errors/);
   assert.match(
     tree.read('microservices/customers/src/modules/customers/customers.module.ts', 'utf8') ?? '',
     /useFactory: \(customers: CustomerRepository\)/
@@ -188,7 +197,7 @@ test('nest-command throws when the repository is missing', async () => {
   );
 });
 
-test('nest-query writes a qry file', async () => {
+test('nest-query finds by id and writes its spec', async () => {
   const tree = createTreeWithEmptyWorkspace();
   await seedDomain(tree);
   await nestQueryGenerator(tree, {
@@ -197,10 +206,18 @@ test('nest-query writes a qry file', async () => {
     service: 'customers',
     repository: 'customer',
   });
-  assert.match(
-    tree.read('microservices/customers/src/modules/customers/application/get-customer-by-id/get-customer-by-id.qry.ts', 'utf8') ?? '',
-    /GetCustomerByIdQuery/
-  );
+  const queryPath =
+    'microservices/customers/src/modules/customers/application/get-customer-by-id/get-customer-by-id.qry.ts';
+  const query = tree.read(queryPath, 'utf8') ?? '';
+  assert.match(query, /readonly id: string/);
+  assert.match(query, /type GetCustomerByIdOutput = Customer/);
+  assert.match(query, /return this\.customers\.findById\(input\.id\)/);
+  const spec = tree.read(
+    'microservices/customers/src/modules/customers/application/get-customer-by-id/get-customer-by-id.qry.spec.ts',
+    'utf8'
+  ) ?? '';
+  assert.match(spec, /finds by id and returns the repository result/);
+  assert.match(spec, /returns repository errors/);
 });
 
 import nestControllerGenerator from './nest-controller/generator.ts';
@@ -389,6 +406,12 @@ test('nest-feature creates a module and one domain/use-case vertical slice', asy
   assert.equal(
     tree.exists(
       'microservices/customers/src/modules/customers/application/create-customer/create-customer.cmd.ts'
+    ),
+    true
+  );
+  assert.equal(
+    tree.exists(
+      'microservices/customers/src/modules/customers/application/create-customer/create-customer.cmd.spec.ts'
     ),
     true
   );

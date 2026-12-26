@@ -218,6 +218,8 @@ test.skipIf(process.env.OPENSPEC_SKIP_GENERATOR_SMOKE === '1')('generators creat
     workspace
   );
 
+  run('pnpm', ['nx', 'test', 'customers'], workspace);
+
   assert.match(readFileSync(join(workspace, 'apps/portal/project.json'), 'utf8'), /tsconfig\.typecheck\.json/);
   assert.equal(existsSync(join(workspace, 'apps/portal/proxy.conf.mjs')), true);
   assert.match(
