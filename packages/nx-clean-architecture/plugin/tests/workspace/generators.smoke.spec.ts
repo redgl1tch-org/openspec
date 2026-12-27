@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { onTestFinished, test } from 'vitest';
-import { fileURLToPath } from 'node:url';
+import { test } from 'vitest';
+import { tempDir } from '../helpers/fs.ts';
+import { repoRoot } from '../helpers/workspace.ts';
 
-const repo = join(fileURLToPath(new URL('.', import.meta.url)), '../../../../..');
+const repo = repoRoot();
 
 function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv = process.env) {
   const tsxLoader = join(repo, 'node_modules/tsx/dist/loader.mjs');
@@ -26,8 +26,7 @@ function run(command: string, args: string[], cwd: string, env: NodeJS.ProcessEn
 
 test.skipIf(process.env.OPENSPEC_SKIP_GENERATOR_SMOKE === '1')('generators create usable workspace projects', { timeout: 600_000 }, () => {
 
-  const root = mkdtempSync(join(tmpdir(), 'openspec-generators-'));
-  onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+  const root = tempDir('openspec-generators-');
   run('pnpm', ['pack', '--pack-destination', root], join(repo, 'packages/nx-clean-architecture/plugin'));
   const pluginPackage = join(root, 'nx-clean-architecture-plugin-0.0.0-beta.tgz');
 
