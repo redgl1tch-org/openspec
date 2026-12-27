@@ -16,7 +16,9 @@ export default async function angularPageGenerator(tree: Tree, schema: AngularPa
   assertAppExists(tree, schema.app);
   assertUiLibrariesExist(tree);
   const dir = joinPathFragments('apps', schema.app, 'src/app/pages', schema.name);
+  const specPath = joinPathFragments(dir, `${schema.name}.page.spec.ts`);
   assertFileDoesNotExist(tree, joinPathFragments(dir, `${schema.name}.page.ts`));
+  assertFileDoesNotExist(tree, specPath);
   if (schema.module) {
     assertModuleExists(tree, schema.app, schema.module);
     const facade = joinPathFragments(moduleRoot(schema.app, schema.module), 'infrastructure/state', `${schema.module}.facade.ts`);
@@ -30,6 +32,13 @@ export default async function angularPageGenerator(tree: Tree, schema: AngularPa
     renderTemplate(generatorTemplate(import.meta.url, 'page.ts'), {
       moduleName: schema.module ?? '',
       facadeClass: schema.module ? `${classify(schema.module)}Facade` : '',
+      name: schema.name,
+      pageClass: page,
+    })
+  );
+  tree.write(
+    specPath,
+    renderTemplate(generatorTemplate(import.meta.url, 'page.spec.template.ts'), {
       name: schema.name,
       pageClass: page,
     })

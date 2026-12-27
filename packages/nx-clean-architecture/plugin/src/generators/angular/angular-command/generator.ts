@@ -22,7 +22,9 @@ export default async function angularCommandGenerator(tree: Tree, schema: Angula
   }
   const resultImport = resolveResultImport(tree);
   const path = joinPathFragments(root, 'application', schema.name, `${schema.name}.cmd.ts`);
+  const specPath = joinPathFragments(root, 'application', schema.name, `${schema.name}.cmd.spec.ts`);
   assertFileDoesNotExist(tree, path);
+  assertFileDoesNotExist(tree, specPath);
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'command.ts'), {
@@ -32,6 +34,13 @@ export default async function angularCommandGenerator(tree: Tree, schema: Angula
       errorType: moduleErrorType(schema.module),
       moduleName: schema.module,
       useCase: classify(schema.name),
+    })
+  );
+  tree.write(
+    specPath,
+    renderTemplate(generatorTemplate(import.meta.url, 'command.spec.template.ts'), {
+      useCase: classify(schema.name),
+      name: schema.name,
     })
   );
   wireUseCase(tree, {
