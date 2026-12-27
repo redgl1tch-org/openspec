@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "id": "angular-http-repository",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Entity name",
+      "$default": { "$source": "argv", "index": 0 }
+    },
+    "module": { "type": "string", "description": "Angular module name" },
+    "app": { "type": "string", "description": "Angular application name" },
+    "client": { "type": "string", "description": "API client service name" }
+  },
+  "required": ["name", "module", "app", "client"]
+}

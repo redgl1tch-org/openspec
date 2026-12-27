@@ -1,0 +1,1 @@
+{ provide: <%= repositoryClass %>, useClass: <%= httpRepositoryClass %> }

@@ -1,0 +1,189 @@
+{
+  "generators": {
+    "angular-application": {
+      "factory": "./src/generators/angular/angular-application/generator",
+      "schema": "./src/generators/angular/angular-application/schema.json",
+      "description": "Create an Angular application with typecheck, proxy and Playwright repairs"
+    },
+    "nest-service": {
+      "factory": "./src/generators/nest/nest-service/generator",
+      "schema": "./src/generators/nest/nest-service/schema.json",
+      "description": "Create a NestJS service with MikroORM, OpenAPI and Swagger wiring"
+    },
+    "design-system": {
+      "factory": "./src/generators/design-system/generator",
+      "schema": "./src/generators/design-system/schema.json",
+      "description": "Create the design-system library shell"
+    },
+    "ui-library": {
+      "factory": "./src/generators/ui-library/generator",
+      "schema": "./src/generators/ui-library/schema.json",
+      "description": "Create the UI library and Storybook tooling"
+    },
+    "shared-library": {
+      "factory": "./src/generators/shared-library/generator",
+      "schema": "./src/generators/shared-library/schema.json",
+      "description": "Create a shared TypeScript library"
+    },
+    "api-client": {
+      "factory": "./src/generators/api-client/generator",
+      "schema": "./src/generators/api-client/schema.json",
+      "description": "Create a generated Angular API client package"
+    },
+    "docs": {
+      "factory": "./src/generators/docs/generator",
+      "schema": "./src/generators/docs/schema.json",
+      "description": "Create the Zensical docs project"
+    },
+    "angular-module": {
+      "factory": "./src/generators/angular/angular-module/generator",
+      "schema": "./src/generators/angular/angular-module/schema.json",
+      "description": "Create an Angular feature module shell"
+    },
+    "angular-errors": {
+      "factory": "./src/generators/angular/angular-errors/generator",
+      "schema": "./src/generators/angular/angular-errors/schema.json",
+      "description": "Create Angular module errors"
+    },
+    "angular-model": {
+      "factory": "./src/generators/angular/angular-model/generator",
+      "schema": "./src/generators/angular/angular-model/schema.json",
+      "description": "Create an Angular domain model"
+    },
+    "angular-repository": {
+      "factory": "./src/generators/angular/angular-repository/generator",
+      "schema": "./src/generators/angular/angular-repository/schema.json",
+      "description": "Create an Angular domain repository contract"
+    },
+    "angular-command": {
+      "factory": "./src/generators/angular/angular-command/generator",
+      "schema": "./src/generators/angular/angular-command/schema.json",
+      "description": "Create an Angular command use case"
+    },
+    "angular-query": {
+      "factory": "./src/generators/angular/angular-query/generator",
+      "schema": "./src/generators/angular/angular-query/schema.json",
+      "description": "Create an Angular query use case"
+    },
+    "angular-mapper": {
+      "factory": "./src/generators/angular/angular-mapper/generator",
+      "schema": "./src/generators/angular/angular-mapper/schema.json",
+      "description": "Create an Angular HTTP mapper"
+    },
+    "angular-http-repository": {
+      "factory": "./src/generators/angular/angular-http-repository/generator",
+      "schema": "./src/generators/angular/angular-http-repository/schema.json",
+      "description": "Create an Angular HTTP repository adapter"
+    },
+    "angular-facade": {
+      "factory": "./src/generators/angular/angular-facade/generator",
+      "schema": "./src/generators/angular/angular-facade/schema.json",
+      "description": "Create an Angular module facade"
+    },
+    "angular-page": {
+      "factory": "./src/generators/angular/angular-page/generator",
+      "schema": "./src/generators/angular/angular-page/schema.json",
+      "description": "Create an Angular page and route"
+    },
+    "angular-feature": {
+      "factory": "./src/generators/angular/angular-feature/generator",
+      "schema": "./src/generators/angular/angular-feature/schema.json",
+      "description": "Create an Angular feature with domain, use case, facade and optional page/API adapter"
+    },
+    "angular-environment": {
+      "factory": "./src/generators/angular/angular-environment/generator",
+      "schema": "./src/generators/angular/angular-environment/schema.json",
+      "description": "Create Angular environment files with API configuration"
+    },
+    "angular-ui-component": {
+      "factory": "./src/generators/angular/angular-ui-component/generator",
+      "schema": "./src/generators/angular/angular-ui-component/schema.json",
+      "description": "Create an Angular module UI component"
+    },
+    "nest-module": {
+      "factory": "./src/generators/nest/nest-module/generator",
+      "schema": "./src/generators/nest/nest-module/schema.json",
+      "description": "Create a Nest feature module shell"
+    },
+    "nest-entity": {
+      "factory": "./src/generators/nest/nest-entity/generator",
+      "schema": "./src/generators/nest/nest-entity/schema.json",
+      "description": "Create a Nest domain entity"
+    },
+    "nest-value-object": {
+      "factory": "./src/generators/nest/nest-value-object/generator",
+      "schema": "./src/generators/nest/nest-value-object/schema.json",
+      "description": "Create a Nest domain value object"
+    },
+    "nest-errors": {
+      "factory": "./src/generators/nest/nest-errors/generator",
+      "schema": "./src/generators/nest/nest-errors/schema.json",
+      "description": "Create Nest module errors and HTTP failure mapper"
+    },
+    "nest-repository": {
+      "factory": "./src/generators/nest/nest-repository/generator",
+      "schema": "./src/generators/nest/nest-repository/schema.json",
+      "description": "Create a Nest domain repository contract"
+    },
+    "nest-command": {
+      "factory": "./src/generators/nest/nest-command/generator",
+      "schema": "./src/generators/nest/nest-command/schema.json",
+      "description": "Create a Nest command use case"
+    },
+    "nest-query": {
+      "factory": "./src/generators/nest/nest-query/generator",
+      "schema": "./src/generators/nest/nest-query/schema.json",
+      "description": "Create a Nest query use case"
+    },
+    "nest-controller": {
+      "factory": "./src/generators/nest/nest-controller/generator",
+      "schema": "./src/generators/nest/nest-controller/schema.json",
+      "description": "Create a Nest controller and DTOs"
+    },
+    "nest-feature": {
+      "factory": "./src/generators/nest/nest-feature/generator",
+      "schema": "./src/generators/nest/nest-feature/schema.json",
+      "description": "Create a Nest feature with domain, use case and optional HTTP/persistence adapters"
+    },
+    "nest-local-dev": {
+      "factory": "./src/generators/nest/nest-local-dev/generator",
+      "schema": "./src/generators/nest/nest-local-dev/schema.json",
+      "description": "Create local development setup with Docker Compose and environment files"
+    },
+    "nest-health": {
+      "factory": "./src/generators/nest/nest-health/generator",
+      "schema": "./src/generators/nest/nest-health/schema.json",
+      "description": "Add health and readiness endpoints using @nestjs/terminus"
+    },
+    "nest-orm-entity": {
+      "factory": "./src/generators/nest/nest-orm-entity/generator",
+      "schema": "./src/generators/nest/nest-orm-entity/schema.json",
+      "description": "Create a Nest MikroORM persistence entity"
+    },
+    "nest-mapper": {
+      "factory": "./src/generators/nest/nest-mapper/generator",
+      "schema": "./src/generators/nest/nest-mapper/schema.json",
+      "description": "Create a Nest persistence mapper"
+    },
+    "nest-mikro-orm-repository": {
+      "factory": "./src/generators/nest/nest-mikro-orm-repository/generator",
+      "schema": "./src/generators/nest/nest-mikro-orm-repository/schema.json",
+      "description": "Create a Nest MikroORM repository adapter"
+    },
+    "nest-event": {
+      "factory": "./src/generators/nest/nest-event/generator",
+      "schema": "./src/generators/nest/nest-event/schema.json",
+      "description": "Create a Nest event payload"
+    },
+    "nest-event-publisher": {
+      "factory": "./src/generators/nest/nest-event-publisher/generator",
+      "schema": "./src/generators/nest/nest-event-publisher/schema.json",
+      "description": "Create a Nest event publisher"
+    },
+    "nest-event-consumer": {
+      "factory": "./src/generators/nest/nest-event-consumer/generator",
+      "schema": "./src/generators/nest/nest-event-consumer/schema.json",
+      "description": "Create a Nest event consumer"
+    }
+  }
+}

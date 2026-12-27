@@ -1,0 +1,1 @@
+import { PersistenceModule } from '<%= persistenceImport %>';

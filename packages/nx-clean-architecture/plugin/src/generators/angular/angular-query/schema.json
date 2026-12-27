@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "id": "angular-query",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Use-case name",
+      "$default": { "$source": "argv", "index": 0 }
+    },
+    "module": { "type": "string", "description": "Angular module name" },
+    "app": { "type": "string", "description": "Angular application name" },
+    "repository": { "type": "string", "description": "Entity repository name" }
+  },
+  "required": ["name", "module", "app", "repository"]
+}

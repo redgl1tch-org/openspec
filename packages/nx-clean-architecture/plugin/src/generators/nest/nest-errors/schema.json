@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "id": "nest-errors",
+  "type": "object",
+  "properties": {
+    "module": { "type": "string", "description": "Nest module name" },
+    "service": { "type": "string", "description": "Nest service name" }
+  },
+  "required": ["module", "service"]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "id": "nest-event-consumer",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Event name",
+      "$default": { "$source": "argv", "index": 0 }
+    },
+    "module": { "type": "string", "description": "Nest module name" },
+    "service": { "type": "string", "description": "Nest service name" },
+    "useCase": { "type": "string", "description": "Command or query name" }
+  },
+  "required": ["name", "module", "service", "useCase"]
+}

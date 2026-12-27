@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "id": "nest-cron-job",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Cron job name",
+      "$default": { "$source": "argv", "index": 0 }
+    },
+    "service": { "type": "string", "description": "Nest service name" },
+    "module": { "type": "string", "description": "Nest module name (optional)" },
+    "useCase": { "type": "string", "description": "Command or query name (optional)" },
+    "expression": { "type": "string", "description": "Cron expression (optional, default every hour)" }
+  },
+  "required": ["name", "service"]
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "id": "nest-feature",
+  "type": "object",
+  "properties": {
+    "service": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "description": "Existing Nest service name" },
+    "module": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "description": "Feature module name" },
+    "entity": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "description": "Domain entity name" },
+    "repository": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "description": "Repository name (defaults to entity)" },
+    "useCase": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "description": "Command or query name" },
+    "kind": {
+      "type": "string",
+      "enum": ["command", "query"],
+      "description": "Whether to generate a command or query use case"
+    },
+    "controller": {
+      "type": "boolean",
+      "default": false,
+      "description": "Generate an HTTP controller for the use case"
+    },
+    "persistence": {
+      "type": "boolean",
+      "default": false,
+      "description": "Generate MikroORM entity, mapper and repository adapter"
+    }
+  },
+  "required": ["service", "module", "entity", "useCase", "kind"]
+}

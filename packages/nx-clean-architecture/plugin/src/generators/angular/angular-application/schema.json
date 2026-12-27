@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "id": "angular-application",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Application name",
+      "$default": { "$source": "argv", "index": 0 }
+    },
+    "scope": {
+      "type": "string",
+      "description": "Business scope tag without the scope: prefix"
+    },
+    "port": {
+      "type": "number",
+      "description": "Serve port",
+      "default": 4300
+    },
+    "backendProject": {
+      "type": "string",
+      "description": "Existing Nest service used by the proxy"
+    }
+  },
+  "required": ["name", "scope"]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/schema",
+  "cli": "nx",
+  "id": "angular-feature",
+  "type": "object",
+  "properties": {
+    "app": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "description": "Existing Angular application name" },
+    "module": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "description": "Feature module name" },
+    "entity": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "description": "Domain model name" },
+    "repository": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "description": "Repository name (defaults to entity)" },
+    "useCase": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "description": "Command or query name" },
+    "kind": {
+      "type": "string",
+      "enum": ["command", "query"],
+      "description": "Whether to generate a command or query use case"
+    },
+    "page": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "description": "Optional page name and route" },
+    "client": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "description": "Optional existing API client name" }
+  },
+  "required": ["app", "module", "entity", "useCase", "kind"]
+}
