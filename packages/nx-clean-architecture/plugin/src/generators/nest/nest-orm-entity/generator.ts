@@ -14,7 +14,8 @@ export default async function nestOrmEntityGenerator(tree: Tree, schema: NestOrm
   if (!tree.exists(entityPath)) {
     throw new Error(`${entityPath} is missing. Run nest-entity.`);
   }
-  const path = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.orm-entity.ts`);(tree, path);
+  const path = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.orm-entity.ts`);
+  assertFileDoesNotExist(tree, path);
   const entity = classify(schema.name);
   tree.write(path, renderTemplate(generatorTemplate(import.meta.url, 'orm-entity.ts'), { entity }));
   const repoPath = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.mikro-orm-repository.ts`);

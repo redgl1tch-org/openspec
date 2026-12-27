@@ -18,7 +18,8 @@ export default async function nestRepositoryGenerator(tree: Tree, schema: NestRe
     throw new Error(`${errorsPath} is missing. Run nest-errors.`);
   }
   const resultImport = resolveResultImport(tree);
-  const path = joinPathFragments(root, 'domain', `${schema.name}.repository.ts`);(tree, path);
+  const path = joinPathFragments(root, 'domain', `${schema.name}.repository.ts`);
+  assertFileDoesNotExist(tree, path);
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'repository.ts'), {

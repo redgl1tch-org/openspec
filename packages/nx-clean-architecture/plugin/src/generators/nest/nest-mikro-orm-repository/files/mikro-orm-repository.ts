@@ -1,4 +1,4 @@
-import { EntityManager } from '@mikro-orm/postgresql';
+import type { EntityManager } from '@mikro-orm/postgresql';
 import type { Result } from '<%= resultImport %>';
 import { <%= entity %> } from '../../domain/<%= name %>';
 import { <%= entity %>Repository } from '../../domain/<%= name %>.repository';
@@ -11,13 +11,28 @@ void toDomain;
 void toPersistence;
 
 export class <%= entity %>MikroOrmRepository extends <%= entity %>Repository {
-  constructor(private readonly em: EntityManager) {}
-
-  async findById(_id: string): Promise<Result<<%= entity %>, <%= errorType %>>> {
-    throw new Error('<%= entity %>MikroOrmRepository.findById is not implemented');
+  constructor(private readonly em: EntityManager) {
+    super();
   }
 
-  async save(_entity: <%= entity %>): Promise<Result<<%= entity %>, <%= errorType %>>> {
-    throw new Error('<%= entity %>MikroOrmRepository.save is not implemented');
+  async findById(id: string): Promise<Result<<%= entity %>, <%= errorType %>>> {
+    try {
+      const record = await this.em.findOne(<%= entity %>OrmEntity, { id });
+      if (!record) {
+        return { ok: false, error: { code: 'not-found' } };
+      }
+      return { ok: true, value: toDomain(record) };
+    } catch {
+      return { ok: false, error: { code: 'unexpected' } };
+    }
+  }
+
+  async save(entity: <%= entity %>): Promise<Result<<%= entity %>, <%= errorType %>>> {
+    try {
+      await this.em.persist(toPersistence(entity)).flush();
+      return { ok: true, value: entity };
+    } catch {
+      return { ok: false, error: { code: 'unexpected' } };
+    }
   }
 }

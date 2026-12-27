@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: node --test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install OpenSpec CLI
+        run: npm install -g @fission-ai/openspec@2.4.1
+
+      - name: Print tool versions
+        run: |
+          node -v
+          openspec --version
+
+      - name: Run tests
+        env:
+          OPENSPEC_TELEMETRY: '0'
+        run: pnpm test
+
+      - name: Prepare schema
+        run: |
+          mkdir -p openspec/schemas
+          ln -s "$PWD/packages/nx-clean-architecture/schema" openspec/schemas/nx-clean-architecture
+
+      - name: Validate schema
+        env:
+          OPENSPEC_TELEMETRY: '0'
+        run: openspec schema validate nx-clean-architecture --json

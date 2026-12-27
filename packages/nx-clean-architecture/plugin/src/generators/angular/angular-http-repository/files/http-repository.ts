@@ -4,16 +4,28 @@ import * as generatedClient from '<%= clientImport %>';
 import { <%= model %>Repository } from '../../domain/<%= name %>.repository';
 import type { <%= model %> } from '../../domain/<%= name %>.model';
 import type { <%= errorType %> } from '../../domain/<%= moduleName %>.errors';
-import { toDomain, toDto } from './<%= name %>.mapper';
+import { toDomain } from './<%= name %>.mapper';
 
 void generatedClient;
 void toDomain;
-void toDto;
 
 export class <%= model %>HttpRepository extends <%= model %>Repository {
-  private readonly api = inject(Object);
+  constructor(private readonly api: any = inject(Object)) {
+    super();
+  }
 
-  async findById(_id: string): Promise<Result<<%= model %>, <%= errorType %>>> {
-    throw new Error('<%= model %>HttpRepository.findById is not implemented');
+  async findById(id: string): Promise<Result<<%= model %>, <%= errorType %>>> {
+    try {
+      const dto = await this.api.findById(id);
+      if (!dto) {
+        return { ok: false, error: { code: 'not-found' } };
+      }
+      return { ok: true, value: toDomain(dto) };
+    } catch (error) {
+      if ((error as { status?: number } | null)?.status === 404) {
+        return { ok: false, error: { code: 'not-found' } };
+      }
+      return { ok: false, error: { code: 'unexpected' } };
+    }
   }
 }

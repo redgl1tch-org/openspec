@@ -17,14 +17,18 @@ export default async function nestControllerGenerator(tree: Tree, schema: NestCo
   const useCase = resolveUseCase(tree, schema.service, schema.module, schema.useCase);
   const dir = joinPathFragments(root, 'infrastructure/http', schema.name);
   const controllerPath = joinPathFragments(dir, `${schema.name}.controller.ts`);
-  const dtoPath = joinPathFragments(dir, `${schema.name}.dto.ts`);(tree, controllerPath);(tree, dtoPath);
+  const dtoPath = joinPathFragments(dir, `${schema.name}.dto.ts`);
+  const specPath = joinPathFragments(dir, `${schema.name}.controller.spec.ts`);
+  assertFileDoesNotExist(tree, controllerPath);
+  assertFileDoesNotExist(tree, dtoPath);
+  assertFileDoesNotExist(tree, specPath);
   const controller = `${classify(schema.name)}Controller`;
   const request = `${classify(schema.name)}RequestDto`;
   const response = `${classify(schema.name)}ResponseDto`;
   const mapper = `map${classify(schema.module)}Failure`;
   tree.write(
     dtoPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'dto.ts'), { request, response })
+    renderTemplate(generatorTemplate(import.meta.url, 'dto.ts'), { request, response, kind: useCase.kind })
   );
   tree.write(
     controllerPath,
@@ -38,6 +42,18 @@ export default async function nestControllerGenerator(tree: Tree, schema: NestCo
       name: schema.name,
       controller,
       useCaseCamel: camel(schema.useCase),
+      kind: useCase.kind,
+    })
+  );
+  tree.write(
+    specPath,
+    renderTemplate(generatorTemplate(import.meta.url, 'controller.spec.template.ts'), {
+      useCaseClass: useCase.className,
+      useCaseImport: useCase.importPath,
+      moduleName: schema.module,
+      controller,
+      name: schema.name,
+      kind: useCase.kind,
     })
   );
   ensureModuleImport(

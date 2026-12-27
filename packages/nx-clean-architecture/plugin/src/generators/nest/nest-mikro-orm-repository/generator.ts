@@ -29,7 +29,14 @@ export default async function nestMikroOrmRepositoryGenerator(
     }
   }
   const resultImport = resolveResultImport(tree);
-  const path = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.mikro-orm-repository.ts`);(tree, path);
+  const path = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.mikro-orm-repository.ts`);
+  const specPath = joinPathFragments(
+    root,
+    'infrastructure/persistence',
+    `${schema.name}.mikro-orm-repository.spec.ts`
+  );
+  assertFileDoesNotExist(tree, path);
+  assertFileDoesNotExist(tree, specPath);
   const entity = classify(schema.name);
   tree.write(
     path,
@@ -39,6 +46,13 @@ export default async function nestMikroOrmRepositoryGenerator(
       name: schema.name,
       errorType: moduleErrorType(schema.module),
       moduleName: schema.module,
+    })
+  );
+  tree.write(
+    specPath,
+    renderTemplate(generatorTemplate(import.meta.url, 'mikro-orm-repository.spec.template.ts'), {
+      entity,
+      name: schema.name,
     })
   );
   ensureModuleImport(

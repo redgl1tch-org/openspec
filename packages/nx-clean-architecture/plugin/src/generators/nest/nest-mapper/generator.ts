@@ -17,11 +17,22 @@ export default async function nestMapperGenerator(tree: Tree, schema: NestMapper
       throw new Error(`${required} is missing`);
     }
   }
-  const path = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.mapper.ts`);(tree, path);
+  const path = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.mapper.ts`);
+  const specPath = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.mapper.spec.ts`);
+  assertFileDoesNotExist(tree, path);
+  assertFileDoesNotExist(tree, specPath);
+  const entity = classify(schema.name);
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'mapper.ts'), {
-      entity: classify(schema.name),
+      entity,
+      name: schema.name,
+    })
+  );
+  tree.write(
+    specPath,
+    renderTemplate(generatorTemplate(import.meta.url, 'mapper.spec.template.ts'), {
+      entity,
       name: schema.name,
     })
   );

@@ -1,9 +1,9 @@
 import type { <%= model %> } from '../../domain/<%= name %>.model';
 
-export function toDomain(_dto: { id: string }): <%= model %> {
-  throw new Error('toDomain is not implemented');
+export function toDomain(dto: { id: string }): <%= model %> {
+  return { id: dto.id };
 }
 
-export function toDto(_model: <%= model %>): { id: string } {
-  throw new Error('toDto is not implemented');
+export function toDto(model: <%= model %>): { id: string } {
+  return { id: model.id };
 }

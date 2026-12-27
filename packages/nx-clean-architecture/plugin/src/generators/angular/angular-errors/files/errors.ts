@@ -1,1 +1,3 @@
-export type <%= errorType %> = { readonly code: 'unexpected' };
+export type <%= errorType %> =
+  | { readonly code: 'not-found' }
+  | { readonly code: 'unexpected' };

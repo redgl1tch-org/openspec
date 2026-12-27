@@ -31,13 +31,26 @@ export default async function angularHttpRepositoryGenerator(
     }
   }
   const path = joinPathFragments(root, 'infrastructure/http', `${schema.name}.http-repository.ts`);
+  const specPath = joinPathFragments(root, 'infrastructure/http', `${schema.name}.http-repository.spec.ts`);
   assertFileDoesNotExist(tree, path);
+  assertFileDoesNotExist(tree, specPath);
   const model = classify(schema.name);
+  const resultImport = resolveResultImport(tree);
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'http-repository.ts'), {
-      resultImport: resolveResultImport(tree),
+      resultImport,
       clientImport: clientImport(schema.client),
+      model,
+      name: schema.name,
+      errorType: moduleErrorType(schema.module),
+      moduleName: schema.module,
+    })
+  );
+  tree.write(
+    specPath,
+    renderTemplate(generatorTemplate(import.meta.url, 'http-repository.spec.template.ts'), {
+      resultImport,
       model,
       name: schema.name,
       errorType: moduleErrorType(schema.module),

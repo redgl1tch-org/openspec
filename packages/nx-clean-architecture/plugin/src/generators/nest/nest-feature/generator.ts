@@ -83,15 +83,27 @@ export default async function nestFeatureGenerator(tree: Tree, schema: NestFeatu
 
   const ormEntityPath = joinPathFragments(root, 'infrastructure/persistence', `${schema.entity}.orm-entity.ts`);
   const mapperPath = joinPathFragments(root, 'infrastructure/persistence', `${schema.entity}.mapper.ts`);
+  const mapperSpecPath = joinPathFragments(
+    root,
+    'infrastructure/persistence',
+    `${schema.entity}.mapper.spec.ts`
+  );
   const mikroOrmRepositoryPath = joinPathFragments(
     root,
     'infrastructure/persistence',
     `${schema.entity}.mikro-orm-repository.ts`
   );
+  const mikroOrmRepositorySpecPath = joinPathFragments(
+    root,
+    'infrastructure/persistence',
+    `${schema.entity}.mikro-orm-repository.spec.ts`
+  );
   if (schema.persistence) {
     assertFileDoesNotExist(tree, ormEntityPath);
     assertFileDoesNotExist(tree, mapperPath);
+    assertFileDoesNotExist(tree, mapperSpecPath);
     assertFileDoesNotExist(tree, mikroOrmRepositoryPath);
+    assertFileDoesNotExist(tree, mikroOrmRepositorySpecPath);
     if (!tree.exists(joinPathFragments('microservices', schema.service, 'src/core/persistence/mikro-orm.module.ts'))) {
       throw new Error(`MikroORM is not configured for service ${schema.service}. Run nest-service first.`);
     }

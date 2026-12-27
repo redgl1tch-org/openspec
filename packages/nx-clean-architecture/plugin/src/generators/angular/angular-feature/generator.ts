@@ -73,9 +73,14 @@ export default async function angularFeatureGenerator(tree: Tree, schema: Angula
   const facadePath = joinPathFragments(root, 'infrastructure/state', `${schema.module}.facade.ts`);
   if (schema.client) {
     assertFileDoesNotExist(tree, joinPathFragments(root, 'infrastructure/http', `${schema.entity}.mapper.ts`));
+    assertFileDoesNotExist(tree, joinPathFragments(root, 'infrastructure/http', `${schema.entity}.mapper.spec.ts`));
     assertFileDoesNotExist(
       tree,
       joinPathFragments(root, 'infrastructure/http', `${schema.entity}.http-repository.ts`)
+    );
+    assertFileDoesNotExist(
+      tree,
+      joinPathFragments(root, 'infrastructure/http', `${schema.entity}.http-repository.spec.ts`)
     );
   }
   if (schema.page) {

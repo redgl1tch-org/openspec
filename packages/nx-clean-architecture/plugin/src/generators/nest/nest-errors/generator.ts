@@ -11,7 +11,9 @@ export default async function nestErrorsGenerator(tree: Tree, schema: NestErrors
   assertNestModuleExists(tree, schema.service, schema.module);
   const root = nestModuleRoot(schema.service, schema.module);
   const errorsPath = joinPathFragments(root, 'domain', `${schema.module}.errors.ts`);
-  const failurePath = joinPathFragments(root, 'infrastructure/http', `${schema.module}.failure.ts`);(tree, errorsPath);(tree, failurePath);
+  const failurePath = joinPathFragments(root, 'infrastructure/http', `${schema.module}.failure.ts`);
+  assertFileDoesNotExist(tree, errorsPath);
+  assertFileDoesNotExist(tree, failurePath);
   const errorType = moduleErrorType(schema.module);
   const mapper = `map${classify(schema.module)}Failure`;
   tree.write(errorsPath, renderTemplate(generatorTemplate(import.meta.url, 'errors.ts'), { errorType }));

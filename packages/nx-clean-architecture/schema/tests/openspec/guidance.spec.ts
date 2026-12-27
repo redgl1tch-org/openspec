@@ -137,6 +137,9 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(prompts.tasks, /Workflow follow-up/);
   assert.match(prompts.tasks, /final wave is\s+for integration checks only/i);
   assert.match(prompts.tasks, /Depends on/);
+  assert.match(prompts.tasks, /Generator/);
+  assert.match(prompts.tasks, /--no-interactive/);
+  assert.match(prompts.tasks, /auto-wired paths/);
   assert.match(prompts.tasks, /\bSkill\b/);
   assert.match(prompts.tasks, /one Git commit boundary/);
   assert.match(prompts.tasks, /references\/conventions\/git\.md/);
@@ -207,9 +210,9 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   assert.match(backendSkill, /NestJS 12/);
   assert.match(backendSkill, /MikroORM 7/);
   assert.match(backendSkill, /pause/);
-  assert.match(backendSkill, /plugin commands from the scaffold catalog/);
-  assert.match(backendSkill, /references\/architecture\.md/);
-  assert.match(microservices, /All commands run as `pnpm nx g @nx-clean-architecture\/plugin:<generator>/);
+  assert.match(backendSkill, /pnpm nx g @nx-clean-architecture\/plugin:nest-module/);
+  assert.match(backendSkill, /pnpm nx g @nx-clean-architecture\/plugin:nest-controller/);
+  assert.match(backendSkill, /pnpm nx g @nx-clean-architecture\/plugin:nest-command/);
   assert.match(backendSkill, /tools\/nx-clean-architecture\/package.json/);
   assert.doesNotMatch(backendSkill, /pnpm nx g @nx\/nest:resource/);
   assert.match(microservices, /NestJS 12/);
@@ -331,9 +334,9 @@ test('rendered prompts route to skills and shared schema guidance', t => {
   }
   assert.match(frontendSkill, /Angular 22/);
   assert.match(frontendSkill, /pause/);
-  assert.match(frontendSkill, /plugin commands from the scaffold catalog/);
-  assert.match(frontendSkill, /references\/architecture\.md/);
-  assert.match(frontend, /All commands run as `pnpm nx g @nx-clean-architecture\/plugin:<generator>/);
+  assert.match(frontendSkill, /pnpm nx g @nx-clean-architecture\/plugin:angular-module/);
+  assert.match(frontendSkill, /pnpm nx g @nx-clean-architecture\/plugin:angular-page/);
+  assert.match(frontendSkill, /pnpm nx g @nx-clean-architecture\/plugin:angular-command/);
   assert.match(frontendSkill, /tools\/nx-clean-architecture\/package.json/);
   assert.doesNotMatch(frontendSkill, /pnpm nx g @nx\/angular:component/);
   assert.match(frontend, /Angular 22/);

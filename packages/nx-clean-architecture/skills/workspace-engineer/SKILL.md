@@ -19,7 +19,7 @@ Consult this skill during planning and apply when the work owns Nx workspace str
 
 ## When to read references
 
-- Impact, scaffolding, tags, and the scaffold catalog: [references/monorepo.md](references/monorepo.md)
+- Impact, scaffolding or tags: [references/monorepo.md](references/monorepo.md)
 - Libraries, Result reuse, generated-client package rules or extraction: [references/packages.md](references/packages.md)
 - Import boundaries: [references/dependencies.md](references/dependencies.md)
 - `docs/` missing or Zensical project/Home/Workspace pages may change: [references/documentation/docs.md](references/documentation/docs.md), then only the selected Home or Workspace template

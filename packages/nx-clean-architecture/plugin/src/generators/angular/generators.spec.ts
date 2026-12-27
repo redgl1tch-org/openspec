@@ -102,10 +102,9 @@ test('angular-errors writes CustomersError and exports it from index', async () 
   seedApp(tree);
   await angularModuleGenerator(tree, { name: 'customers', app: 'portal' });
   await angularErrorsGenerator(tree, { module: 'customers', app: 'portal' });
-  assert.match(
-    tree.read('apps/portal/src/app/modules/customers/domain/customers.errors.ts', 'utf8') ?? '',
-    /export type CustomersError/
-  );
+  const errors = tree.read('apps/portal/src/app/modules/customers/domain/customers.errors.ts', 'utf8') ?? '';
+  assert.match(errors, /export type CustomersError/);
+  assert.match(errors, /code: 'not-found'/);
   assert.match(tree.read('apps/portal/src/app/modules/customers/index.ts', 'utf8') ?? '', /CustomersError/);
 });
 
@@ -220,7 +219,11 @@ test('angular-mapper writes toDomain and toDto placeholders', async () => {
   const source = tree.read('apps/portal/src/app/modules/customers/infrastructure/http/customer.mapper.ts', 'utf8') ?? '';
   assert.match(source, /export function toDomain/);
   assert.match(source, /export function toDto/);
-  assert.match(source, /toDomain is not implemented/);
+  assert.match(source, /dto\.id/);
+  assert.match(source, /model\.id/);
+  const mapperSpec = tree.read('apps/portal/src/app/modules/customers/infrastructure/http/customer.mapper.spec.ts', 'utf8') ?? '';
+  assert.match(mapperSpec, /maps DTOs to domain models/);
+  assert.match(mapperSpec, /maps domain models to DTOs/);
 });
 
 test('angular-http-repository requires mapper and client', async () => {
@@ -253,7 +256,11 @@ test('angular-http-repository extends the abstract repository and binds the prov
     tree.read('apps/portal/src/app/modules/customers/infrastructure/http/customer.http-repository.ts', 'utf8') ?? '';
   assert.match(source, /export class CustomerHttpRepository extends CustomerRepository/);
   assert.match(source, /customers-api-client/);
-  assert.match(source, /CustomerHttpRepository.findById is not implemented/);
+  assert.match(source, /this\.api\.findById\(id\)/);
+  assert.match(source, /code: 'not-found'/);
+  const repositorySpec = tree.read('apps/portal/src/app/modules/customers/infrastructure/http/customer.http-repository.spec.ts', 'utf8') ?? '';
+  assert.match(repositorySpec, /returns not-found for a 404 response/);
+  assert.match(repositorySpec, /returns unexpected when loading fails/);
   assert.match(
     tree.read('apps/portal/src/app/modules/customers/provide-customers.ts', 'utf8') ?? '',
     /useClass: CustomerHttpRepository/
@@ -448,6 +455,14 @@ test('angular-feature optionally adds an HTTP adapter and routed page', async ()
   );
   assert.equal(
     tree.exists('apps/portal/src/app/modules/customers/infrastructure/http/customer.http-repository.ts'),
+    true
+  );
+  assert.equal(
+    tree.exists('apps/portal/src/app/modules/customers/infrastructure/http/customer.mapper.spec.ts'),
+    true
+  );
+  assert.equal(
+    tree.exists('apps/portal/src/app/modules/customers/infrastructure/http/customer.http-repository.spec.ts'),
     true
   );
   assert.equal(tree.exists('apps/portal/src/app/pages/customer-list/customer-list.page.ts'), true);

@@ -17,15 +17,30 @@ export default async function nestCommandGenerator(tree: Tree, schema: NestComma
     throw new Error(`domain/${schema.module}.errors.ts is missing. Run nest-errors.`);
   }
   const resultImport = resolveResultImport(tree);
-  const path = joinPathFragments(root, 'application', schema.name, `${schema.name}.cmd.ts`);(tree, path);
+  const path = joinPathFragments(root, 'application', schema.name, `${schema.name}.cmd.ts`);
+  const specPath = joinPathFragments(root, 'application', schema.name, `${schema.name}.cmd.spec.ts`);
+  assertFileDoesNotExist(tree, path);
+  assertFileDoesNotExist(tree, specPath);
+  const entityClass = classify(schema.repository);
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'command.ts'), {
       resultImport,
       repositoryClass: `${classify(schema.repository)}Repository`,
       repository: schema.repository,
+      entityClass,
       errorType: moduleErrorType(schema.module),
       moduleName: schema.module,
+      useCase: classify(schema.name),
+    })
+  );
+  tree.write(
+    specPath,
+    renderTemplate(generatorTemplate(import.meta.url, 'command.spec.template.ts'), {
+      repositoryClass: `${classify(schema.repository)}Repository`,
+      repository: schema.repository,
+      entityClass,
+      name: schema.name,
       useCase: classify(schema.name),
     })
   );
