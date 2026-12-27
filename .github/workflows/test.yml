@@ -34,7 +34,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Install OpenSpec CLI
-        run: npm install -g @fission-ai/openspec@2.4.1
+        run: npm install -g @fission-ai/openspec@2.4.2
 
       - name: Print tool versions
         run: |
