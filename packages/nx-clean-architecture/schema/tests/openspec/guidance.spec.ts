@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { test } from 'vitest';
-import { fileURLToPath } from 'node:url';
-import { consumer, schema } from './consumer';
+import { consumer, schema } from '../helpers/consumer.ts';
+import { skillFile } from '../helpers/repo.ts';
 
-const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../../../');
 const skills = ['frontend-engineer', 'backend-engineer', 'workspace-engineer', 'art-director'];
 
 const schemaRoutes = {
@@ -42,12 +41,8 @@ const movedSchemaPaths = [
 
 const changeTypeGuides = ['change-types/bootstrap', 'change-types/feature', 'change-types/bugfix', 'change-types/refactor'];
 
-function skillFile(name, relative = 'SKILL.md') {
-  return join(repo, 'packages/nx-clean-architecture/skills', name, relative);
-}
-
-test('rendered prompts route to skills and shared schema guidance', t => {
-  const { root, json, put } = consumer(t, 'routing');
+test('rendered prompts route to skills and shared schema guidance', () => {
+  const { root, json, put } = consumer('routing');
   const prompts = {};
   const contexts = {};
   for (const [id, keys] of Object.entries(schemaRoutes)) {

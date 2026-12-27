@@ -1,23 +1,17 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'vitest';
-import { consumer, schema } from './consumer';
+import { consumer, schema } from '../helpers/consumer.ts';
+import { copyExampleChange } from '../helpers/examples.ts';
+import { filledApprovals } from '../helpers/gates.ts';
+import { runNode } from '../helpers/scripts.ts';
 
 const check = 'bin/check-change.mjs';
 const archive = 'bin/archive-change.mjs';
 
-function runNode(cwd, script, args) {
-  return spawnSync(process.execPath, [script, ...args], {
-    cwd,
-    encoding: 'utf8',
-    env: { ...process.env, OPENSPEC_TELEMETRY: '0' },
-  });
-}
-
-test('planning check rejects an empty scope approval and accepts the examples', t => {
-  const { root, dir, put } = consumer(t, 'gate-check');
+test('planning check rejects an empty scope approval and accepts the examples', () => {
+  const { root, dir, put } = consumer('gate-check');
   const script = join(root, schema, check);
   put('proposal.md', '# Proposal\n');
   put('impact.md', '# Impact\n');
@@ -65,8 +59,8 @@ Email update for the current customer.
   assert.notEqual(self.status, 0);
 
   for (const name of ['change-email', 'extract-mapper']) {
-    const example = consumer(t, name);
-    cpSync(`packages/nx-clean-architecture/schema/tests/openspec/examples/changes/${name}`, example.dir, { recursive: true });
+    const example = consumer(name);
+    copyExampleChange(example.dir, name);
     const planning = runNode(example.root, join(example.root, schema, check), ['--change', name]);
     assert.equal(planning.status, 0, planning.stderr || planning.stdout);
     const closing = runNode(example.root, join(example.root, schema, check), ['--change', name, '--for', 'archive']);
@@ -77,8 +71,8 @@ Email update for the current customer.
   assert.equal(existsSync(dir), true);
 });
 
-test('archive wrapper refuses an incomplete change', t => {
-  const { root, put } = consumer(t, 'gate-archive');
+test('archive wrapper refuses an incomplete change', () => {
+  const { root, put } = consumer('gate-archive');
   put('proposal.md', '# Proposal\n');
   put('impact.md', '# Impact\n');
   put('scope-approval.md', '# Scope Approval\n');
@@ -87,45 +81,8 @@ test('archive wrapper refuses an incomplete change', t => {
   assert.equal(existsSync(join(root, 'openspec/changes/gate-archive')), true);
 });
 
-function filledApprovals(put) {
-  put('proposal.md', '# Proposal\n');
-  put('impact.md', '# Impact\n');
-  put('scope-approval.md', `# Scope Approval
-
-## Decision
-approved
-
-## Approved by
-Example reviewer
-
-## Scope
-Email update for the current customer.
-
-## Date
-2026-12-19
-
-## Renewal
-`);
-  put('implementation-approval.md', `# Implementation Approval
-
-## Decision
-approved
-
-## Approved by
-Example reviewer
-
-## Plan
-Record the email checks.
-
-## Date
-2026-12-19
-
-## Renewal
-`);
-}
-
-test('archive check ignores BLOCKED words outside result statuses', t => {
-  const { root, put } = consumer(t, 'gate-narrative');
+test('archive check ignores BLOCKED words outside result statuses', () => {
+  const { root, put } = consumer('gate-narrative');
   filledApprovals(put);
   put('verification.md', `# Verification
 
@@ -147,8 +104,8 @@ All mandatory checks PASSED.
   assert.equal(result.status, 0, result.stderr || result.stdout);
 });
 
-test('archive check still fails a BLOCKED result status', t => {
-  const { root, put } = consumer(t, 'gate-status');
+test('archive check still fails a BLOCKED result status', () => {
+  const { root, put } = consumer('gate-status');
   filledApprovals(put);
   put('verification.md', `# Verification
 

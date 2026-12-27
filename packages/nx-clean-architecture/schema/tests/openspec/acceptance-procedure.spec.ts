@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { test } from 'vitest';
-import { fileURLToPath } from 'node:url';
+import { testsRoot } from '../helpers/repo.ts';
 
-const testRoot = dirname(fileURLToPath(import.meta.url));
-const text = readFileSync(join(testRoot, 'acceptance.md'), 'utf8');
+const text = readFileSync(join(testsRoot(), 'openspec/acceptance.md'), 'utf8');
 
 test('acceptance procedure follows schema revision 7', () => {
   assert.match(text, /create-nx-workspace@24\.1\.1/);

@@ -1,76 +1,13 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { test } from 'vitest';
-import { consumer, schema } from './consumer';
+import { consumer, schema } from '../helpers/consumer.ts';
+import { exampleChangePath } from '../helpers/repo.ts';
+import { runNode } from '../helpers/scripts.ts';
+import { parallelTasks } from '../helpers/tasks.ts';
 
-const repo = join(dirname(fileURLToPath(import.meta.url)), '../../../../../');
-
-function runNode(cwd, script, args) {
-  return spawnSync(process.execPath, [script, ...args], {
-    cwd,
-    encoding: 'utf8',
-  });
-}
-
-const parallelTasks = `# Tasks
-
-## Execution
-- Mode: hybrid
-- Isolation: per-worker worktree
-
-## Wave 1 — contracts
-
-- [ ] [TASK-001] RED: prove the missing command fails (REQ-001, VER-001).
-  Generator: none
-  Skill: backend-engineer
-  Depends on: none
-  Writes: microservices/customers/
-  Exclusive: none
-  Verify: pnpm nx test customers-service
-- [ ] [TASK-002] GREEN: implement the command (REQ-001, VER-001).
-  Generator: none
-  Skill: backend-engineer
-  Depends on: TASK-001
-  Writes: microservices/customers/
-  Exclusive: none
-  Verify: pnpm nx test customers-service
-
-## Wave 2 — independent consumers
-
-- [ ] [TASK-003] Update the portal adapter after the contract is stable.
-  Generator: none
-  Skill: frontend-engineer
-  Depends on: TASK-002
-  Writes: apps/portal/src/app/modules/profile/
-  Exclusive: none
-  Verify: pnpm nx test portal
-- [ ] [TASK-004] Update the admin adapter after the contract is stable.
-  Generator: none
-  Skill: frontend-engineer
-  Depends on: TASK-002
-  Writes: apps/admin/src/app/modules/profile/
-  Exclusive: none
-  Verify: pnpm nx test admin
-
-## Wave 3 — integration
-
-- [ ] [TASK-005] Verify AC-001 across consumers and record VER-001.
-  Generator: none
-  Skill: workspace-engineer
-  Depends on: TASK-003, TASK-004
-  Writes: none
-  Exclusive: none
-  Verify: pnpm nx affected -t test
-
-## Workflow follow-up
-
-- Archive the change after verification evidence is recorded and archive approval is given.
-`;
-
-test('check-tasks accepts a hybrid wave plan and rejects overlapping independent writes', t => {
-  const { root, put } = consumer(t, 'graph');
+test('check-tasks accepts a hybrid wave plan and rejects overlapping independent writes', () => {
+  const { root, put } = consumer('graph');
   const script = join(root, schema, 'bin/check-tasks.mjs');
   put('tasks.md', parallelTasks);
   const ok = runNode(root, script, ['--change', 'graph']);
@@ -85,8 +22,8 @@ test('check-tasks accepts a hybrid wave plan and rejects overlapping independent
   assert.match(`${conflict.stderr}${conflict.stdout}`, /share Writes/);
 });
 
-test('wrapped task metadata stays inside one OpenSpec checkbox', t => {
-  const { json, put } = consumer(t, 'track');
+test('wrapped task metadata stays inside one OpenSpec checkbox', () => {
+  const { json, put } = consumer('track');
   put('proposal.md', '# Proposal\n');
   put('impact.md', '# Impact\n');
   put('scope-approval.md', '# Scope Approval\n');
@@ -103,8 +40,8 @@ test('wrapped task metadata stays inside one OpenSpec checkbox', t => {
   assert.match(apply.tasks[0].description, /Depends on: none/);
 });
 
-test('check-tasks rejects a missing or unknown Skill', t => {
-  const { root, put } = consumer(t, 'skill');
+test('check-tasks rejects a missing or unknown Skill', () => {
+  const { root, put } = consumer('skill');
   const script = join(root, schema, 'bin/check-tasks.mjs');
 
   put('tasks.md', parallelTasks.replace('  Skill: backend-engineer\n', ''));
@@ -118,8 +55,8 @@ test('check-tasks rejects a missing or unknown Skill', t => {
   assert.match(`${unknown.stderr}${unknown.stdout}`, /unknown Skill/);
 });
 
-test('check-tasks validates Generator only when present', t => {
-  const { root, put } = consumer(t, 'generator');
+test('check-tasks validates Generator only when present', () => {
+  const { root, put } = consumer('generator');
   const script = join(root, schema, 'bin/check-tasks.mjs');
   const command = 'pnpm nx g @nx-clean-architecture/plugin:nest-feature --service=customers --module=customers --entity=customer --useCase=create-customer --kind=command --no-interactive';
 
@@ -137,14 +74,13 @@ test('check-tasks validates Generator only when present', t => {
   assert.equal(valid.status, 0, valid.stderr || valid.stdout);
 });
 
-test('example task plans pass the task graph check', t => {
-  const { root } = consumer(t, 'examples');
+test('example task plans pass the task graph check', () => {
+  const { root } = consumer('examples');
   for (const name of ['change-email', 'extract-mapper']) {
-    const result = spawnSync(process.execPath, [
-      join(root, schema, 'bin/check-tasks.mjs'),
+    const result = runNode(root, join(root, schema, 'bin/check-tasks.mjs'), [
       '--file',
-      join(repo, 'packages/nx-clean-architecture/schema/tests/openspec/examples/changes', name, 'tasks.md'),
-    ], { cwd: root, encoding: 'utf8' });
+      join(exampleChangePath(name), 'tasks.md'),
+    ]);
     assert.equal(result.status, 0, result.stderr || result.stdout);
   }
 });
