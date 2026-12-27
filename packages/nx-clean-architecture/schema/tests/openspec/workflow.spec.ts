@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { appendFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'vitest';
-import { consumer } from './consumer';
+import { consumer } from '../helpers/consumer.ts';
 
 const graph = [
   ['proposal', 'proposal.md', []],
@@ -16,8 +16,8 @@ const graph = [
 ];
 
 for (const skipSpecs of [false, true]) {
-  test(skipSpecs ? 'no-delta refactor' : 'feature with a delta', t => {
-    const { dir, json, put, run } = consumer(t, 'probe');
+  test(skipSpecs ? 'no-delta refactor' : 'feature with a delta', () => {
+    const { dir, json, put, run } = consumer('probe');
     run('schema', 'validate', 'nx-clean-architecture');
     const status = () => json('status', '--change', 'probe');
     const prompt = id => json('instructions', id, '--change', 'probe');

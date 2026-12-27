@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict';
-import { appendFileSync, cpSync, existsSync } from 'node:fs';
+import { appendFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'vitest';
-import { consumer } from './consumer';
+import { consumer } from '../helpers/consumer.ts';
+import { copyExampleChange } from '../helpers/examples.ts';
+import { exampleChangePath } from '../helpers/repo.ts';
 
 for (const name of ['change-email', 'extract-mapper']) {
-  test(`strict validation: ${name}`, t => {
-    const { dir, run, json, put } = consumer(t, name);
-    const example = `packages/nx-clean-architecture/schema/tests/openspec/examples/changes/${name}`;
+  test(`strict validation: ${name}`, () => {
+    const { dir, run, json, put } = consumer(name);
+    const example = exampleChangePath(name);
     assert.ok(existsSync(example), `missing example: ${example}`);
-    cpSync(example, dir, { recursive: true });
+    copyExampleChange(dir, name);
     const skipped = name === 'extract-mapper';
     if (skipped) appendFileSync(join(dir, '.openspec.yaml'), '\nskip_specs: true\n');
 
