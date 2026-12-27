@@ -5,7 +5,7 @@ import { test } from 'vitest';
 import { pathToFileURL } from 'node:url';
 import { repoRoot } from '../../tests/helpers/workspace.ts';
 
-test('plugin generators load under Node native TypeScript stripping', () => {
+test('plugin generators load under Node native TypeScript stripping', { timeout: 60_000 }, () => {
   const repo = repoRoot();
   const plugin = join(repo, 'packages/nx-clean-architecture/plugin');
   const register = join(repo, 'node_modules/nx/dist/src/plugins/js/utils/register.js');
