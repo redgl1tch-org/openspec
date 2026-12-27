@@ -52,6 +52,14 @@ export function runInstallWithTty(cwd: string, env: NodeJS.ProcessEnv, args: str
   });
 }
 
+export function runInstallPiped(cwd: string, env: NodeJS.ProcessEnv, args: string[] = []) {
+  return spawnSync('bash', ['-c', 'cat "$1" | bash -s -- "${@:2}"', 'bash', installerPath(), ...args], {
+    cwd,
+    encoding: 'utf8',
+    env: installProcessEnv(env),
+  });
+}
+
 export function installEnv(bin: string, extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return {
     PATH: `${bin}:${process.env.PATH}`,
