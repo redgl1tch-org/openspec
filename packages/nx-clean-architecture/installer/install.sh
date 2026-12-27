@@ -139,6 +139,9 @@ run_step() {
     status=$?
   fi
   set -e
+  if use_gum_ui; then
+    log "${title}"
+  fi
   if [[ "${status}" -ne 0 ]]; then
     cat "${outfile}" >&2
     rm -f "${outfile}"

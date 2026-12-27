@@ -6,7 +6,7 @@ From the consumer repository root, on macOS or Linux:
 curl -fsSL https://raw.githubusercontent.com/redgl1tch-org/openspec/main/packages/nx-clean-architecture/installer/install.sh | bash
 ```
 
-The installer uses [Gum](https://github.com/charmbracelet/gum) for prompts, spinners, and the completion summary. If `gum` is missing, it installs the latest release into `~/.local/bin`.
+The installer uses [Gum](https://github.com/charmbracelet/gum) for prompts, in-progress spinners, persistent step logs, and the completion summary. If `gum` is missing, it installs the latest release into `~/.local/bin`.
 
 The installer:
 
