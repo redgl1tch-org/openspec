@@ -80,7 +80,7 @@ Keep consumer-specific paths, service names and extra constraints in `openspec/c
 
 Use one type per objective: `bootstrap`, `feature`, `bugfix`, or `refactor`.
 
-When observable behavior does not change, explain why in the proposal, set `skip_specs: true` in the change's `.openspec.yaml`, and create no delta files. OpenSpec 2.4.1 then reports specs as `skipped`.
+When observable behavior does not change, explain why in the proposal, set `skip_specs: true` in the change's `.openspec.yaml`, and create no delta files. OpenSpec 2.4.2 then reports specs as `skipped`.
 
 ### Status words
 
