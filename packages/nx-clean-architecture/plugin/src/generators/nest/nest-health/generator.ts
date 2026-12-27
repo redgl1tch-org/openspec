@@ -13,9 +13,12 @@ export default async function nestHealthGenerator(tree: Tree, schema: NestHealth
 
   const root = serviceRoot(schema.service);
   const controllerPath = joinPathFragments(root, 'src/health/health.controller.ts');
+  const specPath = joinPathFragments(root, 'src/health/health.controller.spec.ts');
   assertFileDoesNotExist(tree, controllerPath);
+  assertFileDoesNotExist(tree, specPath);
 
   tree.write(controllerPath, renderTemplate(generatorTemplate(import.meta.url, 'health.controller.ts')));
+  tree.write(specPath, renderTemplate(generatorTemplate(import.meta.url, 'health.controller.spec.template.ts')));
 
   const appModule = appModulePath(tree, schema.service);
   if (appModule) {

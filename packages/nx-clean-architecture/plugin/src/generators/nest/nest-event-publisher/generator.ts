@@ -12,7 +12,8 @@ export default async function nestEventPublisherGenerator(tree: Tree, schema: Ne
     nestModuleRoot(schema.service, schema.module),
     'infrastructure/events',
     `${schema.name}.publisher.ts`
-  );(tree, path);
+  );
+  assertFileDoesNotExist(tree, path);
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'publisher.ts'), {

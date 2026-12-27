@@ -14,14 +14,29 @@ export default async function nestEventConsumerGenerator(tree: Tree, schema: Nes
     nestModuleRoot(schema.service, schema.module),
     'infrastructure/events',
     `${schema.name}.consumer.ts`
-  );(tree, path);
+  );
+  const specPath = joinPathFragments(
+    nestModuleRoot(schema.service, schema.module),
+    'infrastructure/events',
+    `${schema.name}.consumer.spec.ts`
+  );
+  assertFileDoesNotExist(tree, path);
+  assertFileDoesNotExist(tree, specPath);
+  const consumer = `${classify(schema.name)}Consumer`;
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'consumer.ts'), {
       useCaseClass: useCase.className,
       useCaseImport: useCase.importPath.replace('../../../application', '../../application'),
-      consumer: `${classify(schema.name)}Consumer`,
+      consumer,
       useCaseCamel: camel(schema.useCase),
+      name: schema.name,
+    })
+  );
+  tree.write(
+    specPath,
+    renderTemplate(generatorTemplate(import.meta.url, 'consumer.spec.template.ts'), {
+      consumer,
       name: schema.name,
     })
   );
