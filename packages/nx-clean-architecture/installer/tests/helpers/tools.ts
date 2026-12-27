@@ -44,6 +44,10 @@ exit 1
     `#!/usr/bin/env bash
 set -euo pipefail
 printf 'pnpm %s\\n' "$*" >> "${log}"
+if [[ "\${OPENSPEC_TEST_FAIL_PNPM:-}" == "1" ]]; then
+  echo "pnpm failed for test" >&2
+  exit 7
+fi
 exit 0
 `
   );
