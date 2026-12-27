@@ -21,7 +21,10 @@ export default async function nestCronJobGenerator(tree: Tree, schema: NestCronJ
     ? nestModuleRoot(schema.service, schema.module!)
     : joinPathFragments(serviceRoot(schema.service), 'src');
   const dir = hasModule ? 'infrastructure/scheduling' : 'core/scheduling';
-  const path = joinPathFragments(base, dir, `${schema.name}.cron.ts`);(tree, path);
+  const path = joinPathFragments(base, dir, `${schema.name}.cron.ts`);
+  const specPath = joinPathFragments(base, dir, `${schema.name}.cron.spec.ts`);
+  assertFileDoesNotExist(tree, path);
+  if (hasUseCase) assertFileDoesNotExist(tree, specPath);
 
   tree.write(
     path,
@@ -34,5 +37,14 @@ export default async function nestCronJobGenerator(tree: Tree, schema: NestCronJ
       hasUseCase,
     })
   );
+  if (hasUseCase) {
+    tree.write(
+      specPath,
+      renderTemplate(generatorTemplate(import.meta.url, 'cron-job.spec.template.ts'), {
+        className: `${classify(schema.name)}CronJob`,
+        name: schema.name,
+      })
+    );
+  }
   await formatFiles(tree);
 }

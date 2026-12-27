@@ -8,7 +8,8 @@ import type { NestEventGeneratorSchema } from './schema.js';
 
 export default async function nestEventGenerator(tree: Tree, schema: NestEventGeneratorSchema) {
   assertServiceExists(tree, schema.service);
-  const path = joinPathFragments(serviceRoot(schema.service), 'src/core/events', `${schema.name}.event.ts`);(tree, path);
+  const path = joinPathFragments(serviceRoot(schema.service), 'src/core/events', `${schema.name}.event.ts`);
+  assertFileDoesNotExist(tree, path);
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'event.ts'), {

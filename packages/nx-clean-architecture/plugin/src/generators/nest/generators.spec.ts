@@ -315,6 +315,7 @@ test('nest-controller generates a GET endpoint for query inputs', async () => {
 });
 
 import nestOrmEntityGenerator from './nest-orm-entity/generator.ts';
+import nestFeatureGenerator from './nest-feature/generator.ts';
 import nestMapperGenerator from './nest-mapper/generator.ts';
 import nestMikroOrmRepositoryGenerator from './nest-mikro-orm-repository/generator.ts';
 
@@ -388,7 +389,6 @@ test('nest-mikro-orm-repository extends the abstract repository and binds the pr
 import nestEventGenerator from './nest-event/generator.ts';
 import nestEventPublisherGenerator from './nest-event-publisher/generator.ts';
 import nestEventConsumerGenerator from './nest-event-consumer/generator.ts';
-import nestFeatureGenerator from './nest-feature/generator.ts';
 import nestLocalDevGenerator from './nest-local-dev/generator.ts';
 import nestHealthGenerator from './nest-health/generator.ts';
 
@@ -648,3 +648,145 @@ test('nest-feature rejects missing MikroORM setup before creating the module', a
 
 
 
+
+import nestCronJobGenerator from './nest-cron-job/generator.ts';
+
+test('nest-cron-job writes a scheduled job', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  await nestCronJobGenerator(tree, { name: 'cleanup', service: 'customers' });
+  assert.match(
+    tree.read('microservices/customers/src/core/scheduling/cleanup.cron.ts', 'utf8') ?? '',
+    /@Cron\('0 \* \* \* \*'\)/
+  );
+});
+
+test('nest-errors writes errors and failure mapper', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  await nestModuleGenerator(tree, { name: 'customers', service: 'customers' });
+  await nestErrorsGenerator(tree, { module: 'customers', service: 'customers' });
+  assert.match(
+    tree.read('microservices/customers/src/modules/customers/domain/customers.errors.ts', 'utf8') ?? '',
+    /export type CustomersError/
+  );
+  assert.match(
+    tree.read('microservices/customers/src/modules/customers/infrastructure/http/customers.failure.ts', 'utf8') ?? '',
+    /NotFoundException/
+  );
+  assert.match(
+    tree.read('microservices/customers/src/modules/customers/infrastructure/http/customers.failure.spec.ts', 'utf8') ?? '',
+    /maps not-found to NotFoundException/
+  );
+});
+
+test('nest-event writes an event interface', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  await nestEventGenerator(tree, { name: 'customer-created', service: 'customers' });
+  assert.match(
+    tree.read('microservices/customers/src/core/events/customer-created.event.ts', 'utf8') ?? '',
+    /readonly name: 'customer-created'/
+  );
+});
+
+test('nest-event-consumer writes a consumer and spec', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  await nestModuleGenerator(tree, { name: 'customers', service: 'customers' });
+  seedResult(tree);
+  await nestEntityGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' });
+  await nestErrorsGenerator(tree, { module: 'customers', service: 'customers' });
+  await nestRepositoryGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' });
+  await nestCommandGenerator(tree, {
+    name: 'create-customer',
+    module: 'customers',
+    service: 'customers',
+    repository: 'customer',
+  });
+  await nestEventConsumerGenerator(tree, {
+    name: 'customer-created',
+    module: 'customers',
+    service: 'customers',
+    useCase: 'create-customer',
+  });
+  const source = tree.read('microservices/customers/src/modules/customers/infrastructure/events/customer-created.consumer.ts', 'utf8') ?? '';
+  assert.match(source, /Unsupported customer-created version/);
+  assert.match(
+    tree.read('microservices/customers/src/modules/customers/infrastructure/events/customer-created.consumer.spec.ts', 'utf8') ?? '',
+    /dispatches supported events to the use case/
+  );
+});
+
+test('nest-event-publisher writes a publisher scaffold', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  await nestModuleGenerator(tree, { name: 'customers', service: 'customers' });
+  await nestEventPublisherGenerator(tree, { name: 'customer-created', module: 'customers', service: 'customers' });
+  assert.match(
+    tree.read('microservices/customers/src/modules/customers/infrastructure/events/customer-created.publisher.ts', 'utf8') ?? '',
+    /publish is not implemented/
+  );
+});
+
+test('nest-health writes a controller and spec', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  await nestHealthGenerator(tree, { service: 'customers' });
+  assert.match(
+    tree.read('microservices/customers/src/health/health.controller.ts', 'utf8') ?? '',
+    /@HealthCheck\(\)/
+  );
+  assert.match(
+    tree.read('microservices/customers/src/health/health.controller.spec.ts', 'utf8') ?? '',
+    /checks the NestJS docs endpoint/
+  );
+});
+
+test('nest-local-dev writes compose and env files', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  await nestLocalDevGenerator(tree, { service: 'customers' });
+  assert.equal(tree.exists('microservices/customers/docker-compose.yml'), true);
+  assert.equal(tree.exists('microservices/customers/.env.example'), true);
+});
+
+test('nest-orm-entity writes an ORM entity', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  await nestModuleGenerator(tree, { name: 'customers', service: 'customers' });
+  await nestEntityGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' });
+  await nestOrmEntityGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' });
+  assert.match(
+    tree.read('microservices/customers/src/modules/customers/infrastructure/persistence/customer.orm-entity.ts', 'utf8') ?? '',
+    /@PrimaryKey\(\)/
+  );
+});
+
+test('nest-repository writes findById and save', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  seedResult(tree);
+  await nestModuleGenerator(tree, { name: 'customers', service: 'customers' });
+  await nestEntityGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' });
+  await nestErrorsGenerator(tree, { module: 'customers', service: 'customers' });
+  await nestRepositoryGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' });
+  const source = tree.read('microservices/customers/src/modules/customers/domain/customer.repository.ts', 'utf8') ?? '';
+  assert.match(source, /abstract findById/);
+  assert.match(source, /abstract save/);
+});
+
+test('nest-feature creates a module vertical slice', async () => {
+  const tree = createTreeWithEmptyWorkspace();
+  seedService(tree);
+  seedResult(tree);
+  await nestFeatureGenerator(tree, {
+    service: 'customers',
+    module: 'customers',
+    entity: 'customer',
+    useCase: 'create-customer',
+    kind: 'command',
+  });
+  assert.equal(tree.exists('microservices/customers/src/modules/customers/domain/customer.ts'), true);
+  assert.equal(tree.exists('microservices/customers/src/modules/customers/application/create-customer/create-customer.cmd.ts'), true);
+});
