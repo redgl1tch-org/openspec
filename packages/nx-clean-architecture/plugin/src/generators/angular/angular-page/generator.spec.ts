@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { test } from 'vitest';
+import angularPageGenerator from './generator.ts';
+import { seedAngularApp, seedAngularModule, seedAppRoutes, seedUiLibraries } from '../../../../tests/helpers/angular.ts';
+import { createWorkspace, readTreeFile } from '../../../../tests/helpers/workspace.ts';
+
+test('angular-page throws when design-system or ui is missing', async () => {
+  const tree = createWorkspace();
+  seedAngularApp(tree);
+  seedAppRoutes(tree);
+  await assert.rejects(() => angularPageGenerator(tree, { name: 'create-customer', app: 'portal' }), /design-system|ui/);
+});
+
+test('angular-page writes OnPush files and a route', async () => {
+  const tree = createWorkspace();
+  seedAngularApp(tree);
+  seedUiLibraries(tree);
+  seedAppRoutes(tree);
+  await angularPageGenerator(tree, { name: 'create-customer', app: 'portal' });
+  const page = readTreeFile(tree, 'apps/portal/src/app/pages/create-customer/create-customer.page.ts');
+  assert.match(page, /ChangeDetectionStrategy.OnPush/);
+  assert.match(readTreeFile(tree, 'apps/portal/src/app/pages/create-customer/create-customer.page.html'), /i18n/);
+  assert.match(readTreeFile(tree, 'apps/portal/src/app/app.routes.ts'), /create-customer/);
+  assert.match(readTreeFile(tree, 'apps/portal/src/app/app.routes.ts'), /loadComponent/);
+});
+
+test('angular-page --module requires the facade', async () => {
+  const tree = createWorkspace();
+  seedAngularApp(tree);
+  seedUiLibraries(tree);
+  seedAppRoutes(tree);
+  await seedAngularModule(tree);
+  await assert.rejects(
+    () => angularPageGenerator(tree, { name: 'create-customer', app: 'portal', module: 'customers' }),
+    /facade/
+  );
+});

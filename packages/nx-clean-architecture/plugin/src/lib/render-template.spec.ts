@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'vitest';
 import { fileURLToPath } from 'node:url';
@@ -9,16 +8,17 @@ import {
   libTemplate,
   renderTemplate,
 } from './render-template.ts';
+import { tempDir } from '../../tests/helpers/fs.ts';
 
 test('renderTemplate interpolates values', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'plugin-templates-'));
+  const dir = tempDir('plugin-templates-');
   const path = join(dir, 'hello.ts');
   writeFileSync(path, 'export class <%= className %> {}\n');
   assert.equal(renderTemplate(path, { className: 'Customer' }), 'export class Customer {}\n');
 });
 
 test('renderTemplate supports a conditional', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'plugin-templates-'));
+  const dir = tempDir('plugin-templates-');
   const path = join(dir, 'page.ts');
   writeFileSync(path, '<% if (moduleName) { %>inject<% } else { %>plain<% } %>\n');
   assert.equal(renderTemplate(path, { moduleName: 'customers' }), 'inject\n');
@@ -26,7 +26,7 @@ test('renderTemplate supports a conditional', () => {
 });
 
 test('renderTemplate supports a loop', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'plugin-templates-'));
+  const dir = tempDir('plugin-templates-');
   const path = join(dir, 'facade.ts');
   writeFileSync(path, '<% for (const name of names) { %><%= name %>\n<% } %>');
   assert.equal(renderTemplate(path, { names: ['a', 'b'] }), 'a\nb\n');
