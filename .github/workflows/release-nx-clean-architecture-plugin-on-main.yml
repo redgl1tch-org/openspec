@@ -1,0 +1,72 @@
+name: release nx-clean-architecture plugin on main
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'packages/nx-clean-architecture/plugin/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-nx-clean-architecture-plugin-on-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: package and release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run plugin tests
+        run: pnpm nx test @nx-clean-architecture/plugin
+
+      - name: Create package tarball
+        working-directory: packages/nx-clean-architecture/plugin
+        run: npm pack --pack-destination "${RUNNER_TEMP}"
+
+      - name: Ensure release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="nx-plugin-v0.0.0-beta"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" \
+              --title "@nx-clean-architecture/plugin v0.0.0-beta" \
+              --notes "Automated release from ${GITHUB_SHA}" \
+              --latest
+          fi
+
+      - name: Mark release as latest and published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="nx-plugin-v0.0.0-beta"
+          gh release edit "$tag" \
+            --latest \
+            --prerelease=false \
+            --notes "Automated release from ${GITHUB_SHA}" \
+            --title "@nx-clean-architecture/plugin v0.0.0-beta"
+
+      - name: Upload package tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="nx-plugin-v0.0.0-beta"
+          gh release upload "$tag" "${RUNNER_TEMP}/nx-clean-architecture-plugin-0.0.0-beta.tgz" --clobber

@@ -2,7 +2,7 @@ copy_plugin() {
   [[ "${SELECTED_SCHEMA}" == "${NX_SCHEMA}" ]] || return 0
   local source="${SCHEMA_ROOT}/packages/nx-clean-architecture/plugin"
   [[ -f "${source}/package.json" ]] || die "Missing packages/nx-clean-architecture/plugin/package.json in the schema source"
-  local package_url="${OPENSPEC_NX_PLUGIN_URL:-https://github.com/${NX_PLUGIN_REPOSITORY}/releases/download/nx-plugin-v${NX_PLUGIN_VERSION}/nx-clean-architecture-plugin-${NX_PLUGIN_VERSION}.tgz}"
+  local package_url="${OPENSPEC_NX_PLUGIN_URL:-https://github.com/${NX_PLUGIN_REPOSITORY}/releases/latest/download/nx-clean-architecture-plugin-${NX_PLUGIN_VERSION}.tgz}"
 
   if have pnpm; then
     local nx_version=""
