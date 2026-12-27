@@ -22,7 +22,9 @@ export default async function angularQueryGenerator(tree: Tree, schema: AngularQ
   }
   const resultImport = resolveResultImport(tree);
   const path = joinPathFragments(root, 'application', schema.name, `${schema.name}.qry.ts`);
+  const specPath = joinPathFragments(root, 'application', schema.name, `${schema.name}.qry.spec.ts`);
   assertFileDoesNotExist(tree, path);
+  assertFileDoesNotExist(tree, specPath);
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'query.ts'), {
@@ -32,6 +34,13 @@ export default async function angularQueryGenerator(tree: Tree, schema: AngularQ
       errorType: moduleErrorType(schema.module),
       moduleName: schema.module,
       useCase: classify(schema.name),
+    })
+  );
+  tree.write(
+    specPath,
+    renderTemplate(generatorTemplate(import.meta.url, 'query.spec.template.ts'), {
+      useCase: classify(schema.name),
+      name: schema.name,
     })
   );
   wireUseCase(tree, {

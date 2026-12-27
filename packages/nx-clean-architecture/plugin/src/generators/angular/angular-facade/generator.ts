@@ -10,14 +10,18 @@ import {
   renderFacade,
 } from '../shared/frontend-wiring.js';
 import { classify } from '../../../lib/names.js';
+import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularFacadeGeneratorSchema } from './schema.js';
 
 export default async function angularFacadeGenerator(tree: Tree, schema: AngularFacadeGeneratorSchema) {
   assertModuleExists(tree, schema.app, schema.module);
   const path = joinPathFragments(moduleRoot(schema.app, schema.module), 'infrastructure/state', `${schema.module}.facade.ts`);
+  const specPath = joinPathFragments(moduleRoot(schema.app, schema.module), 'infrastructure/state', `${schema.module}.facade.spec.ts`);
   assertFileDoesNotExist(tree, path);
+  assertFileDoesNotExist(tree, specPath);
   const facade = `${classify(schema.module)}Facade`;
   tree.write(path, renderFacade(schema.module, listUseCases(tree, schema.app, schema.module)));
+  tree.write(specPath, renderTemplate(generatorTemplate(import.meta.url, 'facade.spec.template.ts'), { facade, moduleName: schema.module }));
   ensureProvideImport(
     tree,
     schema.app,
