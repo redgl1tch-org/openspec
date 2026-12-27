@@ -3,34 +3,29 @@ set -euo pipefail
 
 SCHEMAS_REPO="${OPENSPEC_SCHEMAS_REPO:-https://github.com/redgl1tch-org/openspec}"
 SCHEMAS_REF="${OPENSPEC_SCHEMAS_REF:-main}"
+WORKDIR=""
 
 installer_dir=""
 if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
   installer_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fi
 
-if [[ -z "${installer_dir}" || ! -f "${installer_dir}/steps/setup_tty.sh" ]]; then
-  bundled_installer=""
-  if [[ -n "${OPENSPEC_SCHEMAS_SOURCE:-}" ]]; then
-    bundled_installer="${OPENSPEC_SCHEMAS_SOURCE}/packages/nx-clean-architecture/installer/install.sh"
+if [[ ! -f "${installer_dir}/steps/setup_tty.sh" ]]; then
+  if [[ -n "${OPENSPEC_SCHEMAS_SOURCE:-}" && -f "${OPENSPEC_SCHEMAS_SOURCE}/packages/nx-clean-architecture/installer/steps/setup_tty.sh" ]]; then
+    installer_dir="$(cd "${OPENSPEC_SCHEMAS_SOURCE}/packages/nx-clean-architecture/installer" && pwd)"
+  else
+    WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/openspec-schemas.XXXXXX")"
+    curl -fsSL "${SCHEMAS_REPO}/archive/${SCHEMAS_REF}.tar.gz" -o "${WORKDIR}/schemas.tar.gz"
+    tar -xzf "${WORKDIR}/schemas.tar.gz" -C "${WORKDIR}"
+    OPENSPEC_SCHEMAS_SOURCE="$(find "${WORKDIR}" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+    installer_dir="${OPENSPEC_SCHEMAS_SOURCE}/packages/nx-clean-architecture/installer"
   fi
-  if [[ -n "${bundled_installer}" && -f "${bundled_installer}" && -f "$(dirname "${bundled_installer}")/steps/setup_tty.sh" ]]; then
-    exec bash "${bundled_installer}" "$@"
-  fi
+fi
 
-  bootstrap_workdir="$(mktemp -d "${TMPDIR:-/tmp}/openspec-schemas.XXXXXX")"
-  curl -fsSL "${SCHEMAS_REPO}/archive/${SCHEMAS_REF}.tar.gz" -o "${bootstrap_workdir}/schemas.tar.gz"
-  tar -xzf "${bootstrap_workdir}/schemas.tar.gz" -C "${bootstrap_workdir}"
-  bootstrap_root="$(find "${bootstrap_workdir}" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
-  bundled_installer="${bootstrap_root}/packages/nx-clean-architecture/installer/install.sh"
-  if [[ -z "${bootstrap_root}" || ! -f "${bundled_installer}" || ! -f "${bootstrap_root}/packages/nx-clean-architecture/installer/steps/setup_tty.sh" ]]; then
-    rm -rf "${bootstrap_workdir}"
-    printf 'install.sh: Piped installer could not load packages/nx-clean-architecture/installer from %s@%s\n' "${SCHEMAS_REPO}" "${SCHEMAS_REF}" >&2
-    exit 1
-  fi
-  export OPENSPEC_SCHEMAS_SOURCE="${bootstrap_root}"
-  export WORKDIR="${bootstrap_workdir}"
-  exec bash "${bundled_installer}" "$@"
+if [[ ! -f "${installer_dir}/steps/setup_tty.sh" ]]; then
+  [[ -n "${WORKDIR}" ]] && rm -rf "${WORKDIR}"
+  printf 'install.sh: Could not load installer steps\n' >&2
+  exit 1
 fi
 
 # Load steps
@@ -53,7 +48,6 @@ source "${installer_dir}/steps/commit_workspace.sh"
 NX_SCHEMA="nx-clean-architecture"
 NX_PLUGIN_VERSION="${OPENSPEC_NX_PLUGIN_VERSION:-0.0.0-beta}"
 NX_PLUGIN_REPOSITORY="${OPENSPEC_NX_PLUGIN_REPOSITORY:-redgl1tch-org/openspec}"
-WORKDIR="${WORKDIR:-}"
 GUM_WORKDIR=""
 SCHEMA_ROOT=""
 SELECTED_SCHEMA=""
