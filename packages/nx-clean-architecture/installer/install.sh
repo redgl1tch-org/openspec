@@ -1,29 +1,53 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Load steps
-source "$(dirname "$0")/steps/setup_tty.sh"
-source "$(dirname "$0")/steps/install_gum.sh"
-source "$(dirname "$0")/steps/install_openspec_cli.sh"
-source "$(dirname "$0")/steps/fetch_schemas.sh"
-source "$(dirname "$0")/steps/select_schema.sh"
-source "$(dirname "$0")/steps/ensure_nx_workspace.sh"
-source "$(dirname "$0")/steps/init_openspec.sh"
-source "$(dirname "$0")/steps/install_skills.sh"
-source "$(dirname "$0")/steps/copy_schema.sh"
-source "$(dirname "$0")/steps/copy_engineer_skills.sh"
-source "$(dirname "$0")/steps/copy_plugin.sh"
-source "$(dirname "$0")/steps/set_schema_config.sh"
-source "$(dirname "$0")/steps/verify_install.sh"
-source "$(dirname "$0")/steps/commit_workspace.sh"
-
-
 SCHEMAS_REPO="${OPENSPEC_SCHEMAS_REPO:-https://github.com/redgl1tch-org/openspec}"
 SCHEMAS_REF="${OPENSPEC_SCHEMAS_REF:-main}"
+WORKDIR=""
+
+installer_dir=""
+if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
+  installer_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+fi
+
+if [[ ! -f "${installer_dir}/steps/setup_tty.sh" ]]; then
+  if [[ -n "${OPENSPEC_SCHEMAS_SOURCE:-}" && -f "${OPENSPEC_SCHEMAS_SOURCE}/packages/nx-clean-architecture/installer/steps/setup_tty.sh" ]]; then
+    installer_dir="$(cd "${OPENSPEC_SCHEMAS_SOURCE}/packages/nx-clean-architecture/installer" && pwd)"
+  else
+    WORKDIR="$(mktemp -d "${TMPDIR:-/tmp}/openspec-schemas.XXXXXX")"
+    curl -fsSL "${SCHEMAS_REPO}/archive/${SCHEMAS_REF}.tar.gz" -o "${WORKDIR}/schemas.tar.gz"
+    tar -xzf "${WORKDIR}/schemas.tar.gz" -C "${WORKDIR}"
+    OPENSPEC_SCHEMAS_SOURCE="$(find "${WORKDIR}" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+    installer_dir="${OPENSPEC_SCHEMAS_SOURCE}/packages/nx-clean-architecture/installer"
+  fi
+fi
+
+if [[ ! -f "${installer_dir}/steps/setup_tty.sh" ]]; then
+  [[ -n "${WORKDIR}" ]] && rm -rf "${WORKDIR}"
+  printf 'install.sh: Could not load installer steps\n' >&2
+  exit 1
+fi
+
+# Load steps
+source "${installer_dir}/steps/setup_tty.sh"
+source "${installer_dir}/steps/install_gum.sh"
+source "${installer_dir}/steps/install_openspec_cli.sh"
+source "${installer_dir}/steps/fetch_schemas.sh"
+source "${installer_dir}/steps/select_schema.sh"
+source "${installer_dir}/steps/ensure_nx_workspace.sh"
+source "${installer_dir}/steps/init_openspec.sh"
+source "${installer_dir}/steps/install_skills.sh"
+source "${installer_dir}/steps/copy_schema.sh"
+source "${installer_dir}/steps/copy_engineer_skills.sh"
+source "${installer_dir}/steps/copy_plugin.sh"
+source "${installer_dir}/steps/set_schema_config.sh"
+source "${installer_dir}/steps/verify_install.sh"
+source "${installer_dir}/steps/commit_workspace.sh"
+
+
 NX_SCHEMA="nx-clean-architecture"
 NX_PLUGIN_VERSION="${OPENSPEC_NX_PLUGIN_VERSION:-0.0.0-beta}"
 NX_PLUGIN_REPOSITORY="${OPENSPEC_NX_PLUGIN_REPOSITORY:-redgl1tch-org/openspec}"
-WORKDIR=""
 GUM_WORKDIR=""
 SCHEMA_ROOT=""
 SELECTED_SCHEMA=""
