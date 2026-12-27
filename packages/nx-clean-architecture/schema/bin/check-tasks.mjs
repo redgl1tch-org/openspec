@@ -28,6 +28,11 @@ for (const task of tasks) {
   for (const field of ['skill', 'dependsOn', 'writes', 'exclusive', 'verify']) {
     if (task[field] == null) issues.push(`${task.id}: missing ${label(field)}`);
   }
+  if (task.generator && task.generator.trim() && !/^none$/i.test(task.generator) &&
+    (!/^pnpm nx g @nx-clean-architecture\/plugin:[a-z0-9-]+(?:\s|$)/.test(task.generator) ||
+      !/(^|\s)--no-interactive(?:\s|$)/.test(task.generator))) {
+    issues.push(`${task.id}: Generator must be none or a pnpm nx g @nx-clean-architecture/plugin:<generator> command with --no-interactive`);
+  }
   if (task.skill && !allowedSkills.has(task.skill)) {
     issues.push(`${task.id}: unknown Skill ${task.skill}`);
   }
@@ -97,7 +102,7 @@ function fail(message) {
 }
 
 function label(field) {
-  return { skill: 'Skill', dependsOn: 'Depends on', writes: 'Writes', exclusive: 'Exclusive', verify: 'Verify' }[field];
+  return { generator: 'Generator', skill: 'Skill', dependsOn: 'Depends on', writes: 'Writes', exclusive: 'Exclusive', verify: 'Verify' }[field];
 }
 
 function parseTasks(text) {
@@ -135,6 +140,7 @@ function parseTasks(text) {
         current = {
           id: `TASK-MISSING-${tasks.length + 1}`,
           wave,
+          generator: null,
           skill: null,
           dependsOn: null,
           writes: null,
@@ -148,6 +154,7 @@ function parseTasks(text) {
       current = {
         id: idMatch[1],
         wave,
+        generator: null,
         skill: null,
         dependsOn: null,
         writes: null,
@@ -161,9 +168,10 @@ function parseTasks(text) {
       flush();
       continue;
     }
-    const meta = line.match(/^\s*(Skill|Depends on|Writes|Exclusive|Verify):\s*(.*)$/);
+    const meta = line.match(/^\s*(Generator|Skill|Depends on|Writes|Exclusive|Verify):\s*(.*)$/);
     if (!meta) continue;
     const raw = meta[2].trim();
+    if (meta[1] === 'Generator') current.generator = raw || null;
     if (meta[1] === 'Skill') current.skill = raw;
     if (meta[1] === 'Depends on') current.dependsOn = splitIds(raw);
     if (meta[1] === 'Writes') current.writes = splitPaths(raw);
