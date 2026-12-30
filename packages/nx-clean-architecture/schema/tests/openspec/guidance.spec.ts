@@ -208,7 +208,7 @@ test('rendered prompts route to skills and shared schema guidance', () => {
   assert.match(backendSkill, /plugin commands from the scaffold catalog/);
   assert.match(backendSkill, /references\/architecture\.md/);
   assert.match(microservices, /All commands run as `pnpm nx g @nx-clean-architecture\/plugin:<generator>/);
-  assert.match(backendSkill, /tools\/nx-clean-architecture\/package.json/);
+  assert.match(backendSkill, /node_modules\/@nx-clean-architecture\/plugin\/package\.json/);
   assert.doesNotMatch(backendSkill, /pnpm nx g @nx\/nest:resource/);
   assert.match(microservices, /NestJS 12/);
   assert.match(microservices, /MikroORM 7/);
@@ -332,7 +332,7 @@ test('rendered prompts route to skills and shared schema guidance', () => {
   assert.match(frontendSkill, /plugin commands from the scaffold catalog/);
   assert.match(frontendSkill, /references\/architecture\.md/);
   assert.match(frontend, /All commands run as `pnpm nx g @nx-clean-architecture\/plugin:<generator>/);
-  assert.match(frontendSkill, /tools\/nx-clean-architecture\/package.json/);
+  assert.match(frontendSkill, /node_modules\/@nx-clean-architecture\/plugin\/package\.json/);
   assert.doesNotMatch(frontendSkill, /pnpm nx g @nx\/angular:component/);
   assert.match(frontend, /Angular 22/);
   assert.match(frontendUi, /Signal Forms/);

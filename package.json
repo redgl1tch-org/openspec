@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "nx run-many -t test -p @nx-clean-architecture/schema @nx-clean-architecture/installer @nx-clean-architecture/plugin"
+    "test": "nx run-many -t test -p @nx-clean-architecture/schema @nx-clean-architecture/installer @nx-clean-architecture/plugin @nx-clean-architecture/e2e",
+    "e2e:nexus": "tsx packages/nx-clean-architecture/e2e/src/run.ts"
   },
   "devDependencies": {
     "@nx/angular": "24.1.1",

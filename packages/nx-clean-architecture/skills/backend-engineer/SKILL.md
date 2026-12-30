@@ -12,7 +12,7 @@ Consult this skill during planning and apply when the work owns a NestJS service
 - Keep each service independently deployable. Feature code lives under `modules/<module>/`.
 - Inspect `@nestjs/core`. If the workspace is below NestJS 12, pause NestJS service work and require an upgrade to NestJS 12. Do not apply a compatibility subset.
 - Create Nest feature artifacts only with `pnpm nx g @nx-clean-architecture/plugin:<generator> --no-interactive`.
-- If `tools/nx-clean-architecture/package.json` is missing, report that path and pause. Do not call `@nestjs/schematics`, `@nx/nest:resource` or other official Nest artifact generators for these types.
+- If `node_modules/@nx-clean-architecture/plugin/package.json` is missing, report that path and pause. Do not call `@nestjs/schematics`, `@nx/nest:resource` or other official Nest artifact generators for these types.
 - Use the plugin commands from the scaffold catalog in [references/architecture.md](references/architecture.md) with `--service=<service>` and `--no-interactive`. Do not call official Nest artifact generators for these types.
 - Inspect `@mikro-orm/core` when the service uses MikroORM. If it is below MikroORM 7, pause and require the upgrade.
 - If the service uses TypeORM, Prisma or another ORM, pause unless that service already uses it. New services use MikroORM 7.
