@@ -1,10 +1,10 @@
 # Implementation Approval
 
 ## Decision
-<!-- Write approved only after a human explicitly approves design.md, verification.md and tasks.md. -->
+<!-- approved only after a human explicitly approves design.md, verification.md and tasks.md -->
 
 ## Approved by
-<!-- GitHub login of the human approver. Never the agent. Do not invent this value. -->
+<!-- Human GitHub login; never the agent. Never invent. -->
 
 ## Plan
 <!-- Short summary of the approved design, verification plan and tasks. -->
@@ -13,4 +13,4 @@
 <!-- YYYY-MM-DD -->
 
 ## Renewal
-<!-- Leave empty unless the plan changed and a human renewed approval. -->
+<!-- Empty unless the plan changed and a human renewed approval. -->

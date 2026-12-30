@@ -1,25 +1,22 @@
 # Proposal
 
 ## Change Type
-<!-- bootstrap, feature, bugfix or refactor. -->
+<!-- bootstrap | feature | bugfix | refactor -->
 
 ## Why
-<!-- Observed problem and why it matters now. -->
 
 ## What Changes
 <!-- Observable additions, changes or removals. Mark incompatibilities BREAKING. -->
 
 ## Goals
-<!-- Measurable outcomes for this single objective. -->
 
 ## Non-Goals
-<!-- Bound the work explicitly. -->
 
 ## Capabilities
-<!-- If there is no behavioral delta, explain why and set skip_specs: true in .openspec.yaml. -->
+<!-- When no specification-level behavior changes, explain why and set skip_specs: true in .openspec.yaml. -->
 
 ### New Capabilities
-<!-- Durable system behavior. kebab-case path segments. Each creates specs/<capability-path>/spec.md. -->
+<!-- Durable system behavior; kebab-case path segments. -->
 
 ### Modified Capabilities
 <!-- Exact paths under openspec/specs/ for changed requirements only. -->
@@ -31,4 +28,3 @@
 <!-- NFR-001: measurable constraint or compatibility obligation. -->
 
 ## Open Questions
-<!-- Unresolved decisions and their consequences. -->

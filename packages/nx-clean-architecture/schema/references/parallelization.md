@@ -10,7 +10,7 @@ OpenSpec artifact `requires` only gates planning files. `apply.tracks` only read
 - `parallel`: several independent packages with disjoint writes and stable contracts.
 - `hybrid`: serial contract and scaffold gates, then independent implementation waves, then serial integration. Default for cross-project work.
 
-Do not split a behavior only to raise the worker count. RED, GREEN and REFACTOR for one behavior stay serial.
+Do not split a behavior only to raise the worker count. RED, GREEN and REFACTOR for one behavior stay serial. Setup or scaffolding may precede RED only when RED cannot run without it.
 
 ## Task record
 
@@ -25,13 +25,14 @@ Keep one Markdown checkbox per task. OpenSpec wraps the indented lines under tha
   Verify: pnpm nx test customers-service
 ```
 
-- `TASK-NNN` IDs are unique and stable.
-- `Generator` is optional. When present, it is the exact `pnpm nx g @nx-clean-architecture/plugin:<generator> ... --no-interactive` command, or `none`. Give each scaffold command one task owner; include generated and auto-wired paths in `Writes`, and shared configuration in `Exclusive`. Do not rerun aggregate generators from consumer tasks.
+- `TASK-NNN` IDs are unique and stable. State the requirement or technical justification and a completion check in the checkbox line.
+- `Generator` is optional. When present, it is the exact `pnpm nx g @nx-clean-architecture/plugin:<generator> ... --no-interactive` command with positional names and selected optional arguments, or `none`. Give each scaffold command one task owner; include generated and auto-wired paths in `Writes`, and shared configuration in `Exclusive`. Put scaffolding before tasks that consume it; scaffolding is not behavior implementation or test evidence. Do not rerun aggregate generators from consumer tasks.
 - `Skill` is exactly one of `frontend-engineer`, `backend-engineer`, `workspace-engineer` or `art-director`.
 - `Depends on` lists real prerequisites, or `none`.
 - `Writes` lists paths this task may modify.
 - `Exclusive` lists shared resources that cannot be used concurrently, or `none`.
 - `Verify` names the command or verification ID.
+- Use `none` for empty task fields.
 
 ## Waves and conflicts
 

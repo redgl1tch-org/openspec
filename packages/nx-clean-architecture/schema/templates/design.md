@@ -1,46 +1,43 @@
 # Design
 
 ## Context
-<!-- Existing behavior, implementation patterns, consulted skills and selected shared schema references. Always write this section. -->
+<!-- Always write. Existing behavior, patterns, consulted skills and selected shared schema references. -->
 
 ## Architecture
-<!-- Boundaries, allowed dependencies and composition roots. Always write this section. -->
+<!-- Always write. Boundaries, allowed dependencies and composition roots. -->
 
 ## Affected Components
-<!-- Each impacted project, its layers, and edit vs verification-only obligations. Always write this section. -->
+<!-- Always write. Each impacted project, layers, and edit vs verification-only obligations. -->
 
 ## Domain Model
-<!-- Entities, value objects, invariants and repository contracts. Omit when it does not apply. -->
 
 ## Use Cases
-<!-- Commands and queries with typed inputs, outputs and business errors. Omit when it does not apply. -->
 
 ## Data Flow
-<!-- One action through its boundaries to the observable result. Omit when it does not apply. -->
 
 ## API Design
-<!-- Endpoints, DTOs, event payloads, versions, broker, compatibility and generated clients. Omit when it does not apply. -->
+<!-- Endpoints, DTOs, event payloads, versions, broker, compatibility and generated clients. -->
 
 ## Persistence Design
-<!-- Entities, mappers, transaction limits and rollback behavior. Omit when it does not apply. -->
+<!-- Entities, mappers, transaction limits and rollback behavior. -->
 
 ## Design System
-<!-- Angular UI only: design-system library, primitive ui catalog, and product UI location. Omit when it does not apply. -->
+<!-- Angular UI only: design-system library, primitive ui catalog and product UI location. -->
 
 ## Documentation
-<!-- Whether docs/ is reused or created, and which docs/content/ pages change or stay unchanged. Omit only when docs/ already exists and this change cannot affect documentation. -->
+<!-- Whether docs/ is reused or created and which docs/content/ pages change or stay unchanged. -->
 
 ## State Management
-<!-- Facade actions, read-only state and presentation responsibilities. Omit when it does not apply. -->
+<!-- Facade actions, read-only state and presentation responsibilities. -->
 
 ## Error Handling
-<!-- Expected failures vs unexpected exceptions. Omit when it does not apply. -->
+<!-- Expected failures vs unexpected exceptions. -->
 
 ## Decisions
-<!-- ADR-001: decision, rationale, rejected alternatives and consequences. Always write this section. -->
+<!-- Always write. ADR-001: decision, rationale, rejected alternatives and consequences. -->
 
 ## Risks and Trade-offs
-<!-- Mitigations and any architecture deviation. Always write this section. -->
+<!-- Always write. Mitigations and any architecture deviation. -->
 
 ## Migration Strategy
-<!-- Order, compatibility and recovery. Omit when it does not apply. -->
+<!-- Order, compatibility and recovery. -->
