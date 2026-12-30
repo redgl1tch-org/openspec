@@ -1,13 +1,12 @@
 import { spawn } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
-import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 import { normalizeApprovedArtifact } from './lib/approval.ts';
-import { copyFixtureDirectory } from './lib/fixture.ts';
+import { copyFixtureDirectory, digest, snapshotFixtureFiles } from './lib/fixture.ts';
 import { buildReport, parseTaskJournal, parseTasks, type TaskJournalEntry } from './lib/report.ts';
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
@@ -450,22 +449,6 @@ async function assertApprovalIntegrity(
   }
 }
 
-async function snapshotFixtureFiles(changeDirectory: string): Promise<Record<string, string>> {
-  const digests: Record<string, string> = {};
-  const visit = async (directory: string, prefix: string): Promise<void> => {
-    for (const entry of await readdir(directory, { withFileTypes: true })) {
-      const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
-      if (entry.isDirectory()) {
-        await visit(join(directory, entry.name), relativePath);
-      } else if (entry.isFile() && !['tasks.md', 'verification.md', 'implementation-approval.md'].includes(relativePath)) {
-        digests[relativePath] = digest(await readFile(join(directory, relativePath), 'utf8'));
-      }
-    }
-  };
-  await visit(changeDirectory, '');
-  return digests;
-}
-
 async function assertFixtureIntegrity(changeDirectory: string, expected: Record<string, string>): Promise<void> {
   const actual = await snapshotFixtureFiles(changeDirectory);
   const expectedPaths = Object.keys(expected).sort();
@@ -482,10 +465,6 @@ async function assertFixtureIntegrity(changeDirectory: string, expected: Record<
 
 function approvalArtifactDigest(filename: string, content: string): string {
   return digest(normalizeApprovedArtifact(filename, content));
-}
-
-function digest(content: string): string {
-  return createHash('sha256').update(content).digest('hex');
 }
 
 async function assertFileExists(path: string, message: string): Promise<void> {

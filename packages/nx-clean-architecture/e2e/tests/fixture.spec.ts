@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { copyFixtureDirectory } from '../src/lib/fixture.ts';
+import { copyFixtureDirectory, snapshotFixtureFiles } from '../src/lib/fixture.ts';
 
 const fixturePath = fileURLToPath(new URL('../fixtures/nexus-project-management/', import.meta.url));
 let temporaryRoot: string | undefined;
@@ -28,5 +28,17 @@ describe('copyFixtureDirectory', () => {
 
     await writeFile(join(destination, 'tasks.md'), 'changed in isolated workspace');
     expect(await readFile(join(fixturePath, 'tasks.md'), 'utf8')).not.toBe('changed in isolated workspace');
+  });
+
+  it('snapshots nested artifacts at their workspace-relative paths', async () => {
+    temporaryRoot = await mkdtemp(join(tmpdir(), 'nexus-fixture-test-'));
+    const destination = join(temporaryRoot, 'change');
+    await copyFixtureDirectory(fixturePath, destination);
+
+    const snapshot = await snapshotFixtureFiles(destination);
+
+    expect(snapshot['specs/nexus-audit/spec.md']).toBeTypeOf('string');
+    expect(snapshot['tasks.md']).toBeUndefined();
+    expect(snapshot['verification.md']).toBeUndefined();
   });
 });
