@@ -45,10 +45,11 @@ describe('parseTaskJournal', () => {
 });
 
 describe('buildReport', () => {
-  it('reports incomplete tasks with a next-step recommendation', () => {
+  it('reports stored artifact preparation and incomplete tasks with a next-step recommendation', () => {
     const report = buildReport({
       runId: 'run-1',
       workspacePath: '/tmp/nexus',
+      artifactPreparationExitCode: 0,
       applyExitCode: 1,
       tasksMarkdown: '- [ ] [TASK-009] Add task dependencies',
       journal: [{
@@ -59,6 +60,7 @@ describe('buildReport', () => {
       }],
     });
 
+    expect(report).toContain('Stored artifact preparation exit code: 0');
     expect(report).toContain('Tasks complete: 0/1');
     expect(report).toContain('TASK-009: Add task dependencies');
     expect(report).toContain('The migration check failed.');

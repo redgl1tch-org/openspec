@@ -1,18 +1,38 @@
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
-import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
+import { normalizeApprovedArtifact } from './lib/approval.ts';
+import { copyFixtureDirectory } from './lib/fixture.ts';
 import { buildReport, parseTaskJournal, parseTasks, type TaskJournalEntry } from './lib/report.ts';
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
 const repositoryRoot = fileURLToPath(new URL('../../../../', import.meta.url));
 const changeId = 'nexus-project-management';
 const productPath = join(packageRoot, 'fixtures/nexus-product.md');
+const changeFixturePath = join(packageRoot, 'fixtures', changeId);
 const installerPath = join(repositoryRoot, 'packages/nx-clean-architecture/installer/install.sh');
+const requiredFixtureFiles = [
+  '.openspec.yaml',
+  'proposal.md',
+  'impact.md',
+  'scope-approval.md',
+  'design.md',
+  'verification.md',
+  'tasks.md',
+  'specs/nexus-authentication/spec.md',
+  'specs/nexus-projects/spec.md',
+  'specs/nexus-tasks/spec.md',
+  'specs/nexus-teams/spec.md',
+  'specs/nexus-overview/spec.md',
+  'specs/nexus-calendar/spec.md',
+  'specs/nexus-notifications/spec.md',
+  'specs/nexus-audit/spec.md',
+];
 const timeoutMs = parsePositiveInteger(process.env.NEXUS_E2E_TIMEOUT_MS, 3 * 60 * 60 * 1000);
 const model = process.env.NEXUS_E2E_MODEL;
 
@@ -43,12 +63,11 @@ async function main(): Promise<void> {
   const workspace = join(installerCwd, 'nexus');
   const logs = {
     installer: join(artifactsRoot, 'installer.log'),
-    planning: join(artifactsRoot, 'planning.log'),
-    continuation: join(artifactsRoot, 'continuation.log'),
+    newChange: join(artifactsRoot, 'openspec-new-change.log'),
+    fixtureCopy: join(artifactsRoot, 'fixture-copy.log'),
     apply: join(artifactsRoot, 'apply.log'),
   };
-  let planningExitCode: number | undefined;
-  let artifactGenerationExitCode: number | undefined;
+  let artifactPreparationExitCode: number | undefined;
   let applyExitCode: number | undefined;
   let tasksMarkdown = '';
   let journal: TaskJournalEntry[] = [];
@@ -87,10 +106,6 @@ async function main(): Promise<void> {
       join(workspace, '.agents/skills/openspec-apply-change/SKILL.md'),
       'OpenSpec installer did not install openspec-apply-change. Check skills.sh access and installer.log.',
     );
-    await assertFileExists(
-      join(workspace, '.agents/skills/openspec-propose/SKILL.md'),
-      'OpenSpec installer did not install openspec-propose. Check skills.sh access and installer.log.',
-    );
 
     const product = await readFile(productPath, 'utf8');
     await mkdir(join(workspace, '.e2e'), { recursive: true });
@@ -98,62 +113,36 @@ async function main(): Promise<void> {
     await writeFile(join(workspace, '.e2e/task-journal.json'), '[]\n');
     await appendGitignore(workspace, '.e2e/');
 
-    console.log('Generating the OpenSpec proposal and impact; no approval will be written by the agent.');
-    const planning = await runOpenCode(
+    console.log('Creating the OpenSpec change and copying its committed artifacts...');
+    const newChange = await runCommand(
+      'openspec',
+      ['new', 'change', changeId, '--schema', 'nx-clean-architecture', '--json'],
       workspace,
-      [
-        '@openspec-propose',
-        `Create the OpenSpec change "${changeId}" in this workspace using the configured nx-clean-architecture schema.`,
-        'Use .e2e/product.md as the complete product definition. Write the OpenSpec artifacts in English.',
-        'Follow the schema instructions exactly. Create proposal.md and impact.md, then stop before scope-approval.md.',
-        'Do not write any approval file and do not implement code. If an observable product requirement is materially ambiguous, write .e2e/BLOCKER.md with the focused questions and stop; do not invent user answers.',
-      ].join('\n'),
-      logs.planning,
+      process.env,
+      logs.newChange,
     );
-    planningExitCode = planning.code;
-    if (planning.code !== 0) {
-      throw new Error(`OpenSpec planning exited with code ${planning.code}; inspect ${logs.planning}.`);
-    }
-    await assertNoPlanningBlocker(workspace);
-    await assertFileExists(join(workspace, `openspec/changes/${changeId}/proposal.md`), 'Proposal artifact was not created.');
-    await assertFileExists(join(workspace, `openspec/changes/${changeId}/impact.md`), 'Impact artifact was not created.');
-    await assertNoAgentApproval(workspace, changeId, 'scope-approval.md');
-    const scopeApproval = await showAndApprove(
-      'scope',
-      workspace,
-      ['proposal.md', 'impact.md'],
-      'I explicitly approve this scope. Type APPROVE to record the approval and continue.',
-      'scope-approval.md',
-      'Scope',
-      'Proposal and impact for the NEXUS project-management platform.',
-      artifactsRoot,
-    );
+    assertCommandSucceeded(newChange, 'OpenSpec change creation', logs.newChange);
 
-    console.log('Generating the remaining design, specification, verification, and task artifacts.');
-    const continuation = await runOpenCode(
-      workspace,
-      [
-        `Continue the existing OpenSpec change "${changeId}" in the configured nx-clean-architecture schema.`,
-        'Follow openspec status and the dynamic `openspec instructions <artifact> --change` instructions for every ready artifact.',
-        'Create every artifact required before apply, including capability delta specs when the proposal requires them, design.md, verification.md, and tasks.md.',
-        'Follow all schema references and validate tasks.md with the installed check-tasks.mjs.',
-        'Stop before implementation-approval.md. Do not write any approval file and do not implement code.',
-        'If a material ambiguity blocks planning, write .e2e/BLOCKER.md and stop instead of guessing.',
-      ].join('\n'),
-      logs.continuation,
-    );
-    artifactGenerationExitCode = continuation.code;
-    if (continuation.code !== 0) {
-      throw new Error(`OpenSpec artifact generation failed with exit code ${continuation.code}; inspect ${logs.continuation}.`);
+    const changeDirectory = join(workspace, `openspec/changes/${changeId}`);
+    const copiedFiles = await copyFixtureDirectory(changeFixturePath, changeDirectory);
+    await writeFile(logs.fixtureCopy, `${copiedFiles.join('\n')}\n`);
+    for (const file of requiredFixtureFiles) {
+      await assertFileExists(join(changeDirectory, file), `Committed OpenSpec fixture is missing ${file}.`);
     }
-    await assertNoPlanningBlocker(workspace);
-    await assertFileExists(join(workspace, `openspec/changes/${changeId}/design.md`), 'Design artifact was not created.');
-    await assertFileExists(join(workspace, `openspec/changes/${changeId}/verification.md`), 'Verification artifact was not created.');
     const tasksPath = join(workspace, `openspec/changes/${changeId}/tasks.md`);
-    await assertFileExists(tasksPath, 'Tasks artifact was not created.');
     tasksMarkdown = await readFile(tasksPath, 'utf8');
     await assertNoAgentApproval(workspace, changeId, 'implementation-approval.md');
+    const scopeApproval = await loadCommittedApproval(workspace, changeId, 'scope-approval.md', [
+      'proposal.md',
+      'impact.md',
+    ]);
+    const fixtureDigests = await snapshotFixtureFiles(changeDirectory);
+    await validateArtifactFixture(workspace, changeId, artifactsRoot);
+    artifactPreparationExitCode = 0;
+    console.log(`Using committed scope approval from ${scopeApproval.approver}.`);
     await assertApprovalIntegrity(workspace, changeId, [scopeApproval]);
+
+    console.log('Displaying the committed implementation plan for explicit human approval.');
     const implementationApproval = await showAndApprove(
       'implementation plan',
       workspace,
@@ -165,7 +154,7 @@ async function main(): Promise<void> {
       artifactsRoot,
     );
 
-    await assertApprovalIntegrity(workspace, changeId, [scopeApproval, implementationApproval], false);
+    await assertApprovalIntegrity(workspace, changeId, [scopeApproval, implementationApproval]);
     await validateReadyChange(workspace, changeId, artifactsRoot);
 
     console.log('Running the installed openspec-apply-change skill for every task.');
@@ -182,14 +171,14 @@ async function main(): Promise<void> {
     );
     applyExitCode = apply.code;
     await assertApprovalIntegrity(workspace, changeId, [scopeApproval, implementationApproval]);
+    await assertFixtureIntegrity(changeDirectory, fixtureDigests);
 
     tasksMarkdown = await readFile(tasksPath, 'utf8');
     journal = parseTaskJournal(await readJson(join(workspace, '.e2e/task-journal.json')));
     const report = buildReport({
       runId,
       workspacePath: workspace,
-      planningExitCode,
-      artifactGenerationExitCode,
+      artifactPreparationExitCode,
       applyExitCode,
       tasksMarkdown,
       journal,
@@ -210,7 +199,7 @@ async function main(): Promise<void> {
     try {
       tasksMarkdown ||= await readFile(join(workspace, `openspec/changes/${changeId}/tasks.md`), 'utf8');
     } catch {
-      // Planning may have stopped before tasks.md exists.
+      // Fixture preparation may have stopped before tasks.md was copied.
     }
     try {
       journal = parseTaskJournal(await readJson(join(workspace, '.e2e/task-journal.json')));
@@ -222,8 +211,7 @@ async function main(): Promise<void> {
       buildReport({
         runId,
         workspacePath: workspace,
-        planningExitCode,
-        artifactGenerationExitCode,
+        artifactPreparationExitCode,
         applyExitCode,
         tasksMarkdown,
         journal,
@@ -302,7 +290,7 @@ async function showAndApprove(
   for (const name of artifactNames) {
     console.log(`\n### ${name}\n`);
     const content = await readFile(join(changeDirectory, name), 'utf8');
-    artifactDigests[name] = digest(content);
+    artifactDigests[name] = approvalArtifactDigest(name, content);
     console.log(content);
   }
   const readline = createInterface({ input: stdin, output: stdout });
@@ -355,6 +343,55 @@ async function getGitHubLogin(cwd: string, artifactsRoot: string): Promise<strin
   return login;
 }
 
+async function loadCommittedApproval(
+  workspace: string,
+  change: string,
+  approvalFilename: string,
+  artifactNames: string[],
+): Promise<HumanApproval> {
+  const changeDirectory = join(workspace, `openspec/changes/${change}`);
+  const approvalText = await readFile(join(changeDirectory, approvalFilename), 'utf8');
+  if (!/^## Decision\r?\napproved\r?$/m.test(approvalText)) {
+    throw new Error(`${approvalFilename} must record an approved human decision.`);
+  }
+  const approver = approvalText.match(/^## Approved by\n([^\r\n]+)$/m)?.[1]?.trim();
+  if (!approver || /^(agent|assistant|cursor|auto|bot)\b/i.test(approver)) {
+    throw new Error(`${approvalFilename} must name a human approver.`);
+  }
+  const artifactDigests: Record<string, string> = {};
+  for (const filename of artifactNames) {
+    artifactDigests[filename] = approvalArtifactDigest(filename, await readFile(join(changeDirectory, filename), 'utf8'));
+  }
+  return {
+    approver,
+    artifactDigests,
+    approvalDigest: digest(approvalText),
+    approvalFilename,
+  };
+}
+
+async function validateArtifactFixture(workspace: string, change: string, artifactsRoot: string): Promise<void> {
+  const validateLog = join(artifactsRoot, 'fixture-validation.log');
+  const validation = await runCommand(
+    'openspec',
+    ['validate', change, '--strict'],
+    workspace,
+    process.env,
+    validateLog,
+  );
+  assertCommandSucceeded(validation, 'OpenSpec fixture validation', validateLog);
+
+  const taskCheckLog = join(artifactsRoot, 'task-check.log');
+  const taskCheck = await runCommand(
+    'node',
+    [join(workspace, 'openspec/schemas/nx-clean-architecture/bin/check-tasks.mjs'), '--change', change],
+    workspace,
+    process.env,
+    taskCheckLog,
+  );
+  assertCommandSucceeded(taskCheck, 'Schema task check', taskCheckLog);
+}
+
 async function validateReadyChange(workspace: string, change: string, artifactsRoot: string): Promise<void> {
   const schemaBin = join(workspace, 'openspec/schemas/nx-clean-architecture/bin');
   const changeCheckLog = join(artifactsRoot, 'change-check.log');
@@ -378,16 +415,6 @@ async function validateReadyChange(workspace: string, change: string, artifactsR
   assertCommandSucceeded(taskCheck, 'Schema task check', taskCheckLog);
 }
 
-async function assertNoPlanningBlocker(workspace: string): Promise<void> {
-  try {
-    const blocker = await readFile(join(workspace, '.e2e/BLOCKER.md'), 'utf8');
-    throw new Error(`Planning stopped on an unresolved product question:\n${blocker}`);
-  } catch (error) {
-    if (error instanceof Error && error.message.startsWith('Planning stopped')) throw error;
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-  }
-}
-
 async function assertNoAgentApproval(workspace: string, change: string, filename: string): Promise<void> {
   try {
     await access(join(workspace, `openspec/changes/${change}/${filename}`));
@@ -395,23 +422,20 @@ async function assertNoAgentApproval(workspace: string, change: string, filename
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return;
     throw error;
   }
-  throw new Error(`The planning agent wrote ${filename}; refusing to treat an agent-authored approval as human consent.`);
+  throw new Error(`The committed fixture already contains ${filename}; a human must approve this plan in the current run.`);
 }
 
 async function assertApprovalIntegrity(
   workspace: string,
   change: string,
   approvals: HumanApproval[],
-  verifyArtifacts = true,
 ): Promise<void> {
   const changeDirectory = join(workspace, `openspec/changes/${change}`);
   for (const approval of approvals) {
-    if (verifyArtifacts) {
-      for (const [filename, expectedDigest] of Object.entries(approval.artifactDigests)) {
-        const currentDigest = digest(await readFile(join(changeDirectory, filename), 'utf8'));
-        if (currentDigest !== expectedDigest) {
-          throw new Error(`${filename} changed after human approval; the approval must be renewed.`);
-        }
+    for (const [filename, expectedDigest] of Object.entries(approval.artifactDigests)) {
+      const currentDigest = approvalArtifactDigest(filename, await readFile(join(changeDirectory, filename), 'utf8'));
+      if (currentDigest !== expectedDigest) {
+        throw new Error(`${filename} changed after human approval; the approval must be renewed.`);
       }
     }
 
@@ -424,6 +448,40 @@ async function assertApprovalIntegrity(
       throw new Error(`${approval.approvalFilename} approver changed after human approval.`);
     }
   }
+}
+
+async function snapshotFixtureFiles(changeDirectory: string): Promise<Record<string, string>> {
+  const digests: Record<string, string> = {};
+  const visit = async (directory: string, prefix: string): Promise<void> => {
+    for (const entry of await readdir(directory, { withFileTypes: true })) {
+      const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
+      if (entry.isDirectory()) {
+        await visit(join(directory, entry.name), relativePath);
+      } else if (entry.isFile() && !['tasks.md', 'verification.md', 'implementation-approval.md'].includes(relativePath)) {
+        digests[relativePath] = digest(await readFile(join(directory, relativePath), 'utf8'));
+      }
+    }
+  };
+  await visit(changeDirectory, '');
+  return digests;
+}
+
+async function assertFixtureIntegrity(changeDirectory: string, expected: Record<string, string>): Promise<void> {
+  const actual = await snapshotFixtureFiles(changeDirectory);
+  const expectedPaths = Object.keys(expected).sort();
+  const actualPaths = Object.keys(actual).sort();
+  if (expectedPaths.join('\n') !== actualPaths.join('\n')) {
+    throw new Error('Committed OpenSpec fixture files changed during apply.');
+  }
+  for (const path of expectedPaths) {
+    if (actual[path] !== expected[path]) {
+      throw new Error(`${path} changed during apply; committed OpenSpec scope/spec/design artifacts are immutable.`);
+    }
+  }
+}
+
+function approvalArtifactDigest(filename: string, content: string): string {
+  return digest(normalizeApprovedArtifact(filename, content));
 }
 
 function digest(content: string): string {
@@ -476,9 +534,9 @@ function printHelp(): void {
     '  NEXUS_E2E_MODEL=provider/model    OpenCode model override',
     '  NEXUS_E2E_TIMEOUT_MS=10800000     Per-command timeout (default: 3 hours)',
     '',
-    'The run creates a fresh nexus workspace under e2e/.artifacts, requests two',
-    'explicit human approvals, invokes openspec-apply-change with --auto, and preserves REPORT.md.',
-    'OpenCode is not OS-sandboxed; use a trusted model and review both approval checkpoints.',
+    'The run creates a fresh nexus workspace under e2e/.artifacts, copies the committed change fixture,',
+    'requests implementation approval, invokes openspec-apply-change with --auto, and preserves REPORT.md.',
+    'OpenCode is not OS-sandboxed; use a trusted model and review the plan before approval.',
   ].join('\n'));
 }
 

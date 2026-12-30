@@ -18,8 +18,7 @@ export interface TaskJournalEntry {
 export interface ReportInput {
   runId: string;
   workspacePath: string;
-  planningExitCode?: number;
-  artifactGenerationExitCode?: number;
+  artifactPreparationExitCode?: number;
   applyExitCode?: number;
   tasksMarkdown?: string;
   journal?: TaskJournalEntry[];
@@ -94,8 +93,7 @@ export function buildReport(input: ReportInput): string {
     '',
     `- Run: \`${input.runId}\``,
     `- Workspace: \`${input.workspacePath}\``,
-    `- Planning agent exit code: ${formatExitCode(input.planningExitCode)}`,
-    `- Remaining artifact generation exit code: ${formatExitCode(input.artifactGenerationExitCode)}`,
+    `- Stored artifact preparation exit code: ${formatExitCode(input.artifactPreparationExitCode)}`,
     `- Apply agent exit code: ${formatExitCode(input.applyExitCode)}`,
     `- Tasks complete: ${completed}/${tasks.length}`,
     `- Overall result: **${passed ? 'PASSED' : 'INCOMPLETE'}**`,
@@ -136,14 +134,16 @@ export function buildReport(input: ReportInput): string {
   }
 
   if (tasks.length === 0) {
-    lines.push('| — | BLOCKED | No tracked TASK-NNN entries were found in tasks.md. | Ensure the planning stage creates a schema-valid tasks.md before approval. |');
+    lines.push('| — | BLOCKED | No tracked TASK-NNN entries were found in tasks.md. | Ensure the committed fixture contains a schema-valid tasks.md before approval. |');
   }
 
   lines.push(
     '',
     '## Evidence',
     '',
-    '- `planning.log`: OpenSpec planning session output.',
+    '- `fixture-copy.log`: committed OpenSpec artifact fixture copied into the isolated workspace.',
+    '- `fixture-validation.log` and `task-check.log`: committed change validation evidence.',
+    '- `openspec-new-change.log`: OpenSpec change scaffolding output.',
     '- `apply.log`: openspec-apply-change session output.',
     '- `.e2e/task-journal.json`: per-task diagnostics returned by the apply agent.',
     '- `openspec/changes/nexus-project-management/verification.md`: implementation verification evidence.',
