@@ -366,7 +366,7 @@ test('rendered prompts route to skills and shared schema guidance', () => {
   assert.match(artTesting, /Storybook/);
   assert.match(microservices, /forRootAsync/);
   const schemaYaml = readFileSync(join(root, schema, 'schema.yaml'), 'utf8');
-  assert.match(schemaYaml, /^version: 26$/m);
+  assert.match(schemaYaml, /^version: 27$/m);
   assert.match(packages, /ng-openapi/);
   assert.match(packages, /mergeExternals/);
   const typescript = readFileSync(join(root, schema, 'references/conventions/typescript.md'), 'utf8');
@@ -392,7 +392,6 @@ test('rendered prompts route to skills and shared schema guidance', () => {
   assert.match(apply.instruction, /does not dispatch workers/);
   assert.match(apply.instruction, /references\/parallelization\.md/);
   assert.match(apply.instruction, /references\/conventions\/git\.md/);
-  assert.match(apply.instruction, /one Git commit for that task/);
   assert.match(apply.instruction, /Conventional Commits/);
   assert.match(apply.instruction, /Do not squash a wave into one commit/);
   assert.match(apply.operationGuidance.join('\n'), /one Git commit for that task/);

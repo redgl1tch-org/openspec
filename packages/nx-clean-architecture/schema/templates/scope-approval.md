@@ -1,10 +1,10 @@
 # Scope Approval
 
 ## Decision
-<!-- Write approved only after a human explicitly approves proposal.md and impact.md. -->
+<!-- approved only after a human explicitly approves proposal.md and impact.md -->
 
 ## Approved by
-<!-- GitHub login of the human approver. Never the agent. Do not invent this value. -->
+<!-- Human GitHub login; never the agent. Never invent. -->
 
 ## Scope
 <!-- Short summary of the approved proposal and impact. -->
@@ -13,4 +13,4 @@
 <!-- YYYY-MM-DD -->
 
 ## Renewal
-<!-- Leave empty unless scope changed and a human renewed approval. -->
+<!-- Empty unless scope changed and a human renewed approval. -->

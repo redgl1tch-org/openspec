@@ -41,7 +41,7 @@ test('nx-clean-architecture installs into an existing Nx workspace and keeps oth
   assert.match(config, /^schema: nx-clean-architecture$/m);
   assert.match(config, /keep-me/);
   assert.match(config, /nx-clean-architecture stack/);
-  assert.match(config, /^rules:$/m);
+  assert.match(config, /^rules: \{\}$/m);
   assert.match(config, /^operations:$/m);
   assert.match(config, /^lifecycle:$/m);
   assert.equal(existsSync(join(root, 'openspec/specs/.gitkeep')), true);
