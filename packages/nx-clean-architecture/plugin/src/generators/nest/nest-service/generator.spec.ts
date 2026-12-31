@@ -31,8 +31,9 @@ test('applyNestServiceRepairs writes MikroORM, OpenAPI and Swagger wiring', () =
   assert.equal(pkg.dependencies['@nestjs/config'], '^4.0.0');
   assert.equal(pkg.dependencies['nestjs-pino'], '^4.0.0');
   assert.equal(pkg.dependencies['helmet'], '^8.0.0');
-  assert.equal(pkg.dependencies['joi'], '^17.0.0');
+  assert.equal(pkg.dependencies['zod'], '^4.0.0');
   assert.equal(pkg.dependencies['reflect-metadata'], '^0.2.0');
+  assert.equal(pkg.devDependencies['pino-pretty'], '^13.0.0');
   assert.equal(pkg.devDependencies['@nestjs/testing'], '^11.0.0');
   assert.equal(pkg.devDependencies.supertest, '^7.0.0');
   assert.equal(pkg.devDependencies['@types/supertest'], '^6.0.0');

@@ -3,24 +3,24 @@ import { HealthController } from './health.controller';
 
 describe('HealthController', () => {
   const health = { check: vi.fn() };
-  const http = { pingCheck: vi.fn() };
-  const controller = new HealthController(health as any, http as any);
+  const database = { pingCheck: vi.fn() };
+  const controller = new HealthController(health as any, database as any);
 
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('checks the NestJS docs endpoint', async () => {
+  it('reports liveness without checks', async () => {
     health.check.mockResolvedValue({ status: 'ok' });
 
-    await expect(controller.check()).resolves.toEqual({ status: 'ok' });
-    expect(health.check).toHaveBeenCalledWith([expect.any(Function)]);
+    await expect(controller.live()).resolves.toEqual({ status: 'ok' });
+    expect(health.check).toHaveBeenCalledWith([]);
   });
 
-  it('reports readiness without checks', async () => {
+  it('checks the database on readiness', async () => {
     health.check.mockResolvedValue({ status: 'ok' });
 
     await expect(controller.ready()).resolves.toEqual({ status: 'ok' });
-    expect(health.check).toHaveBeenCalledWith([]);
+    expect(health.check).toHaveBeenCalledWith([expect.any(Function)]);
   });
 });

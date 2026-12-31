@@ -48,7 +48,7 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
     ensureNamedImport(updatedAppModule, 'LoggerModule', 'nestjs-pino', appModulePath),
     'Module',
     'imports',
-    "LoggerModule.forRoot({ pinoHttp: { redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers[\"set-cookie\"]'], autoLogging: process.env.NODE_ENV !== 'test' } })",
+    "LoggerModule.forRoot({ pinoHttp: { level: process.env.LOG_LEVEL ?? 'info', redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers[\"set-cookie\"]'], autoLogging: process.env.NODE_ENV === 'test' ? false : { ignore: (req) => req.url?.startsWith('/health') ?? false }, transport: process.env.NODE_ENV === 'production' ? undefined : { target: 'pino-pretty', options: { colorize: true, translateTime: 'SYS:standard' } } } })",
     appModulePath
   );
 
@@ -67,7 +67,7 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
     }
     updatedMain = updatedMain.replace(
       'await app.listen',
-      'app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));\n  await app.listen'
+      'app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }));\n  await app.listen'
     );
   }
   if (!/\bSwaggerModule\.setup\s*\(/.test(currentMain)) {
@@ -85,7 +85,7 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
     if (listenCount !== 1) {
       throw new Error(`Expected one "await app.listen" in ${mainPath}, found ${listenCount}`);
     }
-    updatedMain = ensureNamedImport(updatedMain, 'Logger', '@nestjs/common', mainPath);
+    updatedMain = ensureNamedImport(updatedMain, 'Logger', 'nestjs-pino', mainPath);
     if (!/from ['"]helmet['"]/.test(updatedMain)) {
       const firstStatement = updatedMain.indexOf('import ');
       const importLine = "import helmet from 'helmet';\n";
@@ -141,15 +141,15 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
       '@nestjs/config': '^4.0.0',
       '@nestjs/swagger': '^12.0.0',
       'helmet': '^8.0.0',
-      'joi': '^17.0.0',
       'nestjs-pino': '^4.0.0',
       'pino': '^9.0.0',
-      'pino-pretty': '^13.0.0',
       'reflect-metadata': '^0.2.0',
+      'zod': '^4.0.0',
     },
     {
       '@nestjs/testing': '^11.0.0',
       '@types/supertest': '^6.0.0',
+      'pino-pretty': '^13.0.0',
       supertest: '^7.0.0',
     }
   );

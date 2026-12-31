@@ -16,7 +16,7 @@ test('nest-health adds a health controller and registers terminus', async () => 
   assert.match(readTreeFile(tree, 'microservices/customers/src/health/health.controller.ts'), /@HealthCheck\(\)/);
   assert.match(
     readTreeFile(tree, 'microservices/customers/src/health/health.controller.spec.ts'),
-    /checks the NestJS docs endpoint/
+    /checks the database on readiness/
   );
 });
 
