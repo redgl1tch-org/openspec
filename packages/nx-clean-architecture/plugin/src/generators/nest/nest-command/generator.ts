@@ -3,7 +3,7 @@ import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot } from '../shared/backend.js';
 import { wireNestUseCase } from '../shared/backend-wiring.js';
 import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
-import { classify, moduleErrorType } from '../../../lib/names.js';
+import { camel, classify, moduleErrorType } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestCommandGeneratorSchema } from './schema.js';
 
@@ -28,6 +28,7 @@ export default async function nestCommandGenerator(tree: Tree, schema: NestComma
       resultImport,
       repositoryClass: `${classify(schema.repository)}Repository`,
       repository: schema.repository,
+      repositoryCamel: camel(schema.repository),
       entityClass,
       errorType: moduleErrorType(schema.module),
       moduleName: schema.module,

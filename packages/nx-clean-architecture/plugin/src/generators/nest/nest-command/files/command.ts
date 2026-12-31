@@ -10,10 +10,10 @@ export interface <%= useCase %>Input {
 export type <%= useCase %>Output = <%= entityClass %>;
 
 export class <%= useCase %>Command {
-  constructor(private readonly <%= repository %>s: <%= repositoryClass %>) {}
+  constructor(private readonly <%= repositoryCamel %>s: <%= repositoryClass %>) {}
 
   async exec(input: <%= useCase %>Input): Promise<Result<<%= useCase %>Output, <%= errorType %>>> {
     const entity = <%= entityClass %>.create(input.id);
-    return this.<%= repository %>s.save(entity);
+    return this.<%= repositoryCamel %>s.save(entity);
   }
 }

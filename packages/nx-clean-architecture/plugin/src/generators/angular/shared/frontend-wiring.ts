@@ -142,6 +142,13 @@ export function addAppRoute(tree: Tree, app: string, page: string, moduleName?: 
   if (moduleName) {
     next = ensureNamedImport(next, `provide${classify(moduleName)}`, `./modules/${moduleName}`, path);
   }
-  next = appendVariableArrayElement(next, 'appRoutes', route, path);
+  const wildcardIndex = next.indexOf("path: '**'");
+  if (wildcardIndex !== -1) {
+    const lineStart = next.lastIndexOf('\n', wildcardIndex) + 1;
+    const indent = next.slice(lineStart, wildcardIndex);
+    next = `${next.slice(0, lineStart)}${indent}${route},\n${next.slice(lineStart)}`;
+  } else {
+    next = appendVariableArrayElement(next, 'appRoutes', route, path);
+  }
   tree.write(path, next);
 }

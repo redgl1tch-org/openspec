@@ -8,8 +8,18 @@ export function applyUiLibraryRepairs(tree: Tree): void {
       json.compilerOptions = json.compilerOptions ?? {};
       json.compilerOptions.outDir = 'dist/out-tsc/ui-storybook';
       delete json.compilerOptions.noEmit;
+      json.compilerOptions.lib = Array.from(new Set([...(json.compilerOptions.lib ?? []), 'ES2022', 'DOM']));
       return json;
     });
+  }
+  for (const projectTsconfig of ['packages/frontend/ui/tsconfig.json', 'packages/frontend/ui/tsconfig.lib.json']) {
+    if (tree.exists(projectTsconfig)) {
+      updateJson(tree, projectTsconfig, json => {
+        json.compilerOptions = json.compilerOptions ?? {};
+        json.compilerOptions.lib = Array.from(new Set([...(json.compilerOptions.lib ?? []), 'ES2022', 'DOM']));
+        return json;
+      });
+    }
   }
   for (const duplicate of ['main.js', 'preview.js']) {
     const path = joinPathFragments('packages/frontend/ui/.storybook', duplicate);
@@ -28,8 +38,5 @@ export function applyUiLibraryRepairs(tree: Tree): void {
       tree.delete(stub);
     }
   }
-  updateJson(tree, 'packages/frontend/ui/package.json', json => {
-    json.peerDependencies = { ...(json.peerDependencies ?? {}), tslib: '^2.3.0' };
-    return json;
-  });
+  // Do not inject an unused tslib peer dependency; Angular's own dependency graph provides it.
 }

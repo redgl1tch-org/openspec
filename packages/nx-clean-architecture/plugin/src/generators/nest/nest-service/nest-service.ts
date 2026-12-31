@@ -64,7 +64,7 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
     executor: 'nx:run-commands',
     outputs: [`{projectRoot}/openapi.json`],
     options: {
-      command: `pnpm nx build ${name} && node ${root}/dist/generate-openapi.js`,
+      command: `pnpm nx build ${name} && OPENAPI_GENERATION=true node ${root}/dist/generate-openapi.js`,
     },
   };
 

@@ -10,7 +10,7 @@ export default async function nestServiceGenerator(tree: Tree, schema: NestServi
   assertGeneratorName(schema.name, 'Nest service name');
   assertProjectDoesNotExist(tree, `microservices/${schema.name}`);
   const installOfficial = await applicationGenerator(tree, {
-    name: schema.name,
+    name: `${schema.name}-service`,
     directory: `microservices/${schema.name}`,
     tags: tags('backend', 'microservice', schema.scope).join(','),
     unitTestRunner: 'vitest',

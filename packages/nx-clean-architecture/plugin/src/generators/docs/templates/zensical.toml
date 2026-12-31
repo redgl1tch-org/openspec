@@ -1,7 +1,14 @@
 [project]
+site_name = "Workspace"
 docs_dir = "content"
 site_dir = "site"
 nav = [
   { "Home" = "index.md" },
   { "Workspace" = "workspace/index.md" },
 ]
+
+[project.theme]
+variant = "modern"
+
+[[project.theme.palette]]
+scheme = "slate"

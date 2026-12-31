@@ -10,9 +10,9 @@ export interface <%= useCase %>Input {
 export type <%= useCase %>Output = <%= entityClass %>;
 
 export class <%= useCase %>Query {
-  constructor(private readonly <%= repository %>s: <%= repositoryClass %>) {}
+  constructor(private readonly <%= repositoryCamel %>s: <%= repositoryClass %>) {}
 
   async exec(input: <%= useCase %>Input): Promise<Result<<%= useCase %>Output, <%= errorType %>>> {
-    return this.<%= repository %>s.findById(input.id);
+    return this.<%= repositoryCamel %>s.findById(input.id);
   }
 }

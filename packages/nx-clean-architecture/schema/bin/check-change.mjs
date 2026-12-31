@@ -96,6 +96,9 @@ function checkVerification() {
       if (status === 'PENDING' || status === 'BLOCKED' || status === 'FAILED') {
         issues.push(`verification.md: ${id} is ${status}`);
       }
+      if (status === 'PASSED') {
+        issues.push(`verification.md: ${id} PASSED requires a block result with Executed and Observed evidence`);
+      }
     }
     for (const id of plannedIds) {
       if (!seenCompact.has(id)) issues.push(`verification.md: ${id} has no result`);
@@ -104,6 +107,7 @@ function checkVerification() {
   }
 
   const seen = new Set();
+  const statuses = new Map();
   for (const match of resultBlocks) {
     const id = match[1];
     seen.add(id);
@@ -114,6 +118,7 @@ function checkVerification() {
       continue;
     }
     const status = statusMatch[1];
+    statuses.set(id, status);
     if (status === 'PENDING' || status === 'BLOCKED' || status === 'FAILED') {
       issues.push(`verification.md: ${id} is ${status}`);
     }
@@ -122,6 +127,9 @@ function checkVerification() {
       const observed = (block.match(/^- Observed:\s*(.*)$/m)?.[1] ?? '').trim();
       if (!executed || executed.startsWith('<!--')) issues.push(`verification.md: ${id} PASSED without executed command`);
       if (!observed || observed.startsWith('<!--')) issues.push(`verification.md: ${id} PASSED without observed evidence`);
+      if (hasUnexecutedEvidence(executed, 'executed') || hasUnexecutedEvidence(observed, 'observed')) {
+        issues.push(`verification.md: ${id} PASSED with unexecuted or absent evidence`);
+      }
     }
     if (status === 'NOT_APPLICABLE') {
       const deviations = (block.match(/^- Deviations:\s*(.*)$/m)?.[1] ?? '').trim();
@@ -131,4 +139,26 @@ function checkVerification() {
   for (const id of plannedIds) {
     if (!seen.has(id)) issues.push(`verification.md: ${id} has no result`);
   }
+
+  const finalOutcome = finalOutcomeText(results);
+  if (/\bPASSED\b/i.test(finalOutcome)) {
+    const nonPassing = [...statuses.entries()].filter(([, status]) => status !== 'PASSED');
+    if (nonPassing.length) {
+      issues.push(`verification.md: Final outcome claims PASSED but ${nonPassing.map(([id]) => id).join(', ')} is not PASSED`);
+    }
+  }
+}
+
+
+function hasUnexecutedEvidence(value, field = 'observed') {
+  const common = /\bnot\s+(run|executed)\b|unexecuted|no product implementation exists|does not exist|not implemented/i.test(value);
+  if (field === 'executed') {
+    return common || /\bpending\b/i.test(value);
+  }
+  return common;
+}
+
+function finalOutcomeText(results) {
+  const match = results.match(/### Final outcome\s*\n([\s\S]*?)(?=### |$)/);
+  return (match?.[1] ?? '').trim();
 }
