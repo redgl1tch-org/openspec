@@ -14,6 +14,7 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
   const root = joinPathFragments('microservices', name);
   const mikroOrmConfigPath = joinPathFragments(root, 'src/core/persistence/mikro-orm.config.ts');
   const mikroOrmModulePath = joinPathFragments(root, 'src/core/persistence/mikro-orm.module.ts');
+  const configValidationPath = joinPathFragments(root, 'src/core/config/env.validation.ts');
 
   const nestedAppModule = joinPathFragments(root, 'src/app/app.module.ts');
   const appModulePath = tree.exists(nestedAppModule)
@@ -23,12 +24,31 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
   const persistenceImport = appModulePath.endsWith('src/app/app.module.ts')
     ? '../core/persistence/mikro-orm.module'
     : './core/persistence/mikro-orm.module';
+  const configImport = appModulePath.endsWith('src/app/app.module.ts')
+    ? '../core/config/env.validation'
+    : './core/config/env.validation';
   const currentAppModule = tree.read(appModulePath, 'utf8') ?? '';
-  const updatedAppModule = appendDecoratorArrayElement(
-    ensureNamedImport(currentAppModule, 'PersistenceModule', persistenceImport, appModulePath),
+  let updatedAppModule = currentAppModule;
+  updatedAppModule = appendDecoratorArrayElement(
+    ensureNamedImport(updatedAppModule, 'PersistenceModule', persistenceImport, appModulePath),
     'Module',
     'imports',
     'PersistenceModule',
+    appModulePath
+  );
+  updatedAppModule = appendDecoratorArrayElement(
+    ensureNamedImport(updatedAppModule, 'ConfigModule', '@nestjs/config', appModulePath),
+    'Module',
+    'imports',
+    'ConfigModule.forRoot({ isGlobal: true, validationSchema: envValidationSchema })',
+    appModulePath
+  );
+  updatedAppModule = ensureNamedImport(updatedAppModule, 'envValidationSchema', configImport, appModulePath);
+  updatedAppModule = appendDecoratorArrayElement(
+    ensureNamedImport(updatedAppModule, 'LoggerModule', 'nestjs-pino', appModulePath),
+    'Module',
+    'imports',
+    "LoggerModule.forRoot({ pinoHttp: { redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers[\"set-cookie\"]'], autoLogging: process.env.NODE_ENV !== 'test' } })",
     appModulePath
   );
 
@@ -36,6 +56,9 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
   if (!tree.exists(mainPath)) throw new Error(`${mainPath} is missing`);
   const currentMain = tree.read(mainPath, 'utf8') ?? '';
   let updatedMain = currentMain;
+  if (!/\bbufferLogs\b/.test(updatedMain)) {
+    updatedMain = updatedMain.replace('NestFactory.create(AppModule)', 'NestFactory.create(AppModule, { bufferLogs: true })');
+  }
   if (!/\bapp\.useGlobalPipes\s*\(/.test(updatedMain)) {
     updatedMain = ensureNamedImport(updatedMain, 'ValidationPipe', '@nestjs/common', mainPath);
     const listenCount = updatedMain.match(/await\s+app\.listen\b/g)?.length ?? 0;
@@ -55,6 +78,24 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
     updatedMain = updatedMain.replace(
       'await app.listen',
       renderTemplate(libTemplate('nest-service/swagger-main.ts'), { name }).replace(/\n$/, '')
+    );
+  }
+  if (!/\bapp\.enableShutdownHooks\s*\(/.test(updatedMain)) {
+    const listenCount = updatedMain.match(/await\s+app\.listen\b/g)?.length ?? 0;
+    if (listenCount !== 1) {
+      throw new Error(`Expected one "await app.listen" in ${mainPath}, found ${listenCount}`);
+    }
+    updatedMain = ensureNamedImport(updatedMain, 'Logger', '@nestjs/common', mainPath);
+    if (!/from ['"]helmet['"]/.test(updatedMain)) {
+      const firstStatement = updatedMain.indexOf('import ');
+      const importLine = "import helmet from 'helmet';\n";
+      updatedMain = firstStatement >= 0
+        ? `${updatedMain.slice(0, firstStatement)}${importLine}${updatedMain.slice(firstStatement)}`
+        : `${importLine}${updatedMain}`;
+    }
+    updatedMain = updatedMain.replace(
+      'await app.listen',
+      "app.enableShutdownHooks();\n  app.use(helmet());\n  app.useLogger(app.get(Logger));\n  await app.listen"
     );
   }
 
@@ -81,6 +122,9 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
   if (!tree.exists(mikroOrmModulePath)) {
     tree.write(mikroOrmModulePath, renderTemplate(libTemplate('nest-service/mikro-orm.module.ts')));
   }
+  if (!tree.exists(configValidationPath)) {
+    tree.write(configValidationPath, renderTemplate(libTemplate('nest-service/env.validation.ts')));
+  }
   tree.write(appModulePath, updatedAppModule);
   if (updatedMain !== currentMain) tree.write(mainPath, updatedMain);
   if (!tree.exists(generateOpenApiPath)) tree.write(generateOpenApiPath, generateOpenApi);
@@ -94,7 +138,13 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
       '@mikro-orm/nestjs': '^7.0.0',
       '@mikro-orm/decorators': '^7.0.0',
       '@mikro-orm/migrations': '^7.0.0',
+      '@nestjs/config': '^4.0.0',
       '@nestjs/swagger': '^12.0.0',
+      'helmet': '^8.0.0',
+      'joi': '^17.0.0',
+      'nestjs-pino': '^4.0.0',
+      'pino': '^9.0.0',
+      'pino-pretty': '^13.0.0',
       'reflect-metadata': '^0.2.0',
     },
     {
