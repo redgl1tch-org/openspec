@@ -265,7 +265,7 @@ test('rendered prompts route to skills and shared schema guidance', () => {
   assert.match(docs, /sidebar shows `none`/);
   assert.match(docs, /A successful `zensical build` alone does not pass/);
   assert.match(docs, /Fill every heading in the matching template/);
-  assert.match(docs, /Link the generated OpenAPI document, Storybook and package READMEs/);
+  assert.match(docs, /Link the generated OpenAPI document, Storybook and package READMEs as repository paths or pages under docs\/content/);
   assert.match(docs, /Do not paste those artifacts/);
   assert.match(docs, /heading filled only with a command, path or name is `FAILED`/);
   assert.match(docs, /Do not open unused templates/);

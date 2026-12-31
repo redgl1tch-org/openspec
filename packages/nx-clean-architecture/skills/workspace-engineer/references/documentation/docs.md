@@ -74,7 +74,7 @@ toggle.name = "Switch to dark mode"
 
 ## Content
 
-Write every page in English. Use facts from the workspace under change. Do not copy example project names as if they were discovered. Fill every heading in the matching template. Explain the topic. Do not leave a heading with only a command, a path or a name. Link the generated OpenAPI document, Storybook and package READMEs. Do not paste those artifacts. Keep `nav` aligned with the pages that exist.
+Write every page in English. Use facts from the workspace under change. Do not copy example project names as if they were discovered. Fill every heading in the matching template. Explain the topic. Do not leave a heading with only a command, a path or a name. Link the generated OpenAPI document, Storybook and package READMEs as repository paths or pages under docs/content; do not use relative Markdown links outside docs/content. Do not paste those artifacts. Keep `nav` aligned with the pages that exist.
 
 When a change creates or updates a Zensical page, read the matching template. Do not open unused templates. Home and Workspace templates live with this skill. App templates live with `frontend-engineer`. Service templates live with `backend-engineer`.
 
