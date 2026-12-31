@@ -37,6 +37,10 @@ jobs:
       - name: Run plugin tests
         run: pnpm nx test @nx-clean-architecture/plugin
 
+      - name: Build plugin
+        working-directory: packages/nx-clean-architecture/plugin
+        run: npm run build
+
       - name: Create package tarball
         working-directory: packages/nx-clean-architecture/plugin
         run: npm pack --pack-destination "${RUNNER_TEMP}"

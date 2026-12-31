@@ -5,3 +5,5 @@ src/generators/api-client/templates
 src/generators/docs/templates
 src/generators/nest/nest-service/templates
 src/generators/nest/shared/templates
+# Compiled output
+dist

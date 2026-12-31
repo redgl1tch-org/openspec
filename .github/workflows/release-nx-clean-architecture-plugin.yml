@@ -33,6 +33,10 @@ jobs:
           }
           echo "version=${version}" >> "${GITHUB_OUTPUT}"
 
+      - name: Build plugin
+        working-directory: packages/nx-clean-architecture/plugin
+        run: npm run build
+
       - name: Create package tarball
         working-directory: packages/nx-clean-architecture/plugin
         run: npm pack --pack-destination "${RUNNER_TEMP}"
