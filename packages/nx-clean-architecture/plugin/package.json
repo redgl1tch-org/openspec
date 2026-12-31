@@ -10,10 +10,13 @@
   },
   "files": [
     "generators.json",
-    "src"
+    "dist"
   ],
   "dependencies": {
     "ejs": "5.0.1",
     "typescript": "5.9.3"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs"
   }
 }

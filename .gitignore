@@ -1,2 +1,5 @@
 node_modules/
 .nx/
+
+# Compiled plugin output
+packages/nx-clean-architecture/plugin/dist/

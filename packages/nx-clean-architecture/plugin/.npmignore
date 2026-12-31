@@ -1,0 +1,7 @@
+# Keep build artifacts out of git but include them in npm packs.
+*
+!dist/
+!dist/**
+!generators.json
+!package.json
+!README.md
