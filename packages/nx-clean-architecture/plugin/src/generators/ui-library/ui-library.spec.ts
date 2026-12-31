@@ -11,5 +11,5 @@ test('applyUiLibraryRepairs points Storybook outDir outside src and removes the 
   applyUiLibraryRepairs(tree);
   assert.match(readTreeFile(tree, 'packages/frontend/ui/.storybook/tsconfig.json'), /dist\/out-tsc\/ui-storybook/);
   assert.equal(tree.exists('packages/frontend/ui/src/lib/ui/ui.component.ts'), false);
-  assert.match(readTreeFile(tree, 'packages/frontend/ui/package.json'), /"tslib"/);
+  assert.doesNotMatch(readTreeFile(tree, 'packages/frontend/ui/package.json'), /"tslib"/);
 });

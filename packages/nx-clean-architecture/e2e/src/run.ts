@@ -123,6 +123,7 @@ async function main(): Promise<void> {
     assertCommandSucceeded(newChange, 'OpenSpec change creation', logs.newChange);
 
     const changeDirectory = join(workspace, `openspec/changes/${changeId}`);
+    const schemaBin = join(workspace, 'openspec/schemas/nx-clean-architecture/bin');
     const copiedFiles = await copyFixtureDirectory(changeFixturePath, changeDirectory);
     await writeFile(logs.fixtureCopy, `${copiedFiles.join('\n')}\n`);
     for (const file of requiredFixtureFiles) {
@@ -165,6 +166,7 @@ async function main(): Promise<void> {
         'Follow the schema apply instructions and task-specific skills. Run and record actual verification before checking off a task.',
         'After each task, update .e2e/task-journal.json with an entry containing taskId, status (completed/failed/blocked), whatWentWrong, and skillCorrection. Be evidence-based; use "No issue reported" and "No correction indicated" when appropriate.',
         'For a failed or blocked task, provide a concrete diagnosis and a specific instruction that should be added to openspec-apply-change to prevent recurrence. Do not edit the skill itself.',
+        'Update openspec/changes/' + changeId + '/verification.md as each task completes: set a VER-NNN Status to PASSED only after executing its Procedure and recording the actual command in Executed and observed evidence in Observed. Update ### Final outcome to match the executed evidence. Do not mark a check PASSED when it was not run.',
       ].join('\n'),
       logs.apply,
     );
@@ -174,6 +176,15 @@ async function main(): Promise<void> {
 
     tasksMarkdown = await readFile(tasksPath, 'utf8');
     journal = parseTaskJournal(await readJson(join(workspace, '.e2e/task-journal.json')));
+    const verificationCheckLog = join(artifactsRoot, 'verification-check.log');
+    const verificationCheck = await runCommand(
+      'node',
+      [join(schemaBin, 'check-change.mjs'), '--change', changeId, '--for', 'archive'],
+      workspace,
+      process.env,
+      verificationCheckLog,
+    );
+    const verificationMarkdown = await readFile(join(changeDirectory, 'verification.md'), 'utf8');
     const report = buildReport({
       runId,
       workspacePath: workspace,
@@ -181,6 +192,7 @@ async function main(): Promise<void> {
       applyExitCode,
       tasksMarkdown,
       journal,
+      verificationMarkdown,
       failure: apply.code === 0 ? undefined : `Apply agent exited with code ${apply.code}; inspect ${logs.apply}.`,
     });
     await writeFile(join(artifactsRoot, 'REPORT.md'), report);
@@ -192,6 +204,7 @@ async function main(): Promise<void> {
     if (remaining > 0) {
       throw new Error(`${remaining} task(s) remain incomplete. See ${join(artifactsRoot, 'REPORT.md')}.`);
     }
+    assertCommandSucceeded(verificationCheck, 'Schema verification check', verificationCheckLog);
     console.log(`NEXUS e2e passed. Full workspace and report are preserved at ${artifactsRoot}.`);
   } catch (error) {
     failure = error instanceof Error ? error.message : String(error);

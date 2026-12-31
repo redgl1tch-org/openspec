@@ -10,7 +10,7 @@
     "generate": {
       "executor": "nx:run-commands",
       "dependsOn": [
-        "<%= service %>:openapi"
+        "<%= service %>-service:openapi"
       ],
       "options": {
         "command": "pnpm exec ng-openapi -c <%= root %>/ng-openapi.mjs"

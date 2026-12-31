@@ -127,3 +127,51 @@ Completion is not claimed.
   assert.notEqual(result.status, 0);
   assert.match(`${result.stderr}${result.stdout}`, /BLOCKED/);
 });
+
+test('archive check rejects PASSED results with unexecuted evidence', () => {
+  const { root, put } = consumer('gate-unexecuted');
+  filledApprovals(put);
+  put('verification.md', `# Verification
+
+## Verification Plan
+Run integration.
+
+## Verification Results
+
+### VER-001 result
+- Status: PASSED
+- Executed: Not run
+- Observed: No product implementation exists
+- Deviations: None
+
+### Final outcome
+PASSED.
+`);
+  const result = runNode(root, join(root, schema, check), ['--change', 'gate-unexecuted', '--for', 'archive']);
+  assert.notEqual(result.status, 0);
+  assert.match(`${result.stderr}${result.stdout}`, /unexecuted or absent evidence/);
+});
+
+test('archive check rejects a PASSED final outcome when a result is not PASSED', () => {
+  const { root, put } = consumer('gate-final-outcome');
+  filledApprovals(put);
+  put('verification.md', `# Verification
+
+## Verification Plan
+Run integration.
+
+## Verification Results
+
+### VER-001 result
+- Status: NOT_APPLICABLE
+- Executed: Not run
+- Observed: Scope does not require this check
+- Deviations: Not applicable to this change
+
+### Final outcome
+PASSED.
+`);
+  const result = runNode(root, join(root, schema, check), ['--change', 'gate-final-outcome', '--for', 'archive']);
+  assert.notEqual(result.status, 0);
+  assert.match(`${result.stderr}${result.stdout}`, /Final outcome claims PASSED/);
+});

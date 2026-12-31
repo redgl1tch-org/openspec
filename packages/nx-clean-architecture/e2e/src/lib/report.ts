@@ -22,6 +22,7 @@ export interface ReportInput {
   applyExitCode?: number;
   tasksMarkdown?: string;
   journal?: TaskJournalEntry[];
+  verificationMarkdown?: string;
   failure?: string;
 }
 
@@ -79,6 +80,80 @@ export function parseTaskJournal(value: unknown): TaskJournalEntry[] {
   });
 }
 
+export interface VerificationSummary {
+  planned: string[];
+  statuses: Map<string, string>;
+  passed: boolean;
+  issues: string[];
+  finalOutcome: string;
+}
+
+export function parseVerificationResults(markdown: string): VerificationSummary {
+  const planned = [...markdown.matchAll(/^### (VER-\d+)\b/gm)].map(match => match[1]);
+  const statuses = new Map<string, string>();
+  const issues: string[] = [];
+  const resultBlocks = [...markdown.matchAll(/### (VER-\d+) result\s*\n([\s\S]*?)(?=### |$)/g)];
+  const compact = [...markdown.matchAll(/^- (VER-\d+):\s*(PENDING|PASSED|FAILED|BLOCKED|NOT_APPLICABLE)\b/gm)];
+
+  if (resultBlocks.length > 0) {
+    for (const match of resultBlocks) {
+      const id = match[1];
+      const block = match[2];
+      const status = block.match(/^- Status:\s*(PENDING|PASSED|FAILED|BLOCKED|NOT_APPLICABLE)\b/m)?.[1];
+      if (!status) {
+        issues.push(`${id}: missing Status`);
+        continue;
+      }
+      statuses.set(id, status);
+      if (status !== 'PASSED' && status !== 'NOT_APPLICABLE') {
+        issues.push(`${id}: ${status}`);
+      }
+      if (status === 'PASSED') {
+        const executed = (block.match(/^- Executed:\s*(.*)$/m)?.[1] ?? '').trim();
+        const observed = (block.match(/^- Observed:\s*(.*)$/m)?.[1] ?? '').trim();
+        if (!executed || executed.startsWith('<!--') || /not\s+(run|executed)|pending|unexecuted/i.test(executed)) {
+          issues.push(`${id}: PASSED without executed evidence`);
+        }
+        if (!observed || observed.startsWith('<!--') || /no product implementation exists|does not exist|not implemented|not\s+(run|executed)|unexecuted/i.test(observed)) {
+          issues.push(`${id}: PASSED without observed evidence`);
+        }
+      }
+      if (status === 'NOT_APPLICABLE') {
+        const deviations = (block.match(/^- Deviations:\s*(.*)$/m)?.[1] ?? '').trim();
+        if (!deviations || deviations.startsWith('<!--')) {
+          issues.push(`${id}: NOT_APPLICABLE needs a reason`);
+        }
+      }
+    }
+  } else if (compact.length > 0) {
+    for (const match of compact) {
+      const id = match[1];
+      const status = match[2];
+      statuses.set(id, status);
+      if (status !== 'PASSED') issues.push(`${id}: ${status}`);
+      if (status === 'PASSED') issues.push(`${id}: PASSED requires block evidence`);
+    }
+  } else {
+    issues.push('No verification result statuses');
+  }
+
+  for (const id of planned) {
+    if (!statuses.has(id)) issues.push(`${id}: missing result`);
+  }
+
+  const finalOutcomeMatch = markdown.match(/### Final outcome\s*\n([\s\S]*?)(?=### |$)/);
+  const finalOutcome = (finalOutcomeMatch?.[1] ?? '').trim();
+  if (/\bPASSED\b/i.test(finalOutcome)) {
+    const nonPassing = planned.filter(id => statuses.get(id) !== 'PASSED');
+    if (nonPassing.length) {
+      issues.push(`Final outcome claims PASSED but ${nonPassing.join(', ')} is not PASSED`);
+    }
+  }
+
+  const passed = planned.length > 0 && issues.length === 0 && planned.every(id => statuses.get(id) === 'PASSED');
+  return { planned, statuses, passed, issues, finalOutcome };
+}
+
 export function buildReport(input: ReportInput): string {
   const tasks = parseTasks(input.tasksMarkdown ?? '');
   const journalById = new Map((input.journal ?? []).map(entry => [entry.taskId, entry]));
@@ -87,7 +162,9 @@ export function buildReport(input: ReportInput): string {
     const journalStatus = journalById.get(task.id)?.status;
     return task.completed && journalStatus !== undefined && journalStatus !== 'completed';
   });
-  const passed = tasks.length > 0 && completed === tasks.length && input.applyExitCode === 0 && !inconsistent;
+  const verification = parseVerificationResults(input.verificationMarkdown ?? '');
+  const processPassed = tasks.length > 0 && completed === tasks.length && input.applyExitCode === 0 && !inconsistent;
+  const passed = processPassed && (input.verificationMarkdown === undefined || verification.passed);
   const lines = [
     '# NEXUS agentic e2e report',
     '',
@@ -95,6 +172,7 @@ export function buildReport(input: ReportInput): string {
     `- Workspace: \`${input.workspacePath}\``,
     `- Stored artifact preparation exit code: ${formatExitCode(input.artifactPreparationExitCode)}`,
     `- Apply agent exit code: ${formatExitCode(input.applyExitCode)}`,
+    `- Product verification: ${input.verificationMarkdown === undefined ? 'not provided' : verification.passed ? 'PASSED' : `FAILED (${verification.issues.join('; ')})`}`,
     `- Tasks complete: ${completed}/${tasks.length}`,
     `- Overall result: **${passed ? 'PASSED' : 'INCOMPLETE'}**`,
     '',
