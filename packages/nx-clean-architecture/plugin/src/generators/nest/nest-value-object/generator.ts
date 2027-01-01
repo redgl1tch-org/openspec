@@ -1,10 +1,9 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot } from '../shared/backend.js';
 import { backendSnippet, exportFromNestIndex } from '../shared/backend-wiring.js';
 import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { classify } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestValueObjectGeneratorSchema } from './schema.js';
 
 export default async function nestValueObjectGenerator(tree: Tree, schema: NestValueObjectGeneratorSchema) {
@@ -14,11 +13,11 @@ export default async function nestValueObjectGenerator(tree: Tree, schema: NestV
   const specPath = joinPathFragments(domainRoot, `${schema.name}.vo.spec.ts`);
   assertFileDoesNotExist(tree, specPath);
   const valueObject = classify(schema.name);
-  tree.write(path, renderTemplate(generatorTemplate(import.meta.url, 'value-object.ts'), { className: valueObject }));
-  tree.write(
-    specPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'value-object.spec.ts'), { className: valueObject })
-  );
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), domainRoot, {
+    name: schema.name,
+    className: valueObject,
+    tmpl: '',
+  });
   exportFromNestIndex(
     tree,
     schema.service,

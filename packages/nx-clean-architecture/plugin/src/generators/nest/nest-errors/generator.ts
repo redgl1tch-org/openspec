@@ -1,10 +1,9 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot } from '../shared/backend.js';
 import { backendSnippet, exportFromNestIndex } from '../shared/backend-wiring.js';
 import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { classify, moduleErrorType } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestErrorsGeneratorSchema } from './schema.js';
 
 export default async function nestErrorsGenerator(tree: Tree, schema: NestErrorsGeneratorSchema) {
@@ -18,22 +17,13 @@ export default async function nestErrorsGenerator(tree: Tree, schema: NestErrors
   assertFileDoesNotExist(tree, failureSpecPath);
   const errorType = moduleErrorType(schema.module);
   const mapper = `map${classify(schema.module)}Failure`;
-  tree.write(errorsPath, renderTemplate(generatorTemplate(import.meta.url, 'errors.ts'), { errorType }));
-  tree.write(
-    failurePath,
-    renderTemplate(generatorTemplate(import.meta.url, 'failure.ts'), {
-      errorType,
-      moduleName: schema.module,
-      mapper,
-    })
-  );
-  tree.write(
-    failureSpecPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'failure.spec.template.ts'), {
-      mapper,
-      moduleName: schema.module,
-    })
-  );
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), root, {
+    module: schema.module,
+    moduleName: schema.module,
+    errorType,
+    mapper,
+    tmpl: '',
+  });
   exportFromNestIndex(
     tree,
     schema.service,
