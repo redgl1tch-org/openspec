@@ -28,3 +28,29 @@ export const appRoutes: Route[] = [
   assert.throws(() => addAppRoute(tree, 'portal', 'customer-list', 'customers'), /already exists/);
   assert.equal(tree.read(routesPath, 'utf8'), once);
 });
+
+test('adding a page route inserts before a wildcard route with double quotes', () => {
+  const tree = createWorkspace();
+  seedAngularApp(tree);
+  const routesPath = 'apps/portal/src/app/app.routes.ts';
+  seedAppRoutes(
+    tree,
+    'portal',
+    `export const appRoutes = [
+  { path: 'home', loadComponent: () => import('./home.page').then(m => m.HomePage) },
+  { path: "**", redirectTo: '' }
+];
+`
+  );
+
+  addAppRoute(tree, 'portal', 'customer-list');
+
+  const routes = readTreeFile(tree, routesPath);
+  const pageIndex = routes.indexOf("path: 'customer-list'");
+  const wildcardIndex = routes.indexOf('"**"');
+  assert.notEqual(pageIndex, -1);
+  assert.notEqual(wildcardIndex, -1);
+  assert.equal(pageIndex < wildcardIndex, true);
+  assert.match(routes, /path: 'customer-list'[\s\S]*path: "\*\*"/);
+  assert.match(routes, /path: 'home',[\s\S]*path: 'customer-list'/);
+});

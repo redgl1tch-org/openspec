@@ -1,7 +1,7 @@
 import { joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertAppExists, assertClientExists, assertModuleExists, assertUiLibrariesExist, moduleRoot } from '../shared/frontend.js';
-import { arrayHasStringProperty } from '../../../lib/typescript-edits.js';
+import { assertAppRouteAvailable } from '../shared/frontend-wiring.js';
 import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
 import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { assertGeneratorName } from '../../../lib/names.js';
@@ -30,7 +30,6 @@ export default async function angularFeatureGenerator(tree: Tree, schema: Angula
   }
   if (schema.page) assertUiLibrariesExist(tree);
   const resultImport = resolveResultImport(tree);
-  const install = addResultPackageDependency(tree, resultImport);
 
   const root = moduleRoot(schema.app, schema.module);
   const providePath = joinPathFragments(root, `provide-${schema.module}.ts`);
@@ -51,28 +50,50 @@ export default async function angularFeatureGenerator(tree: Tree, schema: Angula
   const errorsPath = joinPathFragments(root, 'domain', `${schema.module}.errors.ts`);
   const entityPath = joinPathFragments(root, 'domain', `${schema.entity}.model.ts`);
   const repositoryPath = joinPathFragments(root, 'domain', `${repository}.repository.ts`);
-  const useCasePath = joinPathFragments(
+  const useCaseExtension = schema.kind === 'command' ? 'cmd' : 'qry';
+  const alternateUseCaseExtension = schema.kind === 'command' ? 'qry' : 'cmd';
+  const useCasePath = joinPathFragments(root, 'application', schema.useCase, `${schema.useCase}.${useCaseExtension}.ts`);
+  const useCaseSpecPath = joinPathFragments(
     root,
     'application',
     schema.useCase,
-    `${schema.useCase}.${schema.kind === 'command' ? 'cmd' : 'qry'}.ts`
+    `${schema.useCase}.${useCaseExtension}.spec.ts`
   );
   const alternateUseCasePath = joinPathFragments(
     root,
     'application',
     schema.useCase,
-    `${schema.useCase}.${schema.kind === 'command' ? 'qry' : 'cmd'}.ts`
+    `${schema.useCase}.${alternateUseCaseExtension}.ts`
   );
+  const alternateUseCaseSpecPath = joinPathFragments(
+    root,
+    'application',
+    schema.useCase,
+    `${schema.useCase}.${alternateUseCaseExtension}.spec.ts`
+  );
+  if (!moduleExists && tree.exists(errorsPath)) {
+    throw new Error(`Module ${schema.module} is incomplete: ${errorsPath} exists but ${providePath} is missing`);
+  }
   for (const [path, label] of [
     [entityPath, 'entity'],
     [repositoryPath, 'repository'],
     [useCasePath, 'use case'],
+    [useCaseSpecPath, 'use case'],
     [alternateUseCasePath, 'use case with the same name'],
+    [alternateUseCaseSpecPath, 'use case with the same name'],
   ] as const) {
     if (tree.exists(path)) throw new Error(`Cannot create Angular feature: ${label} already exists at ${path}`);
   }
 
   const facadePath = joinPathFragments(root, 'infrastructure/state', `${schema.module}.facade.ts`);
+  const facadeSpecPath = joinPathFragments(
+    root,
+    'infrastructure/state',
+    `${schema.module}.facade.spec.ts`
+  );
+  if (!tree.exists(facadePath)) {
+    assertFileDoesNotExist(tree, facadeSpecPath);
+  }
   if (schema.client) {
     assertFileDoesNotExist(tree, joinPathFragments(root, 'infrastructure/http', `${schema.entity}.mapper.ts`));
     assertFileDoesNotExist(tree, joinPathFragments(root, 'infrastructure/http', `${schema.entity}.mapper.spec.ts`));
@@ -87,18 +108,10 @@ export default async function angularFeatureGenerator(tree: Tree, schema: Angula
   }
   if (schema.page) {
     const pageRoot = joinPathFragments('apps', schema.app, 'src/app/pages', schema.page);
-    for (const extension of ['ts', 'html', 'scss']) {
+    for (const extension of ['ts', 'html', 'scss', 'spec.ts']) {
       assertFileDoesNotExist(tree, joinPathFragments(pageRoot, `${schema.page}.page.${extension}`));
     }
-    const routesPath = joinPathFragments('apps', schema.app, 'src/app/app.routes.ts');
-    if (!tree.exists(routesPath)) throw new Error(`${routesPath} is missing export const appRoutes`);
-    const routes = tree.read(routesPath, 'utf8') ?? '';
-    if (!/export\s+const\s+appRoutes\b/.test(routes)) {
-      throw new Error(`${routesPath} is missing export const appRoutes`);
-    }
-    if (arrayHasStringProperty(routes, 'appRoutes', 'path', schema.page, routesPath)) {
-      throw new Error(`Route ${schema.page} already exists`);
-    }
+    assertAppRouteAvailable(tree, schema.app, schema.page);
   }
 
   if (!moduleExists) {
@@ -139,5 +152,5 @@ export default async function angularFeatureGenerator(tree: Tree, schema: Angula
   if (schema.page) {
     await angularPageGenerator(tree, { name: schema.page, app: schema.app, module: schema.module });
   }
-  return install;
+  return addResultPackageDependency(tree, resultImport);
 }

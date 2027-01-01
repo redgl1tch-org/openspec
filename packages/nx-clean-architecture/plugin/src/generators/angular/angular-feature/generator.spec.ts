@@ -108,6 +108,31 @@ test('angular-feature validates collisions before creating the module', async ()
   assert.equal(tree.exists('apps/portal/src/app/modules/customers/provide-customers.ts'), false);
 });
 
+test('angular-feature rejects an orphaned facade spec before creating the module', async () => {
+  const tree = createWorkspace();
+  seedAngularApp(tree);
+  seedResult(tree);
+  tree.write(
+    'apps/portal/src/app/modules/customers/infrastructure/state/customers.facade.spec.ts',
+    'describe("orphan", () => {});\n'
+  );
+
+  await assert.rejects(
+    () =>
+      angularFeatureGenerator(tree, {
+        app: 'portal',
+        module: 'customers',
+        entity: 'customer',
+        useCase: 'create-customer',
+        kind: 'command',
+      }),
+    /already exists/
+  );
+
+  assert.equal(tree.exists('apps/portal/src/app/modules/customers/provide-customers.ts'), false);
+  assert.equal(tree.exists('apps/portal/src/app/modules/customers/domain/customer.model.ts'), false);
+});
+
 test('angular-feature rejects a missing optional API client before creating the module', async () => {
   const tree = createWorkspace();
   seedAngularApp(tree);

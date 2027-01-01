@@ -3,8 +3,7 @@ import type { Tree } from '@nx/devkit';
 import { appModulePath, assertNestModuleExists, assertServiceExists, nestModuleRoot, serviceRoot } from '../shared/backend.js';
 import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
 import { addResultPackageDependency } from '../../../lib/dependencies.js';
-import { assertGeneratorName, classify } from '../../../lib/names.js';
-import { appendDecoratorArrayElement, ensureNamedImport } from '../../../lib/typescript-edits.js';
+import { assertGeneratorName } from '../../../lib/names.js';
 import type { NestFeatureGeneratorSchema } from './schema.js';
 import nestModuleGenerator from '../nest-module/generator.js';
 import nestEntityGenerator from '../nest-entity/generator.js';
@@ -24,7 +23,6 @@ export default async function nestFeatureGenerator(tree: Tree, schema: NestFeatu
   assertGeneratorName(repository, 'Nest repository name');
   assertGeneratorName(schema.useCase, 'Nest use case name');
   const resultImport = resolveResultImport(tree);
-  const install = addResultPackageDependency(tree, resultImport, serviceRoot(schema.service));
 
   const root = nestModuleRoot(schema.service, schema.module);
   const modulePath = joinPathFragments(root, `${schema.module}.module.ts`);
@@ -42,43 +40,48 @@ export default async function nestFeatureGenerator(tree: Tree, schema: NestFeatu
   if (!moduleExists && !rootAppModulePath) {
     throw new Error(`Nest app.module.ts is missing for service ${schema.service}`);
   }
-  if (!moduleExists && rootAppModulePath) {
-    const nested = rootAppModulePath.endsWith('src/app/app.module.ts');
-    const from = nested ? `../modules/${schema.module}` : `./modules/${schema.module}`;
-    const appModule = tree.read(rootAppModulePath, 'utf8') ?? '';
-    const withImport = ensureNamedImport(
-      appModule,
-      `${classify(schema.module)}Module`,
-      from,
-      rootAppModulePath
-    );
-    appendDecoratorArrayElement(
-      withImport,
-      'Module',
-      'imports',
-      `${classify(schema.module)}Module`,
-      rootAppModulePath
-    );
-  }
   if (schema.persistence && repository !== schema.entity) {
     throw new Error('The MikroORM adapter requires repository to match entity; omit repository or use the same name');
   }
 
   const errorsPath = joinPathFragments(root, 'domain', `${schema.module}.errors.ts`);
   const failurePath = joinPathFragments(root, 'infrastructure/http', `${schema.module}.failure.ts`);
+  const failureSpecPath = joinPathFragments(root, 'infrastructure/http', `${schema.module}.failure.spec.ts`);
+  if (!moduleExists && (tree.exists(errorsPath) || tree.exists(failurePath) || tree.exists(failureSpecPath))) {
+    throw new Error(`Module ${schema.module} is incomplete: error files exist but ${modulePath} is missing`);
+  }
   if (tree.exists(errorsPath) !== tree.exists(failurePath)) {
     throw new Error(`Module ${schema.module} has incomplete error setup; both errors and HTTP failure mapper are required`);
   }
+  if (!tree.exists(errorsPath)) {
+    assertFileDoesNotExist(tree, failureSpecPath);
+  }
 
   const entityPath = joinPathFragments(root, 'domain', `${schema.entity}.ts`);
+  const entitySpecPath = joinPathFragments(root, 'domain', `${schema.entity}.spec.ts`);
   const repositoryPath = joinPathFragments(root, 'domain', `${repository}.repository.ts`);
   const commandPath = joinPathFragments(root, 'application', schema.useCase, `${schema.useCase}.cmd.ts`);
+  const commandSpecPath = joinPathFragments(
+    root,
+    'application',
+    schema.useCase,
+    `${schema.useCase}.cmd.spec.ts`
+  );
   const queryPath = joinPathFragments(root, 'application', schema.useCase, `${schema.useCase}.qry.ts`);
+  const querySpecPath = joinPathFragments(
+    root,
+    'application',
+    schema.useCase,
+    `${schema.useCase}.qry.spec.ts`
+  );
   for (const [path, label] of [
     [entityPath, 'entity'],
+    [entitySpecPath, 'entity'],
     [repositoryPath, 'repository'],
     [commandPath, 'use case'],
+    [commandSpecPath, 'use case'],
     [queryPath, 'use case with the same name'],
+    [querySpecPath, 'use case with the same name'],
   ] as const) {
     if (tree.exists(path)) throw new Error(`Cannot create Nest feature: ${label} already exists at ${path}`);
   }
@@ -111,14 +114,12 @@ export default async function nestFeatureGenerator(tree: Tree, schema: NestFeatu
     }
   }
   if (schema.controller) {
-    assertFileDoesNotExist(
-      tree,
-      joinPathFragments(root, 'infrastructure/http', schema.useCase, `${schema.useCase}.controller.ts`)
-    );
-    assertFileDoesNotExist(
-      tree,
-      joinPathFragments(root, 'infrastructure/http', schema.useCase, `${schema.useCase}.dto.ts`)
-    );
+    for (const file of ['controller.ts', 'dto.ts', 'controller.spec.ts']) {
+      assertFileDoesNotExist(
+        tree,
+        joinPathFragments(root, 'infrastructure/http', schema.useCase, `${schema.useCase}.${file}`)
+      );
+    }
   }
 
   if (!moduleExists) {
@@ -161,5 +162,5 @@ export default async function nestFeatureGenerator(tree: Tree, schema: NestFeatu
       useCase: schema.useCase,
     });
   }
-  return install;
+  return addResultPackageDependency(tree, resultImport, serviceRoot(schema.service));
 }

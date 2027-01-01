@@ -7,6 +7,15 @@ import { camel, classify } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestControllerGeneratorSchema } from './schema.js';
 
+function resolveRoute(schema: NestControllerGeneratorSchema): string {
+  const value = schema.route ?? `${schema.module}/${schema.name}`;
+  const route = value.replace(/^\/+|\/+$/g, '');
+  if (!route || !/^[A-Za-z0-9][A-Za-z0-9._:/-]*$/.test(route)) {
+    throw new Error(`Invalid controller route "${value}"`);
+  }
+  return route;
+}
+
 export default async function nestControllerGenerator(tree: Tree, schema: NestControllerGeneratorSchema) {
   assertNestModuleExists(tree, schema.service, schema.module);
   const root = nestModuleRoot(schema.service, schema.module);
@@ -26,6 +35,7 @@ export default async function nestControllerGenerator(tree: Tree, schema: NestCo
   const request = `${classify(schema.name)}RequestDto`;
   const response = `${classify(schema.name)}ResponseDto`;
   const mapper = `map${classify(schema.module)}Failure`;
+  const route = resolveRoute(schema);
   tree.write(
     dtoPath,
     renderTemplate(generatorTemplate(import.meta.url, 'dto.ts'), { request, response, kind: useCase.kind })
@@ -37,6 +47,7 @@ export default async function nestControllerGenerator(tree: Tree, schema: NestCo
       useCaseImport: useCase.importPath,
       mapper,
       moduleName: schema.module,
+      route,
       request,
       response,
       name: schema.name,
@@ -51,6 +62,7 @@ export default async function nestControllerGenerator(tree: Tree, schema: NestCo
       useCaseClass: useCase.className,
       useCaseImport: useCase.importPath,
       moduleName: schema.module,
+      route,
       controller,
       name: schema.name,
       kind: useCase.kind,

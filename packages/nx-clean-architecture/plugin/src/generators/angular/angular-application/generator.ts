@@ -41,7 +41,7 @@ export default async function angularApplicationGenerator(
     prefix: 'app',
     strict: true,
     unitTestRunner: 'vitest-angular',
-    e2eTestRunner: 'playwright',
+    e2eTestRunner: 'none',
     linter: 'eslint',
   });
   applyAngularApplicationRepairs(tree, {

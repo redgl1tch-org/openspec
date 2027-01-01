@@ -7,7 +7,9 @@ import type { NestModuleGeneratorSchema } from './schema.js';
 
 export default async function nestModuleGenerator(tree: Tree, schema: NestModuleGeneratorSchema) {
   assertServiceExists(tree, schema.service);
-  assertFileDoesNotExist(tree, joinPathFragments(nestModuleRoot(schema.service, schema.name), `${schema.name}.module.ts`));
+  const root = nestModuleRoot(schema.service, schema.name);
+  assertFileDoesNotExist(tree, joinPathFragments(root, `${schema.name}.module.ts`));
+  assertFileDoesNotExist(tree, joinPathFragments(root, 'index.ts'));
   writeNestModuleShell(tree, schema.service, schema.name);
   registerNestModule(tree, schema.service, schema.name);
   await formatFiles(tree);

@@ -35,3 +35,18 @@ test('nest-module throws when the module already exists', async () => {
   tree.write('microservices/customers/src/modules/customers/customers.module.ts', 'export class CustomersModule {}\n');
   await assert.rejects(() => nestModuleGenerator(tree, { name: 'customers', service: 'customers' }), /already exists/);
 });
+
+test('nest-module rejects an orphaned index before touching the app module', async () => {
+  const tree = createWorkspace();
+  seedNestService(tree);
+  const appModuleBefore = readTreeFile(tree, 'microservices/customers/src/app/app.module.ts');
+  tree.write('microservices/customers/src/modules/customers/index.ts', 'export {};\n');
+
+  await assert.rejects(
+    () => nestModuleGenerator(tree, { name: 'customers', service: 'customers' }),
+    /index\.ts already exists/
+  );
+
+  assert.equal(tree.exists('microservices/customers/src/modules/customers/customers.module.ts'), false);
+  assert.equal(readTreeFile(tree, 'microservices/customers/src/app/app.module.ts'), appModuleBefore);
+});

@@ -25,6 +25,22 @@ test('angular-page writes OnPush files and a route', async () => {
   assert.match(readTreeFile(tree, 'apps/portal/src/app/app.routes.ts'), /loadComponent/);
 });
 
+test('angular-page rejects orphaned page files before touching the route table', async () => {
+  const tree = createWorkspace();
+  seedAngularApp(tree);
+  seedUiLibraries(tree);
+  seedAppRoutes(tree);
+  tree.write('apps/portal/src/app/pages/create-customer/create-customer.page.html', '<p>orphan</p>\n');
+
+  await assert.rejects(
+    () => angularPageGenerator(tree, { name: 'create-customer', app: 'portal' }),
+    /create-customer\.page\.html already exists/
+  );
+
+  assert.equal(tree.exists('apps/portal/src/app/pages/create-customer/create-customer.page.ts'), false);
+  assert.equal(readTreeFile(tree, 'apps/portal/src/app/app.routes.ts'), 'export const appRoutes = [];\n');
+});
+
 test('angular-page --module requires the facade', async () => {
   const tree = createWorkspace();
   seedAngularApp(tree);

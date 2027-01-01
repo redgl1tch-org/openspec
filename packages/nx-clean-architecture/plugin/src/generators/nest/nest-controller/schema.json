@@ -11,7 +11,11 @@
     },
     "module": { "type": "string", "description": "Nest module name" },
     "service": { "type": "string", "description": "Nest service name" },
-    "useCase": { "type": "string", "description": "Command or query name" }
+    "useCase": { "type": "string", "description": "Command or query name" },
+    "route": {
+      "type": "string",
+      "description": "HTTP controller route (default: <module>/<name>)"
+    }
   },
   "required": ["name", "module", "service", "useCase"]
 }

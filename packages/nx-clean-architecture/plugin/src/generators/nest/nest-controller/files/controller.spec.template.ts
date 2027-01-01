@@ -32,7 +32,7 @@ describe('<%= controller %> HTTP', () => {
     exec.mockResolvedValue({ ok: true, value: input });
 
     await request(app.getHttpServer())
-      .post('/<%= moduleName %>')
+      .post('/<%= route %>')
       .send(input)
       .expect(201)
       .expect({ id: input.id });
@@ -41,7 +41,7 @@ describe('<%= controller %> HTTP', () => {
   });
 
   it('validates the request body', async () => {
-    await request(app.getHttpServer()).post('/<%= moduleName %>').send({ id: 1 }).expect(400);
+    await request(app.getHttpServer()).post('/<%= route %>').send({ id: 1 }).expect(400);
 
     expect(exec).not.toHaveBeenCalled();
   });
@@ -50,7 +50,7 @@ describe('<%= controller %> HTTP', () => {
     exec.mockResolvedValue({ ok: true, value: { id } });
 
     await request(app.getHttpServer())
-      .get(`/<%= moduleName %>/${id}`)
+      .get(`/<%= route %>/${id}`)
       .expect(200)
       .expect({ id });
 
@@ -61,7 +61,7 @@ describe('<%= controller %> HTTP', () => {
     exec.mockResolvedValue({ ok: false, error: { code: 'not-found' } });
 
     const response = await request(app.getHttpServer())
-      .get('/<%= moduleName %>/missing')
+      .get('/<%= route %>/missing')
       .expect(404);
 
     expect(response.body).toEqual({ statusCode: 404, message: 'Not Found' });
@@ -71,8 +71,8 @@ describe('<%= controller %> HTTP', () => {
     exec.mockResolvedValue({ ok: false, error: { code: 'unexpected' } });
 
     const response = await request(app.getHttpServer())
-      <% if (kind === 'cmd') { %>.post('/<%= moduleName %>')
-      .send({ id: 'entity-1' })<% } else { %>.get('/<%= moduleName %>/entity-1')<% } %>
+      <% if (kind === 'cmd') { %>.post('/<%= route %>')
+      .send({ id: 'entity-1' })<% } else { %>.get('/<%= route %>/entity-1')<% } %>
       .expect(500);
 
     expect(response.body).toEqual({ statusCode: 500, message: 'Internal Server Error' });

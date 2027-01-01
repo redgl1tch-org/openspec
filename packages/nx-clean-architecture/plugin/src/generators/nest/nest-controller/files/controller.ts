@@ -5,7 +5,7 @@ import { <%= mapper %> } from '../<%= moduleName %>.failure';
 import { <% if (kind === 'cmd') { %><%= request %>, <% } %><%= response %> } from './<%= name %>.dto';
 
 @ApiTags('<%= moduleName %>')
-@Controller('<%= moduleName %>')
+@Controller('<%= route %>')
 export class <%= controller %> {
   constructor(private readonly <%= useCaseCamel %>: <%= useCaseClass %>) {}
 

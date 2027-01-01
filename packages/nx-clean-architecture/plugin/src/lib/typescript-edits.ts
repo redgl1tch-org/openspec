@@ -314,6 +314,19 @@ function findVariableArray(file: ts.SourceFile, variableName: string, filePath: 
   return matches[0]!;
 }
 
+function objectHasStringProperty(
+  element: ts.Expression,
+  property: string,
+  value: string
+): boolean {
+  if (!ts.isObjectLiteralExpression(element)) return false;
+  return element.properties.some(member => {
+    if (!ts.isPropertyAssignment(member) || propertyName(member.name) !== property) return false;
+    const initializer = member.initializer;
+    return ts.isStringLiteral(initializer) && initializer.text === value;
+  });
+}
+
 export function arrayHasStringProperty(
   source: string,
   variableName: string,
@@ -323,14 +336,7 @@ export function arrayHasStringProperty(
 ): boolean {
   const file = parse(source, filePath);
   const array = findVariableArray(file, variableName, filePath);
-  return array.elements.some(element => {
-    if (!ts.isObjectLiteralExpression(element)) return false;
-    return element.properties.some(member => {
-      if (!ts.isPropertyAssignment(member) || propertyName(member.name) !== property) return false;
-      const initializer = member.initializer;
-      return ts.isStringLiteral(initializer) && initializer.text === value;
-    });
-  });
+  return array.elements.some(element => objectHasStringProperty(element, property, value));
 }
 
 export function appendVariableArrayElement(
@@ -342,6 +348,83 @@ export function appendVariableArrayElement(
   const file = parse(source, filePath);
   const array = findVariableArray(file, variableName, filePath);
   return appendArrayElement(source, file, array, expression, filePath);
+}
+
+function insertArrayElementBefore(
+  source: string,
+  file: ts.SourceFile,
+  array: ts.ArrayLiteralExpression,
+  targetIndex: number,
+  expression: string,
+  filePath: string
+): string {
+  const expected = canonicalExpression(expression, filePath);
+  const printer = ts.createPrinter({ removeComments: true });
+  if (
+    array.elements.some(
+      element => printer.printNode(ts.EmitHint.Expression, element, file) === expected
+    )
+  ) {
+    return source;
+  }
+
+  const open = source.indexOf('[', array.getStart(file));
+  const close = array.end - 1;
+  if (open < 0 || close < open) throw new Error(`Cannot safely update array in ${filePath}`);
+
+  const target = array.elements[targetIndex];
+  if (!target) throw new Error(`Cannot find route to insert before in ${filePath}`);
+  const previous = targetIndex > 0 ? array.elements[targetIndex - 1] : undefined;
+  const targetStart = target.getStart(file);
+  const insertionStart = previous ? previous.end : open + 1;
+  const between = source.slice(insertionStart, targetStart);
+  if (between.includes('//') || between.includes('/*')) {
+    throw new Error(`Cannot safely insert into commented array in ${filePath}`);
+  }
+  const missingComma = previous !== undefined && !between.includes(',');
+  const newline = eol(source);
+  const inner = source.slice(open + 1, close);
+
+  if (/\r?\n/.test(inner)) {
+    const lineStart = source.lastIndexOf('\n', targetStart - 1) + 1;
+    const beforeOnLine = source.slice(lineStart, targetStart);
+    if (/^\s*$/.test(beforeOnLine)) {
+      let updated = source;
+      let insertAt = lineStart;
+      if (missingComma) {
+        updated = insert(updated, previous.end, ',');
+        insertAt += 1;
+      }
+      return insert(updated, insertAt, `${beforeOnLine}${expression},${newline}`);
+    }
+  }
+
+  let updated = source;
+  let insertAt = targetStart;
+  if (missingComma) {
+    updated = insert(updated, previous.end, ',');
+    insertAt += 1;
+  }
+  return insert(updated, insertAt, `${expression}, `);
+}
+
+export function insertVariableArrayElementBefore(
+  source: string,
+  variableName: string,
+  property: string,
+  value: string,
+  expression: string,
+  filePath: string
+): string {
+  const file = parse(source, filePath);
+  const array = findVariableArray(file, variableName, filePath);
+  const targetIndex = array.elements.findIndex(element =>
+    objectHasStringProperty(element, property, value)
+  );
+  if (targetIndex === -1) {
+    return appendArrayElement(source, file, array, expression, filePath);
+  }
+  return insertArrayElementBefore(source, file, array, targetIndex, expression, filePath);
 }
 
 export function appendCallArrayElement(

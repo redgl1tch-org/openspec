@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+<% if (hasUseCase) { %>import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { <%= className %> } from './<%= name %>.cron';
 
 describe('<%= className %>', () => {
@@ -18,3 +18,14 @@ describe('<%= className %>', () => {
     expect(exec).toHaveBeenCalledWith({});
   });
 });
+<% } else { %>import { describe, expect, it } from 'vitest';
+import { <%= className %> } from './<%= name %>.cron';
+
+describe('<%= className %>', () => {
+  it('runs the scheduled task', async () => {
+    const cronJob = new <%= className %>();
+
+    await expect(cronJob.handle()).resolves.toBeUndefined();
+  });
+});
+<% } %>

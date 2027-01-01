@@ -1,7 +1,7 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot } from '../shared/backend.js';
-import { resolveUseCase } from '../shared/backend-wiring.js';
+import { addModuleProvider, backendSnippet, ensureModuleImport, resolveUseCase } from '../shared/backend-wiring.js';
 import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { camel, classify } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
@@ -40,5 +40,15 @@ export default async function nestEventConsumerGenerator(tree: Tree, schema: Nes
       name: schema.name,
     })
   );
+  ensureModuleImport(
+    tree,
+    schema.service,
+    schema.module,
+    backendSnippet('named-import.ts', {
+      symbol: consumer,
+      from: `./infrastructure/events/${schema.name}.consumer`,
+    })
+  );
+  addModuleProvider(tree, schema.service, schema.module, consumer);
   await formatFiles(tree);
 }

@@ -19,8 +19,12 @@ export default async function angularUiComponentGenerator(
   const dir = joinPathFragments(moduleRoot(schema.app, schema.module), 'infrastructure/ui', schema.name);
   const path = joinPathFragments(dir, `${schema.name}.component.ts`);
   const specPath = joinPathFragments(dir, `${schema.name}.component.spec.ts`);
+  const htmlPath = joinPathFragments(dir, `${schema.name}.component.html`);
+  const stylePath = joinPathFragments(dir, `${schema.name}.component.scss`);
   assertFileDoesNotExist(tree, path);
   assertFileDoesNotExist(tree, specPath);
+  assertFileDoesNotExist(tree, htmlPath);
+  assertFileDoesNotExist(tree, stylePath);
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'component.ts'), {
@@ -35,13 +39,7 @@ export default async function angularUiComponentGenerator(
       componentClass: `${classify(schema.name)}Component`,
     })
   );
-  tree.write(
-    joinPathFragments(dir, `${schema.name}.component.html`),
-    renderTemplate(generatorTemplate(import.meta.url, 'component.html'))
-  );
-  tree.write(
-    joinPathFragments(dir, `${schema.name}.component.scss`),
-    renderTemplate(generatorTemplate(import.meta.url, 'component.scss'))
-  );
+  tree.write(htmlPath, renderTemplate(generatorTemplate(import.meta.url, 'component.html')));
+  tree.write(stylePath, renderTemplate(generatorTemplate(import.meta.url, 'component.scss')));
   await formatFiles(tree);
 }

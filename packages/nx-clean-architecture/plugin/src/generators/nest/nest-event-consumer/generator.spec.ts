@@ -41,6 +41,7 @@ test('nest-event-consumer invokes the existing use case', async () => {
   );
   assert.match(source, /CreateCustomerCommand/);
   assert.match(source, /Unsupported customer-created version/);
+  assert.match(source, /@Injectable\(\)/);
   assert.match(
     readTreeFile(
       tree,
@@ -48,4 +49,11 @@ test('nest-event-consumer invokes the existing use case', async () => {
     ),
     /dispatches supported events to the use case/
   );
+  const moduleSource = readTreeFile(
+    tree,
+    'microservices/customers/src/modules/customers/customers.module.ts'
+  );
+  assert.match(moduleSource, /CustomerCreatedConsumer/);
+  assert.match(moduleSource, /providers: \[[\s\S]*CustomerCreatedConsumer/);
+  assert.match(moduleSource, /from '\.\/infrastructure\/events\/customer-created\.consumer'/);
 });
