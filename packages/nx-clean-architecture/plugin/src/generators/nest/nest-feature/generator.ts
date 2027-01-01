@@ -90,7 +90,7 @@ export default async function nestFeatureGenerator(tree: Tree, schema: NestFeatu
     assertFileDoesNotExist(tree, mikroOrmRepositoryPath);
     assertFileDoesNotExist(tree, mikroOrmRepositorySpecPath);
     if (!tree.exists(joinPathFragments('microservices', schema.service, 'src/core/persistence/mikro-orm.module.ts'))) {
-      throw new Error(`MikroORM is not configured for service ${schema.service}. Run nest-service first.`);
+      throw new Error(`MikroORM is not configured for service ${schema.service}. Run nest-microservice first.`);
     }
   }
   if (schema.controller) {

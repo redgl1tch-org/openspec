@@ -5,7 +5,7 @@ import { createWorkspace } from '../../../../tests/helpers/workspace.ts';
 
 test('assertServiceExists throws when the Nest service is missing', () => {
   const tree = createWorkspace();
-  assert.throws(() => assertServiceExists(tree, 'customers'), /nest-service/);
+  assert.throws(() => assertServiceExists(tree, 'customers'), /nest-microservice/);
 });
 
 test('assertNestModuleExists throws when <module>.module.ts is missing', () => {

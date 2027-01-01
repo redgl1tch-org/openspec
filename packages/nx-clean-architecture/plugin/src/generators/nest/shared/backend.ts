@@ -23,7 +23,7 @@ export function appModulePath(tree: Tree, service: string): string | undefined {
 
 export function assertServiceExists(tree: Tree, service: string): void {
   if (!tree.exists(joinPathFragments(serviceRoot(service), 'project.json'))) {
-    throw new Error(`Nest service ${service} does not exist. Run nest-service.`);
+    throw new Error(`Nest service ${service} does not exist. Run nest-microservice.`);
   }
 }
 

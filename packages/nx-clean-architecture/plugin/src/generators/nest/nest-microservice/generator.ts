@@ -1,7 +1,7 @@
 import { formatFiles, installPackagesTask, runTasksInSerial } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { applicationGenerator } from '@nx/nest';
-import { applyNestServiceRepairs } from './nest-service.js';
+import { applyNestServiceRepairs } from './nest-microservice.js';
 import { assertProjectDoesNotExist, pinAngularCompatibleVitest, tags } from '../../../lib/project.js';
 import { assertGeneratorName } from '../../../lib/names.js';
 import type { NestServiceGeneratorSchema } from './schema.js';

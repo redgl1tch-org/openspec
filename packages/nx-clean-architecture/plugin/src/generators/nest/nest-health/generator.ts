@@ -28,7 +28,7 @@ export default async function nestHealthGenerator(tree: Tree, schema: NestHealth
     const appModule = appModulePath(tree, schema.service);
     if (!appModule) {
       throw new Error(
-        `Nest app.module.ts is missing for service ${schema.service}. Run nest-service or pass --module.`
+        `Nest app.module.ts is missing for service ${schema.service}. Run nest-microservice or pass --module.`
       );
     }
     modulePath = appModule;

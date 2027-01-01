@@ -23,7 +23,7 @@ const TEMPLATE_ROOTS: Record<string, string> = {
   backend: '../generators/nest/shared/templates',
   docs: '../generators/docs/templates',
   frontend: '../generators/angular/shared/templates',
-  'nest-service': '../generators/nest/nest-service/templates',
+  'nest-microservice': '../generators/nest/nest-microservice/templates',
 };
 
 export function libTemplate(relativePath: string): string {

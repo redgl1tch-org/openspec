@@ -1,5 +1,7 @@
 import {
+  generateFiles,
   joinPathFragments,
+  OverwriteStrategy,
   readProjectConfiguration,
   updateProjectConfiguration,
 } from '@nx/devkit';
@@ -82,7 +84,7 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
     }
     updatedMain = updatedMain.replace(
       'await app.listen',
-      renderTemplate(libTemplate('nest-service/swagger-main.ts'), { name }).replace(/\n$/, '')
+      renderTemplate(libTemplate('nest-microservice/swagger-main.ts'), { name }).replace(/\n$/, '')
     );
   }
   if (!/\bapp\.enableShutdownHooks\s*\(/.test(updatedMain)) {
@@ -132,23 +134,15 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
 
   const generateImport = tree.exists(nestedAppModule) ? './app/app.module' : './app.module';
   const generateOpenApiPath = joinPathFragments(root, 'src/generate-openapi.ts');
-  const generateOpenApi = renderTemplate(libTemplate('nest-service/generate-openapi.ts'), {
-    appModuleImport: generateImport,
-    name,
-  });
-
-  if (!tree.exists(mikroOrmConfigPath)) {
-    tree.write(mikroOrmConfigPath, renderTemplate(libTemplate('nest-service/mikro-orm.config.ts')));
-  }
-  if (!tree.exists(mikroOrmModulePath)) {
-    tree.write(mikroOrmModulePath, renderTemplate(libTemplate('nest-service/mikro-orm.module.ts')));
-  }
-  if (!tree.exists(configValidationPath)) {
-    tree.write(configValidationPath, renderTemplate(libTemplate('nest-service/env.validation.ts')));
-  }
+  generateFiles(
+    tree,
+    joinPathFragments(__dirname, 'files', 'repairs'),
+    root,
+    { appModuleImport: generateImport, name },
+    { overwriteStrategy: OverwriteStrategy.KeepExisting }
+  );
   tree.write(appModulePath, updatedAppModule);
   if (updatedMain !== currentMain) tree.write(mainPath, updatedMain);
-  if (!tree.exists(generateOpenApiPath)) tree.write(generateOpenApiPath, generateOpenApi);
   updateProjectConfiguration(tree, projectName, project);
 
   return addDependenciesToProject(

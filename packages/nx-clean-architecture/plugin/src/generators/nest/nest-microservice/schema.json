@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/schema",
   "cli": "nx",
-  "id": "nest-service",
+  "id": "nest-microservice",
   "type": "object",
   "properties": {
     "name": {

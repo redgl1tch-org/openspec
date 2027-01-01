@@ -1,5 +1,7 @@
 import {
+  generateFiles,
   joinPathFragments,
+  OverwriteStrategy,
   readProjectConfiguration,
   updateJson,
   updateProjectConfiguration,
@@ -45,18 +47,13 @@ export function applyAngularApplicationRepairs(
     },
   };
 
-  const proxy = renderTemplate(libTemplate('angular-application/proxy.conf.mjs'), { apiOrigin: options.apiOrigin });
-  const playwright = renderTemplate(libTemplate('angular-application/playwright.config.ts'), {
-    name: options.name,
-    port,
-  });
-
-  if (!tree.exists(typecheckConfigPath)) {
-    tree.write(typecheckConfigPath, renderTemplate(libTemplate('angular-application/tsconfig.typecheck.json')));
-  }
-  if (!tree.exists(proxyPath)) tree.write(proxyPath, proxy);
-  if (!tree.exists(proxyE2ePath)) tree.write(proxyE2ePath, proxy);
-  if (!tree.exists(playwrightPath)) tree.write(playwrightPath, playwright);
+  generateFiles(
+    tree,
+    joinPathFragments(__dirname, 'files', 'repairs'),
+    root,
+    { apiOrigin: options.apiOrigin, name: options.name, port },
+    { overwriteStrategy: OverwriteStrategy.KeepExisting }
+  );
   updateProjectConfiguration(tree, options.name, project);
 }
 

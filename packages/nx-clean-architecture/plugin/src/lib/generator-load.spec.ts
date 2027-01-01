@@ -11,7 +11,7 @@ test('plugin generators load under Node native TypeScript stripping', { timeout:
   const register = join(repo, 'node_modules/nx/dist/src/plugins/js/utils/register.js');
   for (const name of [
     'angular-application',
-    'nest-service',
+    'nest-microservice',
     'design-system',
     'ui-library',
     'shared-library',

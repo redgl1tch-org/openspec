@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import { applyNestServiceRepairs } from './nest-service.ts';
+import { applyNestServiceRepairs } from './nest-microservice.ts';
 import nestServiceGenerator from './generator.ts';
 import { createWorkspace, readTreeFile } from '../../../../tests/helpers/workspace.ts';
 
@@ -176,7 +176,7 @@ export class AppModule {}
   assert.match(appModule, /from '\.\/core\/persistence\/mikro-orm\.module'/);
 });
 
-test('nest-service throws when the service already exists', async () => {
+test('nest-microservice throws when the service already exists', async () => {
   const tree = createWorkspace();
   tree.write(
     'microservices/customers/project.json',
