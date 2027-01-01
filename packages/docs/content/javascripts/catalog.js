@@ -55,7 +55,16 @@ if (root) {
     selectedFile: "",
     collapsedFolders: new Set(),
     search: "",
+    preview: {
+      key: "",
+      status: "idle",
+      files: [],
+      error: null,
+      controller: null,
+    },
   };
+  const previewApi = window.__PREVIEW_API__ || "http://127.0.0.1:8787/api/preview";
+  let previewTimer;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -71,6 +80,77 @@ if (root) {
       state.values[arg.name] = defaults[arg.name] ?? (arg.enum?.[0] ?? "example");
     });
     state.selectedFile = "";
+    state.preview = { key: "", status: "idle", files: [], error: null, controller: null };
+  }
+
+  function currentOptions(generator) {
+    const options = {};
+    generator.args.forEach(arg => {
+      if (!state.checked.has(arg.name)) return;
+      if (arg.type === "boolean") {
+        options[arg.name] = true;
+        return;
+      }
+      const value = valueFor(arg.name);
+      options[arg.name] = arg.type === "number" ? Number(value) : value;
+    });
+    return options;
+  }
+
+  function commandText(generator) {
+    const flags = generator.args
+      .filter(arg => state.checked.has(arg.name))
+      .map(arg => shellQuote(arg.type === "boolean" ? `--${arg.name}` : `--${arg.name}=${valueFor(arg.name)}`));
+    return `nx g @nx-clean-architecture/plugin:${generator.id}${flags.length ? ` ${flags.join(" ")}` : ""}`;
+  }
+
+  function updateCommand(command, generator) {
+    command.textContent = commandText(generator);
+  }
+
+  async function ensurePreview(generator, renderAfter = true) {
+    const key = `${generator.id}:${JSON.stringify(currentOptions(generator))}`;
+    if (state.preview.key === key && (state.preview.status === "loading" || state.preview.status === "ready")) {
+      return;
+    }
+    if (state.preview.controller) state.preview.controller.abort();
+    const controller = new AbortController();
+    state.preview.key = key;
+    state.preview.status = "loading";
+    state.preview.files = [];
+    state.preview.error = null;
+    state.preview.controller = controller;
+    if (renderAfter) render();
+
+    try {
+      const response = await fetch(previewApi, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ generator: generator.id, options: currentOptions(generator) }),
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        const payload = await response.json().catch(() => ({}));
+        throw new Error(payload.error || `Preview request failed with ${response.status}`);
+      }
+      const data = await response.json();
+      if (controller.signal.aborted || state.preview.key !== key) return;
+      state.preview.status = "ready";
+      state.preview.files = (data.changes || []).map(change => ({
+        path: change.path,
+        type: change.type,
+        content: change.content,
+        source: String(change.type || "generated").toLowerCase(),
+      }));
+      state.preview.controller = null;
+      render();
+    } catch (error) {
+      if (controller.signal.aborted || state.preview.key !== key) return;
+      state.preview.status = "error";
+      state.preview.error = error.message;
+      state.preview.controller = null;
+      render();
+    }
   }
 
   function valueFor(name) {
@@ -295,7 +375,7 @@ if (root) {
       editor.appendChild(body);
       return;
     }
-    const lines = fileContent(generator, file).replace(/\n$/, "").split("\n");
+    const lines = String(file?.content ?? fileContent(generator, file)).replace(/\n$/, "").split("\n");
     lines.forEach((line, index) => {
       body.appendChild(element("span", "editor-line-number", String(index + 1)));
       const codeLine = element("span", "editor-line");
@@ -321,7 +401,15 @@ if (root) {
 
   function renderWorkspace(workspace, editor, generator) {
     workspace.replaceChildren();
-    const files = collectFiles(generator);
+    if (state.preview.status === "loading") {
+      workspace.appendChild(element("div", "editor-empty", "Running generator preview…"));
+      return;
+    }
+    if (state.preview.status === "error") {
+      workspace.appendChild(element("div", "editor-empty", state.preview.error || "Preview failed."));
+      return;
+    }
+    const files = state.preview.files || [];
     const previousFileName = state.selectedFile.split("/").pop();
     const selectedFile = files.find(file => file.path === state.selectedFile)
       || files.find(file => displayName(file) === previousFileName)
@@ -372,7 +460,7 @@ if (root) {
         if (file.path === state.selectedFile) button.classList.add("is-active");
         const extension = displayName(file).split(".").pop().toLowerCase();
         const iconClass = ["ts", "tsx", "js", "json", "html", "scss", "md", "yml", "yaml", "toml"].includes(extension) ? `file-icon file-icon--${extension}` : "file-icon";
-        button.append(element("span", iconClass, extension.slice(0, 3).toUpperCase()), element("span", "tree-name", displayName(file)));
+        button.append(element("span", iconClass, extension.slice(0, 4).toUpperCase()), element("span", "tree-name", displayName(file)));
         button.addEventListener("click", () => {
           state.selectedFile = file.path;
           workspace.querySelectorAll(".tree-file").forEach(item => {
@@ -548,7 +636,8 @@ if (root) {
         if (control) control.disabled = !active;
         const booleanState = valueCell.querySelector(".argument-boolean");
         if (booleanState) booleanState.textContent = active ? "Enabled" : "Not included";
-        updatePreview(generator, command, workspace, editor);
+        updateCommand(command, generator);
+        ensurePreview(generator);
       });
       useCell.appendChild(enabled);
       row.appendChild(useCell);
@@ -577,7 +666,8 @@ if (root) {
         select.disabled = !state.checked.has(arg.name);
         select.addEventListener("change", event => {
           state.values[arg.name] = event.target.value;
-          updatePreview(generator, command, workspace, editor);
+          updateCommand(command, generator);
+        ensurePreview(generator);
         });
         valueCell.appendChild(select);
       } else {
@@ -588,7 +678,9 @@ if (root) {
         input.setAttribute("aria-label", `Value for ${arg.name}`);
         input.addEventListener("input", event => {
           state.values[arg.name] = event.target.value;
-          updatePreview(generator, command, workspace, editor);
+          updateCommand(command, generator);
+          window.clearTimeout(previewTimer);
+          previewTimer = window.setTimeout(() => ensurePreview(generator), 350);
         });
         valueCell.appendChild(input);
       }
@@ -632,7 +724,7 @@ if (root) {
     commandActions.append(element("span", "section-hint", "Copy into your terminal"), copyButton);
     commandHeading.append(element("h3", "", "Command"), commandActions);
     main.appendChild(commandHeading);
-    const command = element("pre", "preview-command");
+    const command = element("pre", "preview-command", commandText(generator));
     main.appendChild(command);
     const outputHeading = element("div", "section-heading output-heading");
     outputHeading.append(element("h3", "", "Workspace preview"), element("span", "live-badge", "LIVE"));
@@ -644,7 +736,8 @@ if (root) {
     shell.append(sidebar, main);
     page.appendChild(shell);
     root.appendChild(page);
-    updatePreview(generator, command, workspace, editor);
+    renderWorkspace(workspace, editor, generator);
+    ensurePreview(generator, false);
   }
 
   initGenerator(generators.find(item => item.id === state.selected));
