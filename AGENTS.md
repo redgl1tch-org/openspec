@@ -9,10 +9,11 @@ This repository publishes portable OpenSpec schemas and the tooling around them.
 | `packages/nx-clean-architecture/schema/` | Canonical installable OpenSpec schema, references, templates, and schema tests |
 | `packages/nx-clean-architecture/skills/` | Skills distributed with the schema |
 | `packages/nx-clean-architecture/plugin/` | Nx generators, their templates, and generator tests |
+| `packages/docs/` | Zensical documentation site, including the schema and generator catalog |
 | `packages/nx-clean-architecture/installer/` | Installer scripts and tests |
 | `.github/workflows/` | CI validation and tagged plugin releases |
 
-When changing an Nx generator, inspect its tests and generated files/templates as well as the generator implementation. When changing the schema or installer, check the corresponding consumer-facing behavior and tests.
+When changing an Nx generator, inspect its tests and generated files/templates as well as the generator implementation. When changing a generator's implementation, schema, templates, or generated files, review and update the corresponding documentation in `packages/docs`, especially the generator catalog entries, arguments, command previews, and generated-file lists. When changing the schema or installer, check the corresponding consumer-facing behavior and tests.
 
 ## Toolchain and checks
 
