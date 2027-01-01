@@ -1,4 +1,4 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertFileDoesNotExist, assertModuleExists, moduleRoot } from '../shared/frontend.js';
 import {
@@ -10,7 +10,6 @@ import {
   renderFacade,
 } from '../shared/frontend-wiring.js';
 import { classify } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularFacadeGeneratorSchema } from './schema.js';
 
 export default async function angularFacadeGenerator(tree: Tree, schema: AngularFacadeGeneratorSchema) {
@@ -21,7 +20,12 @@ export default async function angularFacadeGenerator(tree: Tree, schema: Angular
   assertFileDoesNotExist(tree, specPath);
   const facade = `${classify(schema.module)}Facade`;
   tree.write(path, renderFacade(schema.module, listUseCases(tree, schema.app, schema.module)));
-  tree.write(specPath, renderTemplate(generatorTemplate(import.meta.url, 'facade.spec.template.ts'), { facade, moduleName: schema.module }));
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), joinPathFragments(moduleRoot(schema.app, schema.module), 'infrastructure/state'), {
+    module: schema.module,
+    moduleName: schema.module,
+    facade,
+    tmpl: '',
+  });
   ensureProvideImport(
     tree,
     schema.app,

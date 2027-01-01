@@ -1,4 +1,4 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot, serviceRoot } from '../shared/backend.js';
 import {
@@ -10,7 +10,6 @@ import {
 import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
 import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { classify, moduleErrorType } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestMikroOrmRepositoryGeneratorSchema } from './schema.js';
 
 export default async function nestMikroOrmRepositoryGenerator(
@@ -40,23 +39,14 @@ export default async function nestMikroOrmRepositoryGenerator(
   assertFileDoesNotExist(tree, path);
   assertFileDoesNotExist(tree, specPath);
   const entity = classify(schema.name);
-  tree.write(
-    path,
-    renderTemplate(generatorTemplate(import.meta.url, 'mikro-orm-repository.ts'), {
-      resultImport,
-      entity,
-      name: schema.name,
-      errorType: moduleErrorType(schema.module),
-      moduleName: schema.module,
-    })
-  );
-  tree.write(
-    specPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'mikro-orm-repository.spec.template.ts'), {
-      entity,
-      name: schema.name,
-    })
-  );
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), root, {
+    name: schema.name,
+    resultImport,
+    entity,
+    errorType: moduleErrorType(schema.module),
+    moduleName: schema.module,
+    tmpl: '',
+  });
   ensureModuleImport(
     tree,
     schema.service,

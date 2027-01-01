@@ -7,12 +7,19 @@
     "service": {
       "type": "string",
       "description": "Nest service name",
-      "$default": { "$source": "argv", "index": 0 }
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
     },
     "module": {
       "type": "string",
-      "description": "Nest module name (optional, registers in app.module if omitted)"
+      "description": "Nest module name (optional, registers in app.module if omitted)",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
     }
   },
-  "required": ["service"]
+  "required": [
+    "service"
+  ]
 }

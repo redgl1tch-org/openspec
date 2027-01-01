@@ -1,8 +1,7 @@
-import { formatFiles } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments, OverwriteStrategy } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { libraryGenerator } from '@nx/js';
 import { assertProjectDoesNotExist, pinAngularCompatibleVitest, tags } from '../../lib/project.js';
-import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 import type { SharedLibraryGeneratorSchema } from './schema.js';
 
 export default async function sharedLibraryGenerator(tree: Tree, schema: SharedLibraryGeneratorSchema) {
@@ -18,12 +17,13 @@ export default async function sharedLibraryGenerator(tree: Tree, schema: SharedL
     unitTestRunner: 'vitest',
     linter: 'eslint',
   });
-  if (!tree.exists(`packages/shared/${schema.name}/README.md`)) {
-    tree.write(
-      `packages/shared/${schema.name}/README.md`,
-      renderTemplate(generatorTemplate(import.meta.url, 'README.md'), { name: schema.name })
-    );
-  }
+  generateFiles(
+    tree,
+    joinPathFragments(__dirname, 'files'),
+    `packages/shared/${schema.name}`,
+    { name: schema.name },
+    { overwriteStrategy: OverwriteStrategy.KeepExisting }
+  );
   pinAngularCompatibleVitest(tree);
   await formatFiles(tree);
   return install;

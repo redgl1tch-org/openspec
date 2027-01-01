@@ -1,11 +1,10 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertServiceExists, assertNestModuleExists, serviceRoot, nestModuleRoot } from '../shared/backend.js';
 import { resolveUseCase } from '../shared/backend-wiring.js';
 import { addDependenciesToProject, nestPackageRange } from '../../../lib/dependencies.js';
 import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { camel, classify } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestCronJobGeneratorSchema } from './schema.js';
 
 export default async function nestCronJobGenerator(tree: Tree, schema: NestCronJobGeneratorSchema) {
@@ -27,25 +26,23 @@ export default async function nestCronJobGenerator(tree: Tree, schema: NestCronJ
   assertFileDoesNotExist(tree, path);
   if (hasUseCase) assertFileDoesNotExist(tree, specPath);
 
-  tree.write(
-    path,
-    renderTemplate(generatorTemplate(import.meta.url, 'cron-job.ts'), {
-      className: `${classify(schema.name)}CronJob`,
-      expression: schema.expression || '0 * * * *',
-      useCaseClass: hasUseCase ? useCase!.className : '',
-      useCaseImport: hasUseCase ? useCase!.importPath.replace('../../../application', '../../application') : '',
-      useCaseCamel: hasUseCase ? camel(schema.useCase!) : '',
-      hasUseCase,
-    })
-  );
+  generateFiles(tree, joinPathFragments(__dirname, 'files/cron'), joinPathFragments(base, dir), {
+    name: schema.name,
+    className: `${classify(schema.name)}CronJob`,
+    expression: schema.expression || '0 * * * *',
+    useCaseClass: hasUseCase ? useCase!.className : '',
+    useCaseImport: hasUseCase ? useCase!.importPath.replace('../../../application', '../../application') : '',
+    useCaseCamel: hasUseCase ? camel(schema.useCase!) : '',
+    hasUseCase,
+    tmpl: '',
+  });
+
   if (hasUseCase) {
-    tree.write(
-      specPath,
-      renderTemplate(generatorTemplate(import.meta.url, 'cron-job.spec.template.ts'), {
-        className: `${classify(schema.name)}CronJob`,
-        name: schema.name,
-      })
-    );
+    generateFiles(tree, joinPathFragments(__dirname, 'files/spec'), joinPathFragments(base, dir), {
+      name: schema.name,
+      className: `${classify(schema.name)}CronJob`,
+      tmpl: '',
+    });
   }
   await formatFiles(tree);
   return addDependenciesToProject(tree, serviceRoot(schema.service), {

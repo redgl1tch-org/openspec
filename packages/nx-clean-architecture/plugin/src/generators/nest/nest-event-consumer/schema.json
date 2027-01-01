@@ -7,11 +7,32 @@
     "name": {
       "type": "string",
       "description": "Event name",
-      "$default": { "$source": "argv", "index": 0 }
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
     },
-    "module": { "type": "string", "description": "Nest module name" },
-    "service": { "type": "string", "description": "Nest service name" },
-    "useCase": { "type": "string", "description": "Command or query name" }
+    "module": {
+      "type": "string",
+      "description": "Nest module name",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "service": {
+      "type": "string",
+      "description": "Nest service name",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "useCase": {
+      "type": "string",
+      "description": "Command or query name",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    }
   },
-  "required": ["name", "module", "service", "useCase"]
+  "required": [
+    "name",
+    "module",
+    "service",
+    "useCase"
+  ]
 }

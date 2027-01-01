@@ -1,10 +1,9 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot } from '../shared/backend.js';
 import { resolveUseCase } from '../shared/backend-wiring.js';
 import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { camel, classify } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestEventConsumerGeneratorSchema } from './schema.js';
 
 export default async function nestEventConsumerGenerator(tree: Tree, schema: NestEventConsumerGeneratorSchema) {
@@ -23,22 +22,13 @@ export default async function nestEventConsumerGenerator(tree: Tree, schema: Nes
   assertFileDoesNotExist(tree, path);
   assertFileDoesNotExist(tree, specPath);
   const consumer = `${classify(schema.name)}Consumer`;
-  tree.write(
-    path,
-    renderTemplate(generatorTemplate(import.meta.url, 'consumer.ts'), {
-      useCaseClass: useCase.className,
-      useCaseImport: useCase.importPath.replace('../../../application', '../../application'),
-      consumer,
-      useCaseCamel: camel(schema.useCase),
-      name: schema.name,
-    })
-  );
-  tree.write(
-    specPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'consumer.spec.template.ts'), {
-      consumer,
-      name: schema.name,
-    })
-  );
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), joinPathFragments(nestModuleRoot(schema.service, schema.module), 'infrastructure/events'), {
+    name: schema.name,
+    useCaseClass: useCase.className,
+    useCaseImport: useCase.importPath.replace('../../../application', '../../application'),
+    consumer,
+    useCaseCamel: camel(schema.useCase),
+    tmpl: '',
+  });
   await formatFiles(tree);
 }

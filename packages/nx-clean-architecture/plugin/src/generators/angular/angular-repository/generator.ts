@@ -1,4 +1,4 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import {
   assertFileDoesNotExist,
@@ -8,7 +8,6 @@ import {
 import { resolveResultImport } from '../../../lib/guards.js';
 import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { classify, moduleErrorType } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularRepositoryGeneratorSchema } from './schema.js';
 
 export default async function angularRepositoryGenerator(tree: Tree, schema: AngularRepositoryGeneratorSchema) {
@@ -26,16 +25,14 @@ export default async function angularRepositoryGenerator(tree: Tree, schema: Ang
   const install = addResultPackageDependency(tree, resultImport);
   const path = joinPathFragments(root, 'domain', `${schema.name}.repository.ts`);
   assertFileDoesNotExist(tree, path);
-  tree.write(
-    path,
-    renderTemplate(generatorTemplate(import.meta.url, 'repository.ts'), {
-      resultImport,
-      model: classify(schema.name),
-      name: schema.name,
-      errorType: moduleErrorType(schema.module),
-      moduleName: schema.module,
-    })
-  );
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), joinPathFragments(root, 'domain'), {
+    name: schema.name,
+    resultImport,
+    model: classify(schema.name),
+    errorType: moduleErrorType(schema.module),
+    moduleName: schema.module,
+    tmpl: '',
+  });
   await formatFiles(tree);
   return install;
 }

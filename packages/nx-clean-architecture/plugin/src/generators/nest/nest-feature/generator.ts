@@ -1,10 +1,9 @@
-import { joinPathFragments } from '@nx/devkit';
+import { joinPathFragments, runTasksInSerial } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { appModulePath, assertNestModuleExists, assertServiceExists, nestModuleRoot, serviceRoot } from '../shared/backend.js';
 import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
 import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { assertGeneratorName, classify } from '../../../lib/names.js';
-import { appendDecoratorArrayElement, ensureNamedImport } from '../../../lib/typescript-edits.js';
 import type { NestFeatureGeneratorSchema } from './schema.js';
 import nestModuleGenerator from '../nest-module/generator.js';
 import nestEntityGenerator from '../nest-entity/generator.js';
@@ -25,6 +24,7 @@ export default async function nestFeatureGenerator(tree: Tree, schema: NestFeatu
   assertGeneratorName(schema.useCase, 'Nest use case name');
   const resultImport = resolveResultImport(tree);
   const install = addResultPackageDependency(tree, resultImport, serviceRoot(schema.service));
+  const tasks: Array<() => void | Promise<void>> = [install];
 
   const root = nestModuleRoot(schema.service, schema.module);
   const modulePath = joinPathFragments(root, `${schema.module}.module.ts`);
@@ -42,24 +42,7 @@ export default async function nestFeatureGenerator(tree: Tree, schema: NestFeatu
   if (!moduleExists && !rootAppModulePath) {
     throw new Error(`Nest app.module.ts is missing for service ${schema.service}`);
   }
-  if (!moduleExists && rootAppModulePath) {
-    const nested = rootAppModulePath.endsWith('src/app/app.module.ts');
-    const from = nested ? `../modules/${schema.module}` : `./modules/${schema.module}`;
-    const appModule = tree.read(rootAppModulePath, 'utf8') ?? '';
-    const withImport = ensureNamedImport(
-      appModule,
-      `${classify(schema.module)}Module`,
-      from,
-      rootAppModulePath
-    );
-    appendDecoratorArrayElement(
-      withImport,
-      'Module',
-      'imports',
-      `${classify(schema.module)}Module`,
-      rootAppModulePath
-    );
-  }
+  // Module registration is handled by nestModuleGenerator when the module is created.
   if (schema.persistence && repository !== schema.entity) {
     throw new Error('The MikroORM adapter requires repository to match entity; omit repository or use the same name');
   }
@@ -122,44 +105,54 @@ export default async function nestFeatureGenerator(tree: Tree, schema: NestFeatu
   }
 
   if (!moduleExists) {
-    await nestModuleGenerator(tree, { name: schema.module, service: schema.service });
+    const task = await nestModuleGenerator(tree, { name: schema.module, service: schema.service });
+    if (task) tasks.push(task);
   }
   if (!tree.exists(errorsPath)) {
-    await nestErrorsGenerator(tree, { module: schema.module, service: schema.service });
+    const task = await nestErrorsGenerator(tree, { module: schema.module, service: schema.service });
+    if (task) tasks.push(task);
   }
-  await nestEntityGenerator(tree, { name: schema.entity, module: schema.module, service: schema.service });
-  await nestRepositoryGenerator(tree, { name: repository, module: schema.module, service: schema.service });
+  const entityTask = await nestEntityGenerator(tree, { name: schema.entity, module: schema.module, service: schema.service });
+  if (entityTask) tasks.push(entityTask);
+  const repositoryTask = await nestRepositoryGenerator(tree, { name: repository, module: schema.module, service: schema.service });
+  if (repositoryTask) tasks.push(repositoryTask);
   if (schema.kind === 'command') {
-    await nestCommandGenerator(tree, {
+    const task = await nestCommandGenerator(tree, {
       name: schema.useCase,
       module: schema.module,
       service: schema.service,
       repository,
     });
+    if (task) tasks.push(task);
   } else {
-    await nestQueryGenerator(tree, {
+    const task = await nestQueryGenerator(tree, {
       name: schema.useCase,
       module: schema.module,
       service: schema.service,
       repository,
     });
+    if (task) tasks.push(task);
   }
   if (schema.persistence) {
-    await nestOrmEntityGenerator(tree, { name: schema.entity, module: schema.module, service: schema.service });
-    await nestMapperGenerator(tree, { name: schema.entity, module: schema.module, service: schema.service });
-    await nestMikroOrmRepositoryGenerator(tree, {
+    const ormTask = await nestOrmEntityGenerator(tree, { name: schema.entity, module: schema.module, service: schema.service });
+    if (ormTask) tasks.push(ormTask);
+    const mapperTask = await nestMapperGenerator(tree, { name: schema.entity, module: schema.module, service: schema.service });
+    if (mapperTask) tasks.push(mapperTask);
+    const repoTask = await nestMikroOrmRepositoryGenerator(tree, {
       name: schema.entity,
       module: schema.module,
       service: schema.service,
     });
+    if (repoTask) tasks.push(repoTask);
   }
   if (schema.controller) {
-    await nestControllerGenerator(tree, {
+    const task = await nestControllerGenerator(tree, {
       name: schema.useCase,
       module: schema.module,
       service: schema.service,
       useCase: schema.useCase,
     });
+    if (task) tasks.push(task);
   }
-  return install;
+  return runTasksInSerial(...tasks);
 }
