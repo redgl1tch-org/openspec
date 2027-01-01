@@ -503,24 +503,6 @@ if (root) {
     if (!generator) return;
 
     const page = element("section", "catalog-page");
-    const hero = element("header", "catalog-hero");
-    const heroCopy = element("div", "catalog-hero-copy");
-    heroCopy.append(
-      element("div", "catalog-kicker", "GENERATOR WORKBENCH"),
-      element("h2", "catalog-hero-title", "From options to files."),
-      element("p", "catalog-hero-description", "Set the inputs. Follow the output.")
-    );
-    const heroAside = element("div", "catalog-hero-aside");
-    heroAside.append(
-      element("div", "catalog-total-group", ""),
-      element("div", "catalog-flow", "LIVE PREVIEW")
-    );
-    heroAside.querySelector(".catalog-total-group").append(
-      element("strong", "catalog-total", String(generators.length)),
-      element("span", "catalog-total-label", "generators")
-    );
-    hero.append(heroCopy, heroAside);
-    page.appendChild(hero);
 
     const shell = element("div", "generator-catalog");
     const sidebar = element("aside", "catalog-sidebar");
