@@ -1,0 +1,28 @@
+[project]
+site_name = "OpenSpec Nx Clean Architecture"
+docs_dir = "content"
+site_dir = "site"
+nav = [
+  { "Home" = "index.md" },
+  { "Schema" = "schema/index.md" },
+  { "Generators" = "generators/index.md" },
+]
+extra_javascript = [
+  { path = "javascripts/catalog.js", type = "module" },
+]
+extra_css = [
+  "stylesheets/extra.css",
+]
+
+[project.theme]
+variant = "modern"
+
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "material/brightness-4"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+scheme = "default"
+toggle.icon = "material/brightness-7"
+toggle.name = "Switch to dark mode"
