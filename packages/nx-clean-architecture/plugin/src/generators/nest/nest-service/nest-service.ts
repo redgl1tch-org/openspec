@@ -99,7 +99,12 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
     );
   }
 
-  const project = readProjectConfiguration(tree, name);
+  let project;
+  try {
+    project = readProjectConfiguration(tree, name);
+  } catch {
+    project = readProjectConfiguration(tree, `${name}-service`);
+  }
   project.targets = project.targets ?? {};
   project.targets.openapi ??= {
     executor: 'nx:run-commands',

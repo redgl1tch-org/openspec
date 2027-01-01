@@ -125,6 +125,8 @@ async function main() {
   console.warn = toStderr;
   try {
     await factory(tree, options);
+  } catch (error) {
+    throw error;
   } finally {
     process.stdout.write = originalStdoutWrite;
     console.log = originalConsole.log;
