@@ -1,25 +1,8 @@
-import { installPackagesTask, joinPathFragments, updateJson } from '@nx/devkit';
+import { addDependenciesToPackageJson, getDependencyVersionFromPackageJson, installPackagesTask, joinPathFragments, runTasksInSerial } from '@nx/devkit';
 import type { GeneratorCallback, Tree } from '@nx/devkit';
-
-type PackageJson = {
-  dependencies?: Record<string, string>;
-  devDependencies?: Record<string, string>;
-  [key: string]: unknown;
-};
 
 const DEFAULT_NEST_MAJOR = 12;
 const DEFAULT_ANGULAR_MAJOR = 22;
-
-function readPackageJson(tree: Tree, path: string): PackageJson | undefined {
-  if (!tree.exists(path)) return undefined;
-  const source = tree.read(path, 'utf8');
-  if (!source) return undefined;
-  try {
-    return JSON.parse(source) as PackageJson;
-  } catch {
-    return undefined;
-  }
-}
 
 function packagePaths(projectRoot?: string): string[] {
   return projectRoot ? ['package.json', joinPathFragments(projectRoot, 'package.json')] : ['package.json'];
@@ -27,8 +10,7 @@ function packagePaths(projectRoot?: string): string[] {
 
 function declaredVersion(tree: Tree, packageName: string, projectRoot?: string): string | undefined {
   for (const path of packagePaths(projectRoot)) {
-    const pkg = readPackageJson(tree, path);
-    const version = pkg?.dependencies?.[packageName] ?? pkg?.devDependencies?.[packageName];
+    const version = getDependencyVersionFromPackageJson(tree, packageName, path);
     if (version) return version;
   }
   return undefined;
@@ -85,36 +67,6 @@ export function angularMajorRange(tree: Tree, packageName = '@angular/core'): st
   return `^${angularMajorVersion(tree)}.0.0`;
 }
 
-function mergeDependencies(
-  tree: Tree,
-  path: string,
-  dependencies: Record<string, string>,
-  devDependencies: Record<string, string>
-): boolean {
-  if (!tree.exists(path)) return false;
-  let changed = false;
-  updateJson(tree, path, (json: PackageJson) => {
-    for (const [packageName, version] of Object.entries(dependencies)) {
-      const deps = json.dependencies ?? {};
-      const devDeps = json.devDependencies ?? {};
-      if (!deps[packageName] && !devDeps[packageName]) {
-        json.dependencies = { ...deps, [packageName]: version };
-        changed = true;
-      }
-    }
-    for (const [packageName, version] of Object.entries(devDependencies)) {
-      const deps = json.dependencies ?? {};
-      const devDeps = json.devDependencies ?? {};
-      if (!deps[packageName] && !devDeps[packageName]) {
-        json.devDependencies = { ...devDeps, [packageName]: version };
-        changed = true;
-      }
-    }
-    return json;
-  });
-  return changed;
-}
-
 /**
  * Adds dependencies to the workspace root package.json and, when present, to
  * the project-level package.json used by Nx 24 Nest applications.
@@ -125,14 +77,15 @@ export function addDependenciesToProject(
   dependencies: Record<string, string>,
   devDependencies: Record<string, string> = {}
 ): GeneratorCallback {
-  let changed = mergeDependencies(tree, 'package.json', dependencies, devDependencies);
+  const callbacks: GeneratorCallback[] = [];
+  callbacks.push(addDependenciesToPackageJson(tree, dependencies, devDependencies, 'package.json', true));
   if (projectRoot) {
     const projectPackage = joinPathFragments(projectRoot, 'package.json');
-    if (mergeDependencies(tree, projectPackage, dependencies, devDependencies)) {
-      changed = true;
+    if (tree.exists(projectPackage)) {
+      callbacks.push(addDependenciesToPackageJson(tree, dependencies, devDependencies, projectPackage, true));
     }
   }
-  return changed ? () => installPackagesTask(tree) : () => {};
+  return () => runTasksInSerial(...callbacks)();
 }
 
 export function addWorkspaceDependency(
@@ -145,7 +98,11 @@ export function addWorkspaceDependency(
     : ['package.json', joinPathFragments(projectRootOrPaths, 'package.json')];
   let changed = false;
   for (const path of paths) {
-    changed = mergeDependencies(tree, path, { [packageName]: 'workspace:*' }, {}) || changed;
+    if (!tree.exists(path)) continue;
+    const before = tree.read(path, 'utf8');
+    addDependenciesToPackageJson(tree, { [packageName]: 'workspace:*' }, {}, path, true);
+    const after = tree.read(path, 'utf8');
+    if (before !== after) changed = true;
   }
   return changed;
 }
