@@ -1,10 +1,9 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot } from '../shared/backend.js';
 import { addModuleController, backendSnippet, ensureModuleImport, resolveUseCase } from '../shared/backend-wiring.js';
 import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { camel, classify } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestControllerGeneratorSchema } from './schema.js';
 
 export default async function nestControllerGenerator(tree: Tree, schema: NestControllerGeneratorSchema) {
@@ -26,36 +25,19 @@ export default async function nestControllerGenerator(tree: Tree, schema: NestCo
   const request = `${classify(schema.name)}RequestDto`;
   const response = `${classify(schema.name)}ResponseDto`;
   const mapper = `map${classify(schema.module)}Failure`;
-  tree.write(
-    dtoPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'dto.ts'), { request, response, kind: useCase.kind })
-  );
-  tree.write(
-    controllerPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'controller.ts'), {
-      useCaseClass: useCase.className,
-      useCaseImport: useCase.importPath,
-      mapper,
-      moduleName: schema.module,
-      request,
-      response,
-      name: schema.name,
-      controller,
-      useCaseCamel: camel(schema.useCase),
-      kind: useCase.kind,
-    })
-  );
-  tree.write(
-    specPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'controller.spec.template.ts'), {
-      useCaseClass: useCase.className,
-      useCaseImport: useCase.importPath,
-      moduleName: schema.module,
-      controller,
-      name: schema.name,
-      kind: useCase.kind,
-    })
-  );
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), dir, {
+    name: schema.name,
+    useCaseClass: useCase.className,
+    useCaseImport: useCase.importPath,
+    mapper,
+    moduleName: schema.module,
+    request,
+    response,
+    controller,
+    useCaseCamel: camel(schema.useCase),
+    kind: useCase.kind,
+    tmpl: '',
+  });
   ensureModuleImport(
     tree,
     schema.service,

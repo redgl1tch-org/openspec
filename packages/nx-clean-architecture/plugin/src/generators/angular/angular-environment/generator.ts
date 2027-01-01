@@ -1,8 +1,7 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments, OverwriteStrategy } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertAppExists, appRoot } from '../shared/frontend.js';
 import { assertGeneratorName } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularEnvironmentGeneratorSchema } from './schema.js';
 
 export default async function angularEnvironmentGenerator(tree: Tree, schema: AngularEnvironmentGeneratorSchema) {
@@ -13,11 +12,12 @@ export default async function angularEnvironmentGenerator(tree: Tree, schema: An
   const devPath = joinPathFragments(envDir, 'environment.ts');
   const prodPath = joinPathFragments(envDir, 'environment.prod.ts');
 
-  if (!tree.exists(devPath)) {
-    tree.write(devPath, renderTemplate(generatorTemplate(import.meta.url, 'environment.ts'), { apiUrl }));
-  }
-  if (!tree.exists(prodPath)) {
-    tree.write(prodPath, renderTemplate(generatorTemplate(import.meta.url, 'environment.prod.ts'), { apiUrl }));
-  }
+  generateFiles(
+    tree,
+    joinPathFragments(__dirname, 'files'),
+    envDir,
+    { apiUrl },
+    { overwriteStrategy: OverwriteStrategy.KeepExisting }
+  );
   await formatFiles(tree);
 }

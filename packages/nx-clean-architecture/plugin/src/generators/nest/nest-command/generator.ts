@@ -1,11 +1,10 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot, serviceRoot } from '../shared/backend.js';
 import { wireNestUseCase } from '../shared/backend-wiring.js';
 import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
 import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { camel, classify, moduleErrorType } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestCommandGeneratorSchema } from './schema.js';
 
 export default async function nestCommandGenerator(tree: Tree, schema: NestCommandGeneratorSchema) {
@@ -24,29 +23,18 @@ export default async function nestCommandGenerator(tree: Tree, schema: NestComma
   assertFileDoesNotExist(tree, path);
   assertFileDoesNotExist(tree, specPath);
   const entityClass = classify(schema.repository);
-  tree.write(
-    path,
-    renderTemplate(generatorTemplate(import.meta.url, 'command.ts'), {
-      resultImport,
-      repositoryClass: `${classify(schema.repository)}Repository`,
-      repository: schema.repository,
-      repositoryCamel: camel(schema.repository),
-      entityClass,
-      errorType: moduleErrorType(schema.module),
-      moduleName: schema.module,
-      useCase: classify(schema.name),
-    })
-  );
-  tree.write(
-    specPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'command.spec.template.ts'), {
-      repositoryClass: `${classify(schema.repository)}Repository`,
-      repository: schema.repository,
-      entityClass,
-      name: schema.name,
-      useCase: classify(schema.name),
-    })
-  );
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), joinPathFragments(root, 'application', schema.name), {
+    name: schema.name,
+    resultImport,
+    repositoryClass: `${classify(schema.repository)}Repository`,
+    repository: schema.repository,
+    repositoryCamel: camel(schema.repository),
+    entityClass,
+    errorType: moduleErrorType(schema.module),
+    moduleName: schema.module,
+    useCase: classify(schema.name),
+    tmpl: '',
+  });
   wireNestUseCase(tree, {
     service: schema.service,
     moduleName: schema.module,

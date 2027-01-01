@@ -1,11 +1,10 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { appModulePath, assertNestModuleExists, assertServiceExists, nestModuleRoot, serviceRoot } from '../shared/backend.js';
 import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { addDependenciesToProject, nestPackageRange } from '../../../lib/dependencies.js';
 import { assertGeneratorName } from '../../../lib/names.js';
 import { appendDecoratorArrayElement, ensureNamedImport } from '../../../lib/typescript-edits.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestHealthGeneratorSchema } from './schema.js';
 
 export default async function nestHealthGenerator(tree: Tree, schema: NestHealthGeneratorSchema) {
@@ -38,8 +37,9 @@ export default async function nestHealthGenerator(tree: Tree, schema: NestHealth
       : './health/health.controller';
   }
 
-  tree.write(controllerPath, renderTemplate(generatorTemplate(import.meta.url, 'health.controller.ts')));
-  tree.write(specPath, renderTemplate(generatorTemplate(import.meta.url, 'health.controller.spec.template.ts')));
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), joinPathFragments(root, 'src/health'), {
+    tmpl: '',
+  });
 
   const current = tree.read(modulePath, 'utf8') ?? '';
   const withTerminusImport = ensureNamedImport(current, 'TerminusModule', '@nestjs/terminus', modulePath);

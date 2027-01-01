@@ -1,4 +1,4 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import {
   assertClientExists,
@@ -11,7 +11,6 @@ import { resolveResultImport } from '../../../lib/guards.js';
 import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { addProvider, ensureProvideImport, frontendSnippet } from '../shared/frontend-wiring.js';
 import { classify, moduleErrorType } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularHttpRepositoryGeneratorSchema } from './schema.js';
 
 export default async function angularHttpRepositoryGenerator(
@@ -38,27 +37,15 @@ export default async function angularHttpRepositoryGenerator(
   const model = classify(schema.name);
   const resultImport = resolveResultImport(tree);
   const install = addResultPackageDependency(tree, resultImport);
-  tree.write(
-    path,
-    renderTemplate(generatorTemplate(import.meta.url, 'http-repository.ts'), {
-      resultImport,
-      clientImport: clientImport(schema.client),
-      model,
-      name: schema.name,
-      errorType: moduleErrorType(schema.module),
-      moduleName: schema.module,
-    })
-  );
-  tree.write(
-    specPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'http-repository.spec.template.ts'), {
-      resultImport,
-      model,
-      name: schema.name,
-      errorType: moduleErrorType(schema.module),
-      moduleName: schema.module,
-    })
-  );
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), joinPathFragments(root, 'infrastructure/http'), {
+    name: schema.name,
+    resultImport,
+    clientImport: clientImport(schema.client),
+    model,
+    errorType: moduleErrorType(schema.module),
+    moduleName: schema.module,
+    tmpl: '',
+  });
   ensureProvideImport(
     tree,
     schema.app,

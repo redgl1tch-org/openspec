@@ -1,4 +1,4 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import {
   assertFileDoesNotExist,
@@ -9,7 +9,6 @@ import { resolveResultImport } from '../../../lib/guards.js';
 import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { wireUseCase, wireUseCaseIntoFacade } from '../shared/frontend-wiring.js';
 import { camel, classify, moduleErrorType } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularQueryGeneratorSchema } from './schema.js';
 
 export default async function angularQueryGenerator(tree: Tree, schema: AngularQueryGeneratorSchema) {
@@ -27,25 +26,17 @@ export default async function angularQueryGenerator(tree: Tree, schema: AngularQ
   const specPath = joinPathFragments(root, 'application', schema.name, `${schema.name}.qry.spec.ts`);
   assertFileDoesNotExist(tree, path);
   assertFileDoesNotExist(tree, specPath);
-  tree.write(
-    path,
-    renderTemplate(generatorTemplate(import.meta.url, 'query.ts'), {
-      resultImport,
-      repositoryClass: `${classify(schema.repository)}Repository`,
-      repository: schema.repository,
-      repositoryCamel: camel(schema.repository),
-      errorType: moduleErrorType(schema.module),
-      moduleName: schema.module,
-      useCase: classify(schema.name),
-    })
-  );
-  tree.write(
-    specPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'query.spec.template.ts'), {
-      useCase: classify(schema.name),
-      name: schema.name,
-    })
-  );
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), joinPathFragments(root, 'application', schema.name), {
+    name: schema.name,
+    resultImport,
+    repositoryClass: `${classify(schema.repository)}Repository`,
+    repository: schema.repository,
+    repositoryCamel: camel(schema.repository),
+    errorType: moduleErrorType(schema.module),
+    moduleName: schema.module,
+    useCase: classify(schema.name),
+    tmpl: '',
+  });
   wireUseCase(tree, {
     app: schema.app,
     moduleName: schema.module,

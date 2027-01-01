@@ -1,8 +1,7 @@
-import { formatFiles } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments, OverwriteStrategy } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { libraryGenerator } from '@nx/js';
 import { assertProjectDoesNotExist, pinAngularCompatibleVitest, tags } from '../../lib/project.js';
-import { generatorTemplate, renderTemplate } from '../../lib/render-template.js';
 
 export default async function designSystemGenerator(tree: Tree) {
   assertProjectDoesNotExist(tree, 'packages/frontend/design-system');
@@ -14,12 +13,13 @@ export default async function designSystemGenerator(tree: Tree) {
     unitTestRunner: 'vitest',
     linter: 'eslint',
   });
-  if (!tree.exists('packages/frontend/design-system/README.md')) {
-    tree.write(
-      'packages/frontend/design-system/README.md',
-      renderTemplate(generatorTemplate(import.meta.url, 'README.md'))
-    );
-  }
+  generateFiles(
+    tree,
+    joinPathFragments(__dirname, 'files'),
+    'packages/frontend/design-system',
+    {},
+    { overwriteStrategy: OverwriteStrategy.KeepExisting }
+  );
   pinAngularCompatibleVitest(tree);
   await formatFiles(tree);
   return install;

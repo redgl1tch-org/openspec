@@ -1,10 +1,9 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertNestModuleExists, nestModuleRoot, serviceRoot } from '../shared/backend.js';
 import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
 import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { classify, moduleErrorType } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestRepositoryGeneratorSchema } from './schema.js';
 
 export default async function nestRepositoryGenerator(tree: Tree, schema: NestRepositoryGeneratorSchema) {
@@ -22,16 +21,14 @@ export default async function nestRepositoryGenerator(tree: Tree, schema: NestRe
   const install = addResultPackageDependency(tree, resultImport, serviceRoot(schema.service));
   const path = joinPathFragments(root, 'domain', `${schema.name}.repository.ts`);
   assertFileDoesNotExist(tree, path);
-  tree.write(
-    path,
-    renderTemplate(generatorTemplate(import.meta.url, 'repository.ts'), {
-      resultImport,
-      entity: classify(schema.name),
-      name: schema.name,
-      errorType: moduleErrorType(schema.module),
-      moduleName: schema.module,
-    })
-  );
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), joinPathFragments(root, 'domain'), {
+    name: schema.name,
+    resultImport,
+    entity: classify(schema.name),
+    errorType: moduleErrorType(schema.module),
+    moduleName: schema.module,
+    tmpl: '',
+  });
   await formatFiles(tree);
   return install;
 }

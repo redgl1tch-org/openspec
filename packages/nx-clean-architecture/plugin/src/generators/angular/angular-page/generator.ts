@@ -1,4 +1,4 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import {
   assertAppExists,
@@ -9,7 +9,6 @@ import {
 } from '../shared/frontend.js';
 import { addAppRoute } from '../shared/frontend-wiring.js';
 import { camel, classify } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularPageGeneratorSchema } from './schema.js';
 
 export default async function angularPageGenerator(tree: Tree, schema: AngularPageGeneratorSchema) {
@@ -27,28 +26,15 @@ export default async function angularPageGenerator(tree: Tree, schema: AngularPa
     }
   }
   const page = `${classify(schema.name)}Page`;
-  tree.write(
-    joinPathFragments(dir, `${schema.name}.page.ts`),
-    renderTemplate(generatorTemplate(import.meta.url, 'page.ts'), {
-      moduleName: schema.module ?? '',
-      moduleCamel: schema.module ? camel(schema.module) : '',
-      facadeClass: schema.module ? `${classify(schema.module)}Facade` : '',
-      name: schema.name,
-      pageClass: page,
-    })
-  );
-  tree.write(
-    specPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'page.spec.template.ts'), {
-      name: schema.name,
-      pageClass: page,
-    })
-  );
-  tree.write(
-    joinPathFragments(dir, `${schema.name}.page.html`),
-    renderTemplate(generatorTemplate(import.meta.url, 'page.html'), { pageTitle: classify(schema.name) })
-  );
-  tree.write(joinPathFragments(dir, `${schema.name}.page.scss`), renderTemplate(generatorTemplate(import.meta.url, 'page.scss')));
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), dir, {
+    name: schema.name,
+    moduleName: schema.module ?? '',
+    moduleCamel: schema.module ? camel(schema.module) : '',
+    facadeClass: schema.module ? `${classify(schema.module)}Facade` : '',
+    pageClass: page,
+    pageTitle: classify(schema.name),
+    tmpl: '',
+  });
   addAppRoute(tree, schema.app, schema.name, schema.module);
   await formatFiles(tree);
 }

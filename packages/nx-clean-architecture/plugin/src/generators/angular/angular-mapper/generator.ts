@@ -1,8 +1,7 @@
-import { formatFiles, joinPathFragments } from '@nx/devkit';
+import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertFileDoesNotExist, assertModuleExists, moduleRoot } from '../shared/frontend.js';
 import { classify } from '../../../lib/names.js';
-import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularMapperGeneratorSchema } from './schema.js';
 
 export default async function angularMapperGenerator(tree: Tree, schema: AngularMapperGeneratorSchema) {
@@ -17,19 +16,10 @@ export default async function angularMapperGenerator(tree: Tree, schema: Angular
   assertFileDoesNotExist(tree, path);
   assertFileDoesNotExist(tree, specPath);
   const model = classify(schema.name);
-  tree.write(
-    path,
-    renderTemplate(generatorTemplate(import.meta.url, 'mapper.ts'), {
-      model,
-      name: schema.name,
-    })
-  );
-  tree.write(
-    specPath,
-    renderTemplate(generatorTemplate(import.meta.url, 'mapper.spec.template.ts'), {
-      model,
-      name: schema.name,
-    })
-  );
+  generateFiles(tree, joinPathFragments(__dirname, 'files'), joinPathFragments(root, 'infrastructure/http'), {
+    name: schema.name,
+    model,
+    tmpl: '',
+  });
   await formatFiles(tree);
 }
