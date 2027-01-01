@@ -8,7 +8,7 @@ import {
   moduleRoot,
 } from '../shared/frontend.js';
 import { addAppRoute } from '../shared/frontend-wiring.js';
-import { classify } from '../../../lib/names.js';
+import { camel, classify } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularPageGeneratorSchema } from './schema.js';
 
@@ -31,6 +31,7 @@ export default async function angularPageGenerator(tree: Tree, schema: AngularPa
     joinPathFragments(dir, `${schema.name}.page.ts`),
     renderTemplate(generatorTemplate(import.meta.url, 'page.ts'), {
       moduleName: schema.module ?? '',
+      moduleCamel: schema.module ? camel(schema.module) : '',
       facadeClass: schema.module ? `${classify(schema.module)}Facade` : '',
       name: schema.name,
       pageClass: page,

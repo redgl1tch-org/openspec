@@ -240,6 +240,17 @@ export function appendDecoratorArrayElement(
 ): string {
   const file = parse(source, filePath);
   const object = findDecoratorObject(file, decoratorName, filePath);
+  return appendObjectArrayProperty(source, file, object, property, expression, filePath);
+}
+
+function appendObjectArrayProperty(
+  source: string,
+  file: ts.SourceFile,
+  object: ts.ObjectLiteralExpression,
+  property: string,
+  expression: string,
+  filePath: string
+): string {
   const matches = object.properties.filter(
     (member): member is ts.PropertyAssignment => ts.isPropertyAssignment(member) && propertyName(member.name) === property
   );
@@ -252,6 +263,34 @@ export function appendDecoratorArrayElement(
     throw new Error(`Expected ${property} to be an array in ${filePath}`);
   }
   return appendArrayElement(source, file, assignment.initializer, expression, filePath);
+}
+
+export function ensureCallArgumentArrayProperty(
+  source: string,
+  calleeName: string,
+  property: string,
+  expression: string,
+  filePath: string
+): string {
+  const file = parse(source, filePath);
+  const objects: ts.ObjectLiteralExpression[] = [];
+  const visit = (node: ts.Node): void => {
+    if (
+      (ts.isNewExpression(node) || ts.isCallExpression(node)) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === calleeName &&
+      node.arguments?.[0] &&
+      ts.isObjectLiteralExpression(node.arguments[0])
+    ) {
+      objects.push(node.arguments[0]);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  if (objects.length !== 1) {
+    throw new Error(`Expected one new ${calleeName}({ ... }) in ${filePath}, found ${objects.length}`);
+  }
+  return appendObjectArrayProperty(source, file, objects[0]!, property, expression, filePath);
 }
 
 function findVariableArray(file: ts.SourceFile, variableName: string, filePath: string): ts.ArrayLiteralExpression {
@@ -330,4 +369,59 @@ export function appendCallArrayElement(
     throw new Error(`Expected one ${callName}([...]) call in ${filePath}, found ${arrays.length}`);
   }
   return appendArrayElement(source, file, arrays[0]!, expression, filePath);
+}
+
+export function ensureClassMember(
+  source: string,
+  className: string,
+  memberName: string,
+  memberText: string,
+  filePath: string
+): string {
+  const file = parse(source, filePath);
+  const classes: ts.ClassDeclaration[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isClassDeclaration(node) && node.name?.text === className) {
+      classes.push(node);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  if (classes.length !== 1) {
+    throw new Error(`Expected one class ${className} in ${filePath}, found ${classes.length}`);
+  }
+  const declaration = classes[0]!;
+  const alreadyExists = declaration.members.some(member => {
+    if (
+      (ts.isPropertyDeclaration(member) ||
+        ts.isMethodDeclaration(member) ||
+        ts.isGetAccessorDeclaration(member) ||
+        ts.isSetAccessorDeclaration(member)) &&
+      member.name &&
+      propertyName(member.name) === memberName
+    ) {
+      return true;
+    }
+    return false;
+  });
+  if (alreadyExists) return source;
+
+  const closeBrace = source.lastIndexOf('}', declaration.getEnd());
+  if (closeBrace < 0) throw new Error(`Cannot find class body end for ${className} in ${filePath}`);
+  const newline = eol(source);
+  const closeLineStart = source.lastIndexOf('\n', closeBrace - 1) + 1;
+  const beforeCloseOnLine = source.slice(closeLineStart, closeBrace);
+  if (beforeCloseOnLine.trim() !== '') {
+    return insert(source, closeBrace, ` ${memberText.trim()} `);
+  }
+  const firstMember = declaration.members[0];
+  const closeIndent = lineIndent(source, closeBrace);
+  const memberIndent = firstMember ? lineIndent(source, firstMember.getStart(file)) : `${closeIndent}  `;
+  const indented = memberText
+    .split('\n')
+    .map(line => (line.length > 0 ? `${memberIndent}${line}` : ''))
+    .join(newline);
+  const prefix = source.slice(0, closeLineStart);
+  const needsNewline = prefix.length > 0 && !prefix.endsWith('\n');
+  return `${prefix}${needsNewline ? newline : ''}${indented}${newline}${source.slice(closeLineStart)}`;
 }

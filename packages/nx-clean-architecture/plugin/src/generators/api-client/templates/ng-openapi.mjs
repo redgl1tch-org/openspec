@@ -1,9 +1,10 @@
 export default {
   clientName: '<%= service %>',
-  input: 'microservices/<%= service %>/openapi.json',
-  output: '<%= root %>/src/generated',
+  input: '<%= rootPrefix %>microservices/<%= service %>/openapi.json',
+  output: './src/generated',
   options: {
     dateType: 'string',
-    enumStyle: 'enum',
+    enumStyle: 'union',
+    generateServices: true,
   },
 };

@@ -1,6 +1,6 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { assertNestModuleExists, nestModuleRoot } from '../shared/backend.js';
+import { assertNestModuleExists, nestModuleRoot, serviceRoot } from '../shared/backend.js';
 import {
   addModuleImportItem,
   addModuleProvider,
@@ -8,6 +8,7 @@ import {
   ensureModuleImport,
 } from '../shared/backend-wiring.js';
 import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
+import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { classify, moduleErrorType } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestMikroOrmRepositoryGeneratorSchema } from './schema.js';
@@ -29,6 +30,7 @@ export default async function nestMikroOrmRepositoryGenerator(
     }
   }
   const resultImport = resolveResultImport(tree);
+  const install = addResultPackageDependency(tree, resultImport, serviceRoot(schema.service));
   const path = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.mikro-orm-repository.ts`);
   const specPath = joinPathFragments(
     root,
@@ -99,4 +101,5 @@ export default async function nestMikroOrmRepositoryGenerator(
     })
   );
   await formatFiles(tree);
+  return install;
 }

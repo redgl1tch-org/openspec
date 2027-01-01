@@ -6,8 +6,9 @@ import {
   moduleRoot,
   } from '../shared/frontend.js';
 import { resolveResultImport } from '../../../lib/guards.js';
+import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { wireUseCase, wireUseCaseIntoFacade } from '../shared/frontend-wiring.js';
-import { classify, moduleErrorType } from '../../../lib/names.js';
+import { camel, classify, moduleErrorType } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularQueryGeneratorSchema } from './schema.js';
 
@@ -21,6 +22,7 @@ export default async function angularQueryGenerator(tree: Tree, schema: AngularQ
     throw new Error(`domain/${schema.module}.errors.ts is missing. Run angular-errors.`);
   }
   const resultImport = resolveResultImport(tree);
+  const install = addResultPackageDependency(tree, resultImport);
   const path = joinPathFragments(root, 'application', schema.name, `${schema.name}.qry.ts`);
   const specPath = joinPathFragments(root, 'application', schema.name, `${schema.name}.qry.spec.ts`);
   assertFileDoesNotExist(tree, path);
@@ -31,6 +33,7 @@ export default async function angularQueryGenerator(tree: Tree, schema: AngularQ
       resultImport,
       repositoryClass: `${classify(schema.repository)}Repository`,
       repository: schema.repository,
+      repositoryCamel: camel(schema.repository),
       errorType: moduleErrorType(schema.module),
       moduleName: schema.module,
       useCase: classify(schema.name),
@@ -52,4 +55,5 @@ export default async function angularQueryGenerator(tree: Tree, schema: AngularQ
   });
   wireUseCaseIntoFacade(tree, schema.app, schema.module, schema.name, 'qry');
   await formatFiles(tree);
+  return install;
 }

@@ -1,7 +1,8 @@
 import { joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { appModulePath, assertNestModuleExists, assertServiceExists, nestModuleRoot } from '../shared/backend.js';
+import { appModulePath, assertNestModuleExists, assertServiceExists, nestModuleRoot, serviceRoot } from '../shared/backend.js';
 import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
+import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { assertGeneratorName, classify } from '../../../lib/names.js';
 import { appendDecoratorArrayElement, ensureNamedImport } from '../../../lib/typescript-edits.js';
 import type { NestFeatureGeneratorSchema } from './schema.js';
@@ -22,7 +23,8 @@ export default async function nestFeatureGenerator(tree: Tree, schema: NestFeatu
   assertGeneratorName(schema.entity, 'Nest entity name');
   assertGeneratorName(repository, 'Nest repository name');
   assertGeneratorName(schema.useCase, 'Nest use case name');
-  resolveResultImport(tree);
+  const resultImport = resolveResultImport(tree);
+  const install = addResultPackageDependency(tree, resultImport, serviceRoot(schema.service));
 
   const root = nestModuleRoot(schema.service, schema.module);
   const modulePath = joinPathFragments(root, `${schema.module}.module.ts`);
@@ -159,4 +161,5 @@ export default async function nestFeatureGenerator(tree: Tree, schema: NestFeatu
       useCase: schema.useCase,
     });
   }
+  return install;
 }

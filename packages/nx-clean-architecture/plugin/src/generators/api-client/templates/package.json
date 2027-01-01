@@ -1,0 +1,14 @@
+{
+  "name": "<%= service %>-api-client",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@angular/common": "<%= angularVersion %>",
+    "@angular/core": "<%= angularVersion %>"
+  }
+}

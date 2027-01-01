@@ -1,8 +1,9 @@
 import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { assertNestModuleExists, nestModuleRoot } from '../shared/backend.js';
+import { assertNestModuleExists, nestModuleRoot, serviceRoot } from '../shared/backend.js';
 import { wireNestUseCase } from '../shared/backend-wiring.js';
 import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
+import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { camel, classify, moduleErrorType } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { NestCommandGeneratorSchema } from './schema.js';
@@ -17,6 +18,7 @@ export default async function nestCommandGenerator(tree: Tree, schema: NestComma
     throw new Error(`domain/${schema.module}.errors.ts is missing. Run nest-errors.`);
   }
   const resultImport = resolveResultImport(tree);
+  const install = addResultPackageDependency(tree, resultImport, serviceRoot(schema.service));
   const path = joinPathFragments(root, 'application', schema.name, `${schema.name}.cmd.ts`);
   const specPath = joinPathFragments(root, 'application', schema.name, `${schema.name}.cmd.spec.ts`);
   assertFileDoesNotExist(tree, path);
@@ -53,4 +55,5 @@ export default async function nestCommandGenerator(tree: Tree, schema: NestComma
     kind: 'cmd',
   });
   await formatFiles(tree);
+  return install;
 }

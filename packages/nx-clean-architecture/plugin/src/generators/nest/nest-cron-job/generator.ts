@@ -2,6 +2,7 @@ import { formatFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertServiceExists, assertNestModuleExists, serviceRoot, nestModuleRoot } from '../shared/backend.js';
 import { resolveUseCase } from '../shared/backend-wiring.js';
+import { addDependenciesToProject, nestPackageRange } from '../../../lib/dependencies.js';
 import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { camel, classify } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
@@ -47,4 +48,7 @@ export default async function nestCronJobGenerator(tree: Tree, schema: NestCronJ
     );
   }
   await formatFiles(tree);
+  return addDependenciesToProject(tree, serviceRoot(schema.service), {
+    '@nestjs/schedule': nestPackageRange(tree, '@nestjs/schedule', serviceRoot(schema.service)),
+  });
 }

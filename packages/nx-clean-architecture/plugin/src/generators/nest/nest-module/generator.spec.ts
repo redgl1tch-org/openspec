@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'vitest';
 import nestModuleGenerator from './generator.ts';
 import { registerNestModule } from '../shared/backend-wiring.ts';
-import { seedNestService } from '../../../../tests/helpers/nest.ts';
+import { seedFlatNestService, seedNestService } from '../../../../tests/helpers/nest.ts';
 import { createWorkspace, readTreeFile } from '../../../../tests/helpers/workspace.ts';
 
 test('nest-module writes module shell and registers app.module', async () => {
@@ -14,10 +14,19 @@ test('nest-module writes module shell and registers app.module', async () => {
     /controllers: \[\]/
   );
   assert.match(readTreeFile(tree, 'microservices/customers/src/modules/customers/index.ts'), /CustomersModule/);
-  assert.match(readTreeFile(tree, 'microservices/customers/src/app.module.ts'), /CustomersModule/);
+  assert.match(readTreeFile(tree, 'microservices/customers/src/app/app.module.ts'), /CustomersModule/);
   registerNestModule(tree, 'customers', 'customers');
-  const appModule = readTreeFile(tree, 'microservices/customers/src/app.module.ts');
+  const appModule = readTreeFile(tree, 'microservices/customers/src/app/app.module.ts');
   assert.equal((appModule.match(/CustomersModule/g) ?? []).length, 2);
+});
+
+test('nest-module registers in a flat app.module with a flat import path', async () => {
+  const tree = createWorkspace();
+  seedFlatNestService(tree);
+  await nestModuleGenerator(tree, { name: 'customers', service: 'customers' });
+  const appModule = readTreeFile(tree, 'microservices/customers/src/app.module.ts');
+  assert.match(appModule, /from '\.\/modules\/customers'/);
+  assert.match(appModule, /CustomersModule/);
 });
 
 test('nest-module throws when the module already exists', async () => {

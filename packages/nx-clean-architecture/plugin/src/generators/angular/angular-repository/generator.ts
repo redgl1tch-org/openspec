@@ -6,6 +6,7 @@ import {
   moduleRoot,
   } from '../shared/frontend.js';
 import { resolveResultImport } from '../../../lib/guards.js';
+import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { classify, moduleErrorType } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
 import type { AngularRepositoryGeneratorSchema } from './schema.js';
@@ -22,6 +23,7 @@ export default async function angularRepositoryGenerator(tree: Tree, schema: Ang
     throw new Error(`${errorsPath} is missing. Run angular-errors.`);
   }
   const resultImport = resolveResultImport(tree);
+  const install = addResultPackageDependency(tree, resultImport);
   const path = joinPathFragments(root, 'domain', `${schema.name}.repository.ts`);
   assertFileDoesNotExist(tree, path);
   tree.write(
@@ -35,4 +37,5 @@ export default async function angularRepositoryGenerator(tree: Tree, schema: Ang
     })
   );
   await formatFiles(tree);
+  return install;
 }

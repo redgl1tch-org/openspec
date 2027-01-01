@@ -6,10 +6,19 @@ import nestRepositoryGenerator from '../../src/generators/nest/nest-repository/g
 import { fixture } from './fixtures.ts';
 import { seedResult } from './result.ts';
 
-export function seedNestService(tree: Tree, service = fixture.service): void {
-  tree.write(`microservices/${service}/project.json`, `{ "name": "${service}", "root": "microservices/${service}" }\n`);
+export function seedNestService(
+  tree: Tree,
+  service = fixture.service,
+  options: { layout?: 'nested' | 'flat' } = {}
+): void {
+  const layout = options.layout ?? 'nested';
   tree.write(
-    `microservices/${service}/src/app.module.ts`,
+    `microservices/${service}/project.json`,
+    `{ "name": "${service}-service", "root": "microservices/${service}" }\n`
+  );
+  const appModule = layout === 'flat' ? 'src/app.module.ts' : 'src/app/app.module.ts';
+  tree.write(
+    `microservices/${service}/${appModule}`,
     `import { Module } from '@nestjs/common';
 
 @Module({
@@ -18,6 +27,10 @@ export function seedNestService(tree: Tree, service = fixture.service): void {
 export class AppModule {}
 `
   );
+}
+
+export function seedFlatNestService(tree: Tree, service = fixture.service): void {
+  seedNestService(tree, service, { layout: 'flat' });
 }
 
 export async function seedNestModule(

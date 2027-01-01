@@ -1,5 +1,4 @@
 import {
-  addDependenciesToPackageJson,
   joinPathFragments,
   readProjectConfiguration,
   updateProjectConfiguration,
@@ -7,7 +6,13 @@ import {
 import type { Tree } from '@nx/devkit';
 import { libTemplate, renderTemplate } from '../../../lib/render-template.js';
 import { assertGeneratorName } from '../../../lib/names.js';
-import { appendDecoratorArrayElement, ensureNamedImport } from '../../../lib/typescript-edits.js';
+import { addDependenciesToProject, nestPackageRange } from '../../../lib/dependencies.js';
+import { nestProjectName } from '../../../lib/project.js';
+import {
+  appendDecoratorArrayElement,
+  ensureCallArgumentArrayProperty,
+  ensureNamedImport,
+} from '../../../lib/typescript-edits.js';
 
 export function applyNestServiceRepairs(tree: Tree, name: string) {
   assertGeneratorName(name, 'Nest service name');
@@ -99,15 +104,31 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
     );
   }
 
-  const project = readProjectConfiguration(tree, name);
+  const projectName = nestProjectName(name);
+  const project = readProjectConfiguration(tree, projectName);
   project.targets = project.targets ?? {};
   project.targets.openapi ??= {
     executor: 'nx:run-commands',
     outputs: [`{projectRoot}/openapi.json`],
     options: {
-      command: `pnpm nx build ${name} && OPENAPI_GENERATION=true node ${root}/dist/generate-openapi.js`,
+      command: `pnpm nx build ${projectName} && OPENAPI_GENERATION=true node ${root}/dist/generate-openapi.js`,
     },
   };
+
+  const webpackConfigPath = joinPathFragments(root, 'webpack.config.js');
+  if (tree.exists(webpackConfigPath)) {
+    const currentWebpackConfig = tree.read(webpackConfigPath, 'utf8') ?? '';
+    const updatedWebpackConfig = ensureCallArgumentArrayProperty(
+      currentWebpackConfig,
+      'NxAppWebpackPlugin',
+      'additionalEntryPoints',
+      "{ entryName: 'generate-openapi', entryPath: './src/generate-openapi.ts' }",
+      webpackConfigPath
+    );
+    if (updatedWebpackConfig !== currentWebpackConfig) {
+      tree.write(webpackConfigPath, updatedWebpackConfig);
+    }
+  }
 
   const generateImport = tree.exists(nestedAppModule) ? './app/app.module' : './app.module';
   const generateOpenApiPath = joinPathFragments(root, 'src/generate-openapi.ts');
@@ -128,26 +149,30 @@ export function applyNestServiceRepairs(tree: Tree, name: string) {
   tree.write(appModulePath, updatedAppModule);
   if (updatedMain !== currentMain) tree.write(mainPath, updatedMain);
   if (!tree.exists(generateOpenApiPath)) tree.write(generateOpenApiPath, generateOpenApi);
-  updateProjectConfiguration(tree, name, project);
+  updateProjectConfiguration(tree, projectName, project);
 
-  return addDependenciesToPackageJson(
+  return addDependenciesToProject(
     tree,
+    root,
     {
       '@mikro-orm/core': '^7.0.0',
       '@mikro-orm/postgresql': '^7.0.0',
       '@mikro-orm/nestjs': '^7.0.0',
       '@mikro-orm/decorators': '^7.0.0',
       '@mikro-orm/migrations': '^7.0.0',
-      '@nestjs/config': '^4.0.0',
-      '@nestjs/swagger': '^12.0.0',
+      '@nestjs/config': nestPackageRange(tree, '@nestjs/config', root),
+      '@nestjs/swagger': nestPackageRange(tree, '@nestjs/swagger', root),
+      '@nestjs/terminus': nestPackageRange(tree, '@nestjs/terminus', root),
+      'class-transformer': '^0.5.1',
+      'class-validator': '^0.15.1',
       'helmet': '^8.0.0',
-      'nestjs-pino': '^4.0.0',
+      'nestjs-pino': nestPackageRange(tree, 'nestjs-pino', root),
       'pino': '^9.0.0',
       'reflect-metadata': '^0.2.0',
       'zod': '^4.0.0',
     },
     {
-      '@nestjs/testing': '^11.0.0',
+      '@nestjs/testing': nestPackageRange(tree, '@nestjs/testing', root),
       '@types/supertest': '^6.0.0',
       'pino-pretty': '^13.0.0',
       supertest: '^7.0.0',

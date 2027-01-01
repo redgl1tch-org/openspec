@@ -3,6 +3,7 @@ import type { Tree } from '@nx/devkit';
 import { assertAppExists, assertClientExists, assertModuleExists, assertUiLibrariesExist, moduleRoot } from '../shared/frontend.js';
 import { arrayHasStringProperty } from '../../../lib/typescript-edits.js';
 import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
+import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { assertGeneratorName } from '../../../lib/names.js';
 import type { AngularFeatureGeneratorSchema } from './schema.js';
 import angularModuleGenerator from '../angular-module/generator.js';
@@ -28,7 +29,8 @@ export default async function angularFeatureGenerator(tree: Tree, schema: Angula
     assertClientExists(tree, schema.client);
   }
   if (schema.page) assertUiLibrariesExist(tree);
-  resolveResultImport(tree);
+  const resultImport = resolveResultImport(tree);
+  const install = addResultPackageDependency(tree, resultImport);
 
   const root = moduleRoot(schema.app, schema.module);
   const providePath = joinPathFragments(root, `provide-${schema.module}.ts`);
@@ -137,4 +139,5 @@ export default async function angularFeatureGenerator(tree: Tree, schema: Angula
   if (schema.page) {
     await angularPageGenerator(tree, { name: schema.page, app: schema.app, module: schema.module });
   }
+  return install;
 }
