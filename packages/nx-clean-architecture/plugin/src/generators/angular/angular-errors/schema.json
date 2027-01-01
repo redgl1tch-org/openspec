@@ -4,8 +4,19 @@
   "id": "angular-errors",
   "type": "object",
   "properties": {
-    "module": { "type": "string", "description": "Angular module name" },
-    "app": { "type": "string", "description": "Angular application name" }
+    "module": {
+      "type": "string",
+      "description": "Angular module name",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "app": {
+      "type": "string",
+      "description": "Angular application name",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    }
   },
-  "required": ["module", "app"]
+  "required": [
+    "module",
+    "app"
+  ]
 }

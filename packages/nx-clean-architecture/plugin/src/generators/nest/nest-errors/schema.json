@@ -4,8 +4,19 @@
   "id": "nest-errors",
   "type": "object",
   "properties": {
-    "module": { "type": "string", "description": "Nest module name" },
-    "service": { "type": "string", "description": "Nest service name" }
+    "module": {
+      "type": "string",
+      "description": "Nest module name",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "service": {
+      "type": "string",
+      "description": "Nest service name",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    }
   },
-  "required": ["module", "service"]
+  "required": [
+    "module",
+    "service"
+  ]
 }

@@ -7,9 +7,20 @@
     "name": {
       "type": "string",
       "description": "Event name",
-      "$default": { "$source": "argv", "index": 0 }
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
     },
-    "service": { "type": "string", "description": "Nest service name" }
+    "service": {
+      "type": "string",
+      "description": "Nest service name",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    }
   },
-  "required": ["name", "service"]
+  "required": [
+    "name",
+    "service"
+  ]
 }

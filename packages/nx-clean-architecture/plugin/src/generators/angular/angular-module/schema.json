@@ -7,12 +7,20 @@
     "name": {
       "type": "string",
       "description": "Module name",
-      "$default": { "$source": "argv", "index": 0 }
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
     },
     "app": {
       "type": "string",
-      "description": "Angular application name"
+      "description": "Angular application name",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
     }
   },
-  "required": ["name", "app"]
+  "required": [
+    "name",
+    "app"
+  ]
 }

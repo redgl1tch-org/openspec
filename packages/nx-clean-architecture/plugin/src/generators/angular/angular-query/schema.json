@@ -7,11 +7,32 @@
     "name": {
       "type": "string",
       "description": "Use-case name",
-      "$default": { "$source": "argv", "index": 0 }
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
     },
-    "module": { "type": "string", "description": "Angular module name" },
-    "app": { "type": "string", "description": "Angular application name" },
-    "repository": { "type": "string", "description": "Entity repository name" }
+    "module": {
+      "type": "string",
+      "description": "Angular module name",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "app": {
+      "type": "string",
+      "description": "Angular application name",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "repository": {
+      "type": "string",
+      "description": "Entity repository name",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    }
   },
-  "required": ["name", "module", "app", "repository"]
+  "required": [
+    "name",
+    "module",
+    "app",
+    "repository"
+  ]
 }

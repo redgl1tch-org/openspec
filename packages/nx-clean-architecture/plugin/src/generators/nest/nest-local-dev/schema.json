@@ -7,7 +7,11 @@
     "service": {
       "type": "string",
       "description": "Nest service name",
-      "$default": { "$source": "argv", "index": 0 }
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
     },
     "port": {
       "type": "number",
@@ -18,5 +22,7 @@
       "description": "PostgreSQL port (default: 5432)"
     }
   },
-  "required": ["service"]
+  "required": [
+    "service"
+  ]
 }

@@ -7,7 +7,11 @@
     "name": {
       "type": "string",
       "description": "Application name",
-      "$default": { "$source": "argv", "index": 0 }
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
     },
     "scope": {
       "type": "string",
@@ -20,8 +24,12 @@
     },
     "backendProject": {
       "type": "string",
-      "description": "Existing Nest service used by the proxy"
+      "description": "Existing Nest service used by the proxy",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
     }
   },
-  "required": ["name", "scope"]
+  "required": [
+    "name",
+    "scope"
+  ]
 }

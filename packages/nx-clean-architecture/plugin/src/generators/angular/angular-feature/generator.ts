@@ -1,4 +1,4 @@
-import { joinPathFragments } from '@nx/devkit';
+import { joinPathFragments, runTasksInSerial } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { assertAppExists, assertClientExists, assertModuleExists, assertUiLibrariesExist, moduleRoot } from '../shared/frontend.js';
 import { arrayHasStringProperty } from '../../../lib/typescript-edits.js';
@@ -31,6 +31,7 @@ export default async function angularFeatureGenerator(tree: Tree, schema: Angula
   if (schema.page) assertUiLibrariesExist(tree);
   const resultImport = resolveResultImport(tree);
   const install = addResultPackageDependency(tree, resultImport);
+  const tasks: Array<() => void | Promise<void>> = [install];
 
   const root = moduleRoot(schema.app, schema.module);
   const providePath = joinPathFragments(root, `provide-${schema.module}.ts`);
@@ -102,42 +103,52 @@ export default async function angularFeatureGenerator(tree: Tree, schema: Angula
   }
 
   if (!moduleExists) {
-    await angularModuleGenerator(tree, { name: schema.module, app: schema.app });
+    const task = await angularModuleGenerator(tree, { name: schema.module, app: schema.app });
+    if (task) tasks.push(task);
   }
   if (!tree.exists(errorsPath)) {
-    await angularErrorsGenerator(tree, { module: schema.module, app: schema.app });
+    const task = await angularErrorsGenerator(tree, { module: schema.module, app: schema.app });
+    if (task) tasks.push(task);
   }
-  await angularModelGenerator(tree, { name: schema.entity, module: schema.module, app: schema.app });
-  await angularRepositoryGenerator(tree, { name: repository, module: schema.module, app: schema.app });
+  const modelTask = await angularModelGenerator(tree, { name: schema.entity, module: schema.module, app: schema.app });
+  if (modelTask) tasks.push(modelTask);
+  const repositoryTask = await angularRepositoryGenerator(tree, { name: repository, module: schema.module, app: schema.app });
+  if (repositoryTask) tasks.push(repositoryTask);
   if (schema.kind === 'command') {
-    await angularCommandGenerator(tree, {
+    const task = await angularCommandGenerator(tree, {
       name: schema.useCase,
       module: schema.module,
       app: schema.app,
       repository,
     });
+    if (task) tasks.push(task);
   } else {
-    await angularQueryGenerator(tree, {
+    const task = await angularQueryGenerator(tree, {
       name: schema.useCase,
       module: schema.module,
       app: schema.app,
       repository,
     });
+    if (task) tasks.push(task);
   }
   if (!tree.exists(facadePath)) {
-    await angularFacadeGenerator(tree, { module: schema.module, app: schema.app });
+    const task = await angularFacadeGenerator(tree, { module: schema.module, app: schema.app });
+    if (task) tasks.push(task);
   }
   if (schema.client) {
-    await angularMapperGenerator(tree, { name: schema.entity, module: schema.module, app: schema.app });
-    await angularHttpRepositoryGenerator(tree, {
+    const mapperTask = await angularMapperGenerator(tree, { name: schema.entity, module: schema.module, app: schema.app });
+    if (mapperTask) tasks.push(mapperTask);
+    const httpTask = await angularHttpRepositoryGenerator(tree, {
       name: schema.entity,
       module: schema.module,
       app: schema.app,
       client: schema.client,
     });
+    if (httpTask) tasks.push(httpTask);
   }
   if (schema.page) {
-    await angularPageGenerator(tree, { name: schema.page, app: schema.app, module: schema.module });
+    const task = await angularPageGenerator(tree, { name: schema.page, app: schema.app, module: schema.module });
+    if (task) tasks.push(task);
   }
-  return install;
+  return runTasksInSerial(...tasks);
 }
