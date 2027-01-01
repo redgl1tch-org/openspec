@@ -3,6 +3,7 @@ import { test } from 'vitest';
 import angularPageGenerator from './generator.ts';
 import { seedAngularApp, seedAngularModule, seedAppRoutes, seedUiLibraries } from '../../../../tests/helpers/angular.ts';
 import { createWorkspace, readTreeFile } from '../../../../tests/helpers/workspace.ts';
+import { seedResult } from '../../../../tests/helpers/result.ts';
 
 test('angular-page throws when design-system or ui is missing', async () => {
   const tree = createWorkspace();
@@ -34,4 +35,21 @@ test('angular-page --module requires the facade', async () => {
     () => angularPageGenerator(tree, { name: 'create-customer', app: 'portal', module: 'customers' }),
     /facade/
   );
+});
+
+test('angular-page uses camelCase facade field for dashed module names', async () => {
+  const tree = createWorkspace();
+  seedAngularApp(tree);
+  seedUiLibraries(tree);
+  seedAppRoutes(tree);
+  seedResult(tree);
+  await seedAngularModule(tree, { module: 'order-items' });
+  tree.write(
+    'apps/portal/src/app/modules/order-items/infrastructure/state/order-items.facade.ts',
+    'export class OrderItemsFacade {}\n'
+  );
+  await angularPageGenerator(tree, { name: 'orders', app: 'portal', module: 'order-items' });
+  const page = readTreeFile(tree, 'apps/portal/src/app/pages/orders/orders.page.ts');
+  assert.match(page, /private readonly orderItems = inject\(OrderItemsFacade\)/);
+  assert.doesNotMatch(page, /order-items = inject/);
 });

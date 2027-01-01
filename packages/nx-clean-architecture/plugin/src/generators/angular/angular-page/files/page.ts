@@ -13,6 +13,6 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 })
 export class <%= pageClass %> {
 <% if (moduleName) { -%>
-  private readonly <%= moduleName %> = inject(<%= facadeClass %>);
+  private readonly <%= moduleCamel %> = inject(<%= facadeClass %>);
 <% } -%>
 }

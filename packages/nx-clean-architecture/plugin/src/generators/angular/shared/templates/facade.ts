@@ -8,7 +8,7 @@ export class <%= facade %> {
   private readonly statusState = signal<'idle' | 'loading' | 'success' | 'empty' | 'error'>('idle');
   readonly status = this.statusState.asReadonly();
 <% for (const useCase of useCases) { -%>
-  private readonly <%= useCase.property %> = inject(<%= useCase.className %>);
+  private readonly <%= useCase.field %> = inject(<%= useCase.className %>);
 <% } -%>
 
 <% for (const useCase of useCases) { -%>

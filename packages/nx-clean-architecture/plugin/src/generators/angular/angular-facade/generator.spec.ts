@@ -38,3 +38,40 @@ test('a later command updates an existing facade', async () => {
     /inject\(CreateCustomerCommand\)/
   );
 });
+
+test('a later command patches the existing facade without discarding user changes', async () => {
+  const tree = createWorkspace();
+  await seedAngularDomain(tree);
+  await angularCommandGenerator(tree, {
+    name: 'create-customer',
+    module: 'customers',
+    app: 'portal',
+    repository: 'customer',
+  });
+  await angularFacadeGenerator(tree, { module: 'customers', app: 'portal' });
+  const facadePath = 'apps/portal/src/app/modules/customers/infrastructure/state/customers.facade.ts';
+  const customFacade = readTreeFile(tree, facadePath)
+    .replace(
+      "throw new Error('CustomersFacade.createCustomer is not implemented');",
+      '// implemented by the team'
+    )
+    .replace(
+      "readonly status = this.statusState.asReadonly();",
+      "readonly status = this.statusState.asReadonly();\n  readonly customState = signal('custom');"
+    );
+  tree.write(facadePath, customFacade);
+
+  await angularCommandGenerator(tree, {
+    name: 'archive-customer',
+    module: 'customers',
+    app: 'portal',
+    repository: 'customer',
+  });
+
+  const source = readTreeFile(tree, facadePath);
+  assert.match(source, /\/\/ implemented by the team/);
+  assert.match(source, /readonly customState = signal\('custom'\)/);
+  assert.match(source, /inject\(CreateCustomerCommand\)/);
+  assert.match(source, /inject\(ArchiveCustomerCommand\)/);
+  assert.match(source, /async archiveCustomer\(\): Promise<void>/);
+});

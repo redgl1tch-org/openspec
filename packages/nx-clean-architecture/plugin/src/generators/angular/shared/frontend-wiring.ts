@@ -7,6 +7,7 @@ import {
   appendCallArrayElement,
   appendVariableArrayElement,
   arrayHasStringProperty,
+  ensureClassMember,
   ensureNamedImport,
 } from '../../../lib/typescript-edits.js';
 
@@ -95,15 +96,22 @@ export function listUseCases(tree: Tree, app: string, moduleName: string): Array
   return found;
 }
 
+function facadeUseCase(useCase: { name: string; kind: 'cmd' | 'qry' }) {
+  const suffix = useCase.kind === 'cmd' ? 'Command' : 'Query';
+  const property = camel(useCase.name);
+  return {
+    name: useCase.name,
+    kind: useCase.kind,
+    className: `${classify(useCase.name)}${suffix}`,
+    property,
+    field: `${property}${suffix}`,
+  };
+}
+
 export function renderFacade(moduleName: string, useCases: Array<{ name: string; kind: 'cmd' | 'qry' }>): string {
   return renderTemplate(libTemplate('frontend/facade.ts'), {
     facade: `${classify(moduleName)}Facade`,
-    useCases: useCases.map(useCase => ({
-      name: useCase.name,
-      kind: useCase.kind,
-      className: `${classify(useCase.name)}${useCase.kind === 'cmd' ? 'Command' : 'Query'}`,
-      property: camel(useCase.name),
-    })),
+    useCases: useCases.map(facadeUseCase),
   });
 }
 
@@ -111,14 +119,33 @@ export function wireUseCaseIntoFacade(
   tree: Tree,
   app: string,
   moduleName: string,
-  _name: string,
-  _kind: 'cmd' | 'qry'
+  name: string,
+  kind: 'cmd' | 'qry'
 ): void {
   const path = joinPathFragments(moduleRoot(app, moduleName), 'infrastructure/state', `${moduleName}.facade.ts`);
   if (!tree.exists(path)) {
     return;
   }
-  tree.write(path, renderFacade(moduleName, listUseCases(tree, app, moduleName)));
+  const facade = `${classify(moduleName)}Facade`;
+  const useCase = facadeUseCase({ name, kind });
+  let source = tree.read(path, 'utf8') ?? '';
+  source = ensureNamedImport(source, useCase.className, `../../application/${name}/${name}.${kind}`, path);
+  source = ensureNamedImport(source, 'inject', '@angular/core', path);
+  source = ensureClassMember(
+    source,
+    facade,
+    useCase.field,
+    `private readonly ${useCase.field} = inject(${useCase.className});`,
+    path
+  );
+  source = ensureClassMember(
+    source,
+    facade,
+    useCase.property,
+    `async ${useCase.property}(): Promise<void> {\n  throw new Error('${facade}.${useCase.property} is not implemented');\n}`,
+    path
+  );
+  tree.write(path, source);
 }
 
 export function addAppRoute(tree: Tree, app: string, page: string, moduleName?: string): void {

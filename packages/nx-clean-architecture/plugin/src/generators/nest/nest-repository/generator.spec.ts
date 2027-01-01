@@ -20,6 +20,11 @@ test('nest-repository writes findById and save', async () => {
   const tree = createWorkspace();
   await seedNestModule(tree);
   seedResult(tree);
+  tree.write(
+    'microservices/customers/package.json',
+    JSON.stringify({ name: '@smoke/customers-service', dependencies: { '@nestjs/core': '^12.0.0' } })
+  );
+  tree.write('pnpm-workspace.yaml', "packages:\n  - 'microservices/*'\n");
   await nestEntityGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' });
   await nestErrorsGenerator(tree, { module: 'customers', service: 'customers' });
   await nestRepositoryGenerator(tree, { name: 'customer', module: 'customers', service: 'customers' });
@@ -27,4 +32,9 @@ test('nest-repository writes findById and save', async () => {
   assert.match(source, /abstract findById/);
   assert.match(source, /abstract save/);
   assert.match(source, /@smoke\/arch/);
+  const servicePkg = JSON.parse(readTreeFile(tree, 'microservices/customers/package.json') || '{}');
+  assert.equal(servicePkg.dependencies['@smoke/arch'], 'workspace:*');
+  const rootPkg = JSON.parse(readTreeFile(tree, 'package.json') || '{}');
+  assert.equal(rootPkg.dependencies['@smoke/arch'], 'workspace:*');
+  assert.match(readTreeFile(tree, 'pnpm-workspace.yaml'), /- 'packages\/shared\/\*'/);
 });

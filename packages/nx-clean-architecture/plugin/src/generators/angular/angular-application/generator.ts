@@ -2,18 +2,25 @@ import { formatFiles, installPackagesTask, readProjectConfiguration, runTasksInS
 import type { Tree } from '@nx/devkit';
 import { applicationGenerator } from '@nx/angular/generators';
 import { applyAngularApplicationRepairs, applyAngularLocalize } from './angular-application.js';
-import { assertProjectDoesNotExist, tags } from '../../../lib/project.js';
+import { assertProjectDoesNotExist, nestProjectName, tags } from '../../../lib/project.js';
 import { assertGeneratorName } from '../../../lib/names.js';
 import type { AngularApplicationGeneratorSchema } from './schema.js';
 
-function apiOrigin(tree: Tree, backendProject?: string): string {
+export function apiOrigin(tree: Tree, backendProject?: string): string {
   if (!backendProject) {
     return 'http://localhost:3000';
   }
-  if (!tree.exists(`microservices/${backendProject}/project.json`)) {
+  const projectConfigPath = `microservices/${backendProject}/project.json`;
+  if (!tree.exists(projectConfigPath)) {
     throw new Error(`Backend project ${backendProject} does not exist`);
   }
-  const project = readProjectConfiguration(tree, backendProject);
+  const raw = JSON.parse(tree.read(projectConfigPath, 'utf8') ?? '{}') as {
+    name?: string;
+    targets?: Record<string, { options?: { port?: number } }>;
+  };
+  const project = raw.targets
+    ? raw
+    : readProjectConfiguration(tree, raw.name ?? nestProjectName(backendProject));
   const port = project.targets?.serve?.options?.port ?? 3000;
   return `http://localhost:${port}`;
 }

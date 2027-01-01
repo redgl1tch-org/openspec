@@ -8,6 +8,7 @@ import {
   moduleRoot,
   } from '../shared/frontend.js';
 import { resolveResultImport } from '../../../lib/guards.js';
+import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { addProvider, ensureProvideImport, frontendSnippet } from '../shared/frontend-wiring.js';
 import { classify, moduleErrorType } from '../../../lib/names.js';
 import { generatorTemplate, renderTemplate } from '../../../lib/render-template.js';
@@ -36,6 +37,7 @@ export default async function angularHttpRepositoryGenerator(
   assertFileDoesNotExist(tree, specPath);
   const model = classify(schema.name);
   const resultImport = resolveResultImport(tree);
+  const install = addResultPackageDependency(tree, resultImport);
   tree.write(
     path,
     renderTemplate(generatorTemplate(import.meta.url, 'http-repository.ts'), {
@@ -82,4 +84,5 @@ export default async function angularHttpRepositoryGenerator(
     })
   );
   await formatFiles(tree);
+  return install;
 }

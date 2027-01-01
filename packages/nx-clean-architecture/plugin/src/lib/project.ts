@@ -7,6 +7,10 @@ export function assertProjectDoesNotExist(tree: Tree, root: string): void {
   }
 }
 
+export function nestProjectName(service: string): string {
+  return `${service}-service`;
+}
+
 export function tags(platform: string, type: string, scope: string): string[] {
   return [`platform:${platform}`, `type:${type}`, `scope:${scope}`];
 }

@@ -95,7 +95,7 @@ test('nest-feature validates collisions before creating the module', async () =>
     /entity already exists/
   );
   assert.equal(tree.exists('microservices/customers/src/modules/customers/customers.module.ts'), false);
-  assert.doesNotMatch(readTreeFile(tree, 'microservices/customers/src/app.module.ts'), /CustomersModule/);
+  assert.doesNotMatch(readTreeFile(tree, 'microservices/customers/src/app/app.module.ts'), /CustomersModule/);
 });
 
 test('nest-feature rejects missing MikroORM setup before creating the module', async () => {
@@ -116,5 +116,5 @@ test('nest-feature rejects missing MikroORM setup before creating the module', a
     /MikroORM is not configured/
   );
   assert.equal(tree.exists('microservices/customers/src/modules/customers/customers.module.ts'), false);
-  assert.doesNotMatch(readTreeFile(tree, 'microservices/customers/src/app.module.ts'), /CustomersModule/);
+  assert.doesNotMatch(readTreeFile(tree, 'microservices/customers/src/app/app.module.ts'), /CustomersModule/);
 });

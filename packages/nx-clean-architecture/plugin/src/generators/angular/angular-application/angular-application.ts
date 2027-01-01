@@ -6,6 +6,7 @@ import {
 } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { libTemplate, renderTemplate } from '../../../lib/render-template.js';
+import { angularPackageRange } from '../../../lib/dependencies.js';
 import { assertGeneratorName } from '../../../lib/names.js';
 
 export function applyAngularApplicationRepairs(
@@ -64,7 +65,8 @@ export function applyAngularLocalize(tree: Tree, app: string): void {
   if (tree.exists('package.json')) {
     updateJson(tree, 'package.json', json => {
       json.dependencies = json.dependencies ?? {};
-      json.dependencies['@angular/localize'] = json.dependencies['@angular/localize'] ?? '^22.0.0';
+      json.dependencies['@angular/localize'] =
+        json.dependencies['@angular/localize'] ?? angularPackageRange(tree, '@angular/localize');
       return json;
     });
   }
