@@ -5,10 +5,10 @@ import { appRoot, moduleRoot } from './frontend.js';
 import { libTemplate, renderTemplate } from '../../../lib/render-template.js';
 import {
   appendCallArrayElement,
-  appendVariableArrayElement,
   arrayHasStringProperty,
   ensureClassMember,
   ensureNamedImport,
+  insertVariableArrayElementBefore,
 } from '../../../lib/typescript-edits.js';
 
 function snippet(relativePath: string, data: Record<string, unknown> = {}): string {
@@ -148,18 +148,24 @@ export function wireUseCaseIntoFacade(
   tree.write(path, source);
 }
 
-export function addAppRoute(tree: Tree, app: string, page: string, moduleName?: string): void {
+export function assertAppRouteAvailable(tree: Tree, app: string, page: string): void {
   const path = joinPathFragments(appRoot(app), 'src/app/app.routes.ts');
   if (!tree.exists(path)) {
     throw new Error(`${path} is missing export const appRoutes`);
   }
-  let next = tree.read(path, 'utf8') ?? '';
-  if (!/export\s+const\s+appRoutes\b/.test(next)) {
+  const source = tree.read(path, 'utf8') ?? '';
+  if (!/export\s+const\s+appRoutes\b/.test(source)) {
     throw new Error(`${path} is missing export const appRoutes`);
   }
-  if (arrayHasStringProperty(next, 'appRoutes', 'path', page, path)) {
+  if (arrayHasStringProperty(source, 'appRoutes', 'path', page, path)) {
     throw new Error(`Route ${page} already exists`);
   }
+}
+
+export function addAppRoute(tree: Tree, app: string, page: string, moduleName?: string): void {
+  assertAppRouteAvailable(tree, app, page);
+  const path = joinPathFragments(appRoot(app), 'src/app/app.routes.ts');
+  let next = tree.read(path, 'utf8') ?? '';
   const route = frontendSnippet('route.ts', {
     page,
     pageClass: `${classify(page)}Page`,
@@ -169,13 +175,6 @@ export function addAppRoute(tree: Tree, app: string, page: string, moduleName?: 
   if (moduleName) {
     next = ensureNamedImport(next, `provide${classify(moduleName)}`, `./modules/${moduleName}`, path);
   }
-  const wildcardIndex = next.indexOf("path: '**'");
-  if (wildcardIndex !== -1) {
-    const lineStart = next.lastIndexOf('\n', wildcardIndex) + 1;
-    const indent = next.slice(lineStart, wildcardIndex);
-    next = `${next.slice(0, lineStart)}${indent}${route},\n${next.slice(lineStart)}`;
-  } else {
-    next = appendVariableArrayElement(next, 'appRoutes', route, path);
-  }
+  next = insertVariableArrayElementBefore(next, 'appRoutes', 'path', '**', route, path);
   tree.write(path, next);
 }

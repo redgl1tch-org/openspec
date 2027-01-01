@@ -15,6 +15,7 @@ test('applyAngularApplicationRepairs writes typecheck, proxy and Playwright file
     })
   );
   tree.write('apps/portal/tsconfig.app.json', '{ "compilerOptions": {} }\n');
+  tree.write('package.json', '{ "name": "smoke", "devDependencies": {} }\n');
   applyAngularApplicationRepairs(tree, {
     name: 'portal',
     port: 4300,
@@ -23,9 +24,18 @@ test('applyAngularApplicationRepairs writes typecheck, proxy and Playwright file
   assert.equal(tree.exists('apps/portal/tsconfig.typecheck.json'), true);
   assert.match(readTreeFile(tree, 'apps/portal/proxy.conf.mjs'), /text\/html/);
   assert.match(readTreeFile(tree, 'apps/portal/proxy.e2e.conf.mjs'), /text\/html/);
-  assert.match(readTreeFile(tree, 'apps/portal/playwright.config.ts'), /workers:\s*1/);
+  const playwright = readTreeFile(tree, 'apps/portal/playwright.config.ts');
+  assert.match(playwright, /workers:\s*1/);
+  assert.match(playwright, /testDir:\s*'\.\/e2e'/);
+  assert.match(playwright, /name:\s*'chromium'/);
   const project = JSON.parse(readTreeFile(tree, 'apps/portal/project.json') || '{}');
   assert.match(JSON.stringify(project.targets.typecheck), /tsconfig\.typecheck\.json/);
+  assert.match(
+    project.targets.e2e.options.command,
+    /playwright test -c apps\/portal\/playwright\.config\.ts/
+  );
+  const pkg = JSON.parse(readTreeFile(tree, 'package.json') || '{}');
+  assert.equal(pkg.devDependencies['@playwright/test'], '^1.37.0');
 });
 
 test('applyAngularApplicationRepairs preserves existing targets and generated files', () => {
@@ -39,6 +49,7 @@ test('applyAngularApplicationRepairs preserves existing targets and generated fi
         typecheck: { executor: 'custom:check', options: { command: 'custom typecheck' } },
         serve: { executor: 'custom:serve', options: { port: 4400, proxyConfig: 'custom-proxy.mjs', watch: true } },
         'serve-e2e': { executor: 'custom:e2e', options: { command: 'custom e2e' } },
+        e2e: { executor: 'custom:playwright', options: { command: 'custom playwright' } },
       },
     })
   );
@@ -63,6 +74,10 @@ test('applyAngularApplicationRepairs preserves existing targets and generated fi
   assert.deepEqual(project.targets['serve-e2e'], {
     executor: 'custom:e2e',
     options: { command: 'custom e2e' },
+  });
+  assert.deepEqual(project.targets.e2e, {
+    executor: 'custom:playwright',
+    options: { command: 'custom playwright' },
   });
   assert.equal(tree.read('apps/portal/proxy.conf.mjs', 'utf8'), 'export default { custom: true };\n');
   assert.equal(tree.read('apps/portal/playwright.config.ts', 'utf8'), 'export default { custom: true };\n');

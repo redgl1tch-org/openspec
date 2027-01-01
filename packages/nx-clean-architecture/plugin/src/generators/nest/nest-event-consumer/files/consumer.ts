@@ -1,5 +1,7 @@
+import { Injectable } from '@nestjs/common';
 import { <%= useCaseClass %> } from '<%= useCaseImport %>';
 
+@Injectable()
 export class <%= consumer %> {
   constructor(private readonly <%= useCaseCamel %>: <%= useCaseClass %>) {}
 

@@ -98,6 +98,28 @@ test('nest-feature validates collisions before creating the module', async () =>
   assert.doesNotMatch(readTreeFile(tree, 'microservices/customers/src/app/app.module.ts'), /CustomersModule/);
 });
 
+test('nest-feature rejects an orphaned entity spec before creating the module', async () => {
+  const tree = createWorkspace();
+  seedNestService(tree);
+  seedResult(tree);
+  tree.write('microservices/customers/src/modules/customers/domain/customer.spec.ts', 'describe("orphan", () => {});\n');
+
+  await assert.rejects(
+    () =>
+      nestFeatureGenerator(tree, {
+        service: 'customers',
+        module: 'customers',
+        entity: 'customer',
+        useCase: 'create-customer',
+        kind: 'command',
+      }),
+    /already exists/
+  );
+
+  assert.equal(tree.exists('microservices/customers/src/modules/customers/customers.module.ts'), false);
+  assert.equal(tree.exists('microservices/customers/src/modules/customers/domain/customer.ts'), false);
+});
+
 test('nest-feature rejects missing MikroORM setup before creating the module', async () => {
   const tree = createWorkspace();
   seedNestService(tree);

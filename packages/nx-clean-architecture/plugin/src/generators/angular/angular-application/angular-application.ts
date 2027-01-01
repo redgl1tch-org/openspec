@@ -44,6 +44,20 @@ export function applyAngularApplicationRepairs(
       command: `pnpm nx serve ${options.name} --port=${port} --proxyConfig=apps/${options.name}/proxy.e2e.conf.mjs`,
     },
   };
+  project.targets.e2e ??= {
+    executor: 'nx:run-commands',
+    options: {
+      command: `pnpm exec playwright test -c apps/${options.name}/playwright.config.ts`,
+    },
+  };
+  if (tree.exists('package.json')) {
+    updateJson(tree, 'package.json', json => {
+      json.devDependencies = json.devDependencies ?? {};
+      json.devDependencies['@playwright/test'] =
+        json.devDependencies['@playwright/test'] ?? json.dependencies?.['@playwright/test'] ?? '^1.37.0';
+      return json;
+    });
+  }
 
   const proxy = renderTemplate(libTemplate('angular-application/proxy.conf.mjs'), { apiOrigin: options.apiOrigin });
   const playwright = renderTemplate(libTemplate('angular-application/playwright.config.ts'), {

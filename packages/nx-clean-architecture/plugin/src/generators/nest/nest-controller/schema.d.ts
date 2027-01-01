@@ -3,4 +3,5 @@ export interface NestControllerGeneratorSchema {
   module: string;
   service: string;
   useCase: string;
+  route?: string;
 }
