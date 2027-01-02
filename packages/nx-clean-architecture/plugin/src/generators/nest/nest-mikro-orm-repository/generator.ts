@@ -47,39 +47,22 @@ export default async function nestMikroOrmRepositoryGenerator(
     moduleName: schema.module,
     tmpl: '',
   });
-  ensureModuleImport(
-    tree,
-    schema.service,
-    schema.module,
-    backendSnippet('named-import.ts', { symbol: 'MikroOrmModule', from: '@mikro-orm/nestjs' })
-  );
-  ensureModuleImport(
-    tree,
-    schema.service,
-    schema.module,
-    backendSnippet('named-import.ts', {
-      symbol: `${entity}Repository`,
-      from: `./domain/${schema.name}.repository`,
-    })
-  );
-  ensureModuleImport(
-    tree,
-    schema.service,
-    schema.module,
-    backendSnippet('named-import.ts', {
-      symbol: `${entity}OrmEntity`,
-      from: `./infrastructure/persistence/${schema.name}.orm-entity`,
-    })
-  );
-  ensureModuleImport(
-    tree,
-    schema.service,
-    schema.module,
-    backendSnippet('named-import.ts', {
-      symbol: `${entity}MikroOrmRepository`,
-      from: `./infrastructure/persistence/${schema.name}.mikro-orm-repository`,
-    })
-  );
+  ensureModuleImport(tree, schema.service, schema.module, {
+    symbol: 'MikroOrmModule',
+    from: '@mikro-orm/nestjs',
+  });
+  ensureModuleImport(tree, schema.service, schema.module, {
+    symbol: `${entity}Repository`,
+    from: `./domain/${schema.name}.repository`,
+  });
+  ensureModuleImport(tree, schema.service, schema.module, {
+    symbol: `${entity}OrmEntity`,
+    from: `./infrastructure/persistence/${schema.name}.orm-entity`,
+  });
+  ensureModuleImport(tree, schema.service, schema.module, {
+    symbol: `${entity}MikroOrmRepository`,
+    from: `./infrastructure/persistence/${schema.name}.mikro-orm-repository`,
+  });
   addModuleImportItem(tree, schema.service, schema.module, backendSnippet('for-feature.ts', { entity }));
   addModuleProvider(
     tree,

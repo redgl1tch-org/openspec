@@ -40,6 +40,7 @@ test('nest-event-consumer invokes the existing use case', async () => {
     'microservices/customers/src/modules/customers/infrastructure/events/customer-created.consumer.ts'
   );
   assert.match(source, /CreateCustomerCommand/);
+  assert.match(source, /from '\.\.\/\.\.\/application\/create-customer\/create-customer\.cmd'/);
   assert.match(source, /Unsupported customer-created version/);
   assert.match(
     readTreeFile(

@@ -1,12 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'vitest';
-import {
-  assertAppExists,
-  assertClientExists,
-  assertFileDoesNotExist,
-  assertModuleExists,
-  assertUiLibrariesExist,
-} from './frontend.ts';
+import { assertAppExists, assertClientExists, assertModuleExists, assertUiLibrariesExist } from './frontend.ts';
+import { assertFileDoesNotExist } from '../../../lib/guards.ts';
 import { seedAngularApp } from '../../../../tests/helpers/angular.ts';
 import { createWorkspace } from '../../../../tests/helpers/workspace.ts';
 

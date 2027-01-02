@@ -1,3 +1,4 @@
+import { posix } from 'node:path';
 import { joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
 import { camel, classify } from '../../../lib/names.js';
@@ -30,12 +31,6 @@ export function exportFromNestIndex(tree: Tree, service: string, moduleName: str
   }
 }
 
-function importParts(statement: string): { symbol: string; from: string } {
-  const parsed = statement.match(/^\s*import\s+\{\s*([A-Za-z_$][\w$]*)\s*\}\s+from\s+(['"])(.+)\2\s*;?\s*$/);
-  if (!parsed) throw new Error(`Unsupported Nest import statement: ${statement}`);
-  return { symbol: parsed[1]!, from: parsed[3]! };
-}
-
 export function registerNestModule(tree: Tree, service: string, moduleName: string): void {
   const path = appModulePath(tree, service);
   if (!path) throw new Error(`Nest app.module.ts is missing for service ${service}`);
@@ -47,12 +42,16 @@ export function registerNestModule(tree: Tree, service: string, moduleName: stri
   tree.write(path, appendDecoratorArrayElement(withImport, 'Module', 'imports', symbol, path));
 }
 
-export function ensureModuleImport(tree: Tree, service: string, moduleName: string, statement: string): void {
+export function ensureModuleImport(
+  tree: Tree,
+  service: string,
+  moduleName: string,
+  namedImport: { symbol: string; from: string }
+): void {
   const path = joinPathFragments(nestModuleRoot(service, moduleName), `${moduleName}.module.ts`);
   if (!tree.exists(path)) throw new Error(`${path} is missing`);
   const current = tree.read(path, 'utf8') ?? '';
-  const { symbol, from } = importParts(statement);
-  tree.write(path, ensureNamedImport(current, symbol, from, path));
+  tree.write(path, ensureNamedImport(current, namedImport.symbol, namedImport.from, path));
 }
 
 export function addModuleController(tree: Tree, service: string, moduleName: string, controller: string): void {
@@ -86,18 +85,11 @@ export function wireNestUseCase(
   const className = `${classify(options.name)}${options.kind === 'cmd' ? 'Command' : 'Query'}`;
   const repo = `${classify(options.repository)}Repository`;
   const folder = `./application/${options.name}/${options.name}.${options.kind}`;
-  ensureModuleImport(
-    tree,
-    options.service,
-    options.moduleName,
-    backendSnippet('named-import.ts', { symbol: className, from: folder })
-  );
-  ensureModuleImport(
-    tree,
-    options.service,
-    options.moduleName,
-    backendSnippet('named-import.ts', { symbol: repo, from: `./domain/${options.repository}.repository` })
-  );
+  ensureModuleImport(tree, options.service, options.moduleName, { symbol: className, from: folder });
+  ensureModuleImport(tree, options.service, options.moduleName, {
+    symbol: repo,
+    from: `./domain/${options.repository}.repository`,
+  });
   addModuleProvider(
     tree,
     options.service,
@@ -114,11 +106,13 @@ export function resolveUseCase(
   tree: Tree,
   service: string,
   moduleName: string,
-  useCase: string
+  useCase: string,
+  fromDir: string
 ): { kind: 'cmd' | 'qry'; className: string; importPath: string } {
   const root = nestModuleRoot(service, moduleName);
-  const cmd = joinPathFragments(root, 'application', useCase, `${useCase}.cmd.ts`);
-  const qry = joinPathFragments(root, 'application', useCase, `${useCase}.qry.ts`);
+  const applicationDir = joinPathFragments(root, 'application', useCase);
+  const cmd = joinPathFragments(applicationDir, `${useCase}.cmd.ts`);
+  const qry = joinPathFragments(applicationDir, `${useCase}.qry.ts`);
   const hasCmd = tree.exists(cmd);
   const hasQry = tree.exists(qry);
   if (hasCmd && hasQry) {
@@ -128,15 +122,20 @@ export function resolveUseCase(
     return {
       kind: 'cmd',
       className: `${classify(useCase)}Command`,
-      importPath: `../../../application/${useCase}/${useCase}.cmd`,
+      importPath: relativeImport(fromDir, joinPathFragments(applicationDir, `${useCase}.cmd`)),
     };
   }
   if (hasQry) {
     return {
       kind: 'qry',
       className: `${classify(useCase)}Query`,
-      importPath: `../../../application/${useCase}/${useCase}.qry`,
+      importPath: relativeImport(fromDir, joinPathFragments(applicationDir, `${useCase}.qry`)),
     };
   }
   throw new Error(`Use case ${useCase} is missing. Run nest-command or nest-query.`);
+}
+
+function relativeImport(fromDir: string, targetPath: string): string {
+  const relative = posix.relative(fromDir, targetPath);
+  return relative.startsWith('.') ? relative : `./${relative}`;
 }

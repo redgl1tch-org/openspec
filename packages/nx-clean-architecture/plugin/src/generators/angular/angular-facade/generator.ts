@@ -1,6 +1,7 @@
 import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { assertFileDoesNotExist, assertModuleExists, moduleRoot } from '../shared/frontend.js';
+import { assertModuleExists, moduleRoot } from '../shared/frontend.js';
+import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import {
   addProvider,
   ensureProvideImport,
@@ -26,12 +27,10 @@ export default async function angularFacadeGenerator(tree: Tree, schema: Angular
     facade,
     tmpl: '',
   });
-  ensureProvideImport(
-    tree,
-    schema.app,
-    schema.module,
-    frontendSnippet('named-import.ts', { symbol: facade, from: `./infrastructure/state/${schema.module}.facade` })
-  );
+  ensureProvideImport(tree, schema.app, schema.module, {
+    symbol: facade,
+    from: `./infrastructure/state/${schema.module}.facade`,
+  });
   addProvider(tree, schema.app, schema.module, facade);
   exportFromIndex(
     tree,

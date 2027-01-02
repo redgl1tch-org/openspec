@@ -41,6 +41,7 @@ test('nest-controller writes ApiTags, DTOs and registers the controller', async 
     'microservices/customers/src/modules/customers/infrastructure/http/create-customer/create-customer.controller.ts'
   );
   assert.match(controller, /@ApiTags\('customers'\)/);
+  assert.match(controller, /from '\.\.\/\.\.\/\.\.\/application\/create-customer\/create-customer\.cmd'/);
   assert.match(controller, /@Post\(\)/);
   assert.match(controller, /exec\(\{ id: body\.id \}\)/);
   assert.match(controller, /mapCustomersFailure/);

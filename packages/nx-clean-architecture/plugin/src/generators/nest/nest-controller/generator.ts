@@ -13,8 +13,8 @@ export default async function nestControllerGenerator(tree: Tree, schema: NestCo
   if (!tree.exists(failure)) {
     throw new Error(`${failure} is missing. Run nest-errors.`);
   }
-  const useCase = resolveUseCase(tree, schema.service, schema.module, schema.useCase);
   const dir = joinPathFragments(root, 'infrastructure/http', schema.name);
+  const useCase = resolveUseCase(tree, schema.service, schema.module, schema.useCase, dir);
   const controllerPath = joinPathFragments(dir, `${schema.name}.controller.ts`);
   const dtoPath = joinPathFragments(dir, `${schema.name}.dto.ts`);
   const specPath = joinPathFragments(dir, `${schema.name}.controller.spec.ts`);
@@ -38,15 +38,10 @@ export default async function nestControllerGenerator(tree: Tree, schema: NestCo
     kind: useCase.kind,
     tmpl: '',
   });
-  ensureModuleImport(
-    tree,
-    schema.service,
-    schema.module,
-    backendSnippet('named-import.ts', {
-      symbol: controller,
-      from: `./infrastructure/http/${schema.name}/${schema.name}.controller`,
-    })
-  );
+  ensureModuleImport(tree, schema.service, schema.module, {
+    symbol: controller,
+    from: `./infrastructure/http/${schema.name}/${schema.name}.controller`,
+  });
   addModuleController(tree, schema.service, schema.module, controller);
   await formatFiles(tree);
 }
