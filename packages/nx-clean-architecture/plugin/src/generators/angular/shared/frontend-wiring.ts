@@ -44,13 +44,16 @@ export function addProvider(tree: Tree, app: string, moduleName: string, provide
   tree.write(path, appendCallArrayElement(current, 'makeEnvironmentProviders', providerLiteral, path));
 }
 
-export function ensureProvideImport(tree: Tree, app: string, moduleName: string, statement: string): void {
+export function ensureProvideImport(
+  tree: Tree,
+  app: string,
+  moduleName: string,
+  namedImport: { symbol: string; from: string }
+): void {
   const path = joinPathFragments(moduleRoot(app, moduleName), `provide-${moduleName}.ts`);
   if (!tree.exists(path)) throw new Error(`${path} is missing`);
   const current = tree.read(path, 'utf8') ?? '';
-  const parsed = statement.match(/^\s*import\s+\{\s*([A-Za-z_$][\w$]*)\s*\}\s+from\s+(['"])(.+)\2\s*;?\s*$/);
-  if (!parsed) throw new Error(`Unsupported import statement for ${path}`);
-  tree.write(path, ensureNamedImport(current, parsed[1]!, parsed[3]!, path));
+  tree.write(path, ensureNamedImport(current, namedImport.symbol, namedImport.from, path));
 }
 
 export function wireUseCase(
@@ -60,13 +63,11 @@ export function wireUseCase(
   const className = `${classify(options.name)}${options.kind === 'cmd' ? 'Command' : 'Query'}`;
   const repo = `${classify(options.repository)}Repository`;
   const folder = `./application/${options.name}/${options.name}.${options.kind}`;
-  ensureProvideImport(tree, options.app, options.moduleName, frontendSnippet('named-import.ts', { symbol: className, from: folder }));
-  ensureProvideImport(
-    tree,
-    options.app,
-    options.moduleName,
-    frontendSnippet('named-import.ts', { symbol: repo, from: `./domain/${options.repository}.repository` })
-  );
+  ensureProvideImport(tree, options.app, options.moduleName, { symbol: className, from: folder });
+  ensureProvideImport(tree, options.app, options.moduleName, {
+    symbol: repo,
+    from: `./domain/${options.repository}.repository`,
+  });
   addProvider(
     tree,
     options.app,

@@ -1,11 +1,7 @@
 import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import {
-  assertFileDoesNotExist,
-  assertModuleExists,
-  assertUiLibrariesExist,
-  moduleRoot,
-} from '../shared/frontend.js';
+import { assertModuleExists, assertUiLibrariesExist, moduleRoot } from '../shared/frontend.js';
+import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { classify } from '../../../lib/names.js';
 import type { AngularUiComponentGeneratorSchema } from './schema.js';
 

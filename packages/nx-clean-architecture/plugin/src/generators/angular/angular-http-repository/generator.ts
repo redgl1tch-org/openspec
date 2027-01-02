@@ -1,13 +1,7 @@
 import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import {
-  assertClientExists,
-  assertFileDoesNotExist,
-  assertModuleExists,
-  clientImport,
-  moduleRoot,
-  } from '../shared/frontend.js';
-import { resolveResultImport } from '../../../lib/guards.js';
+import { assertClientExists, assertModuleExists, clientImport, moduleRoot } from '../shared/frontend.js';
+import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
 import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { addProvider, ensureProvideImport, frontendSnippet } from '../shared/frontend-wiring.js';
 import { classify, moduleErrorType } from '../../../lib/names.js';
@@ -46,21 +40,14 @@ export default async function angularHttpRepositoryGenerator(
     moduleName: schema.module,
     tmpl: '',
   });
-  ensureProvideImport(
-    tree,
-    schema.app,
-    schema.module,
-    frontendSnippet('named-import.ts', { symbol: `${model}Repository`, from: `./domain/${schema.name}.repository` })
-  );
-  ensureProvideImport(
-    tree,
-    schema.app,
-    schema.module,
-    frontendSnippet('named-import.ts', {
-      symbol: `${model}HttpRepository`,
-      from: `./infrastructure/http/${schema.name}.http-repository`,
-    })
-  );
+  ensureProvideImport(tree, schema.app, schema.module, {
+    symbol: `${model}Repository`,
+    from: `./domain/${schema.name}.repository`,
+  });
+  ensureProvideImport(tree, schema.app, schema.module, {
+    symbol: `${model}HttpRepository`,
+    from: `./infrastructure/http/${schema.name}.http-repository`,
+  });
   addProvider(
     tree,
     schema.app,

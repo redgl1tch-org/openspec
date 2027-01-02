@@ -1,11 +1,7 @@
 import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import {
-  assertFileDoesNotExist,
-  assertModuleExists,
-  moduleRoot,
-  } from '../shared/frontend.js';
-import { resolveResultImport } from '../../../lib/guards.js';
+import { assertModuleExists, moduleRoot } from '../shared/frontend.js';
+import { assertFileDoesNotExist, resolveResultImport } from '../../../lib/guards.js';
 import { addResultPackageDependency } from '../../../lib/dependencies.js';
 import { wireUseCase, wireUseCaseIntoFacade } from '../shared/frontend-wiring.js';
 import { camel, classify, moduleErrorType } from '../../../lib/names.js';

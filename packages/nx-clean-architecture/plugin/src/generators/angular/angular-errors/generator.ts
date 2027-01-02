@@ -1,7 +1,8 @@
 import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import { assertFileDoesNotExist, assertModuleExists, moduleRoot } from '../shared/frontend.js';
+import { assertModuleExists, moduleRoot } from '../shared/frontend.js';
 import { exportFromIndex, frontendSnippet } from '../shared/frontend-wiring.js';
+import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { moduleErrorType } from '../../../lib/names.js';
 import type { AngularErrorsGeneratorSchema } from './schema.js';
 

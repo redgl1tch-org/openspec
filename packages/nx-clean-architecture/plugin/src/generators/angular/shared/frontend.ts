@@ -25,12 +25,6 @@ export function assertModuleExists(tree: Tree, app: string, moduleName: string):
   }
 }
 
-export function assertFileDoesNotExist(tree: Tree, path: string): void {
-  if (tree.exists(path)) {
-    throw new Error(`${path} already exists`);
-  }
-}
-
 export function assertUiLibrariesExist(tree: Tree): void {
   if (!tree.exists('packages/frontend/design-system/project.json')) {
     throw new Error('packages/frontend/design-system is missing. Run design-system.');

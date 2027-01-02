@@ -1,13 +1,8 @@
 import { formatFiles, generateFiles, joinPathFragments } from '@nx/devkit';
 import type { Tree } from '@nx/devkit';
-import {
-  assertAppExists,
-  assertFileDoesNotExist,
-  assertModuleExists,
-  assertUiLibrariesExist,
-  moduleRoot,
-} from '../shared/frontend.js';
+import { assertAppExists, assertModuleExists, assertUiLibrariesExist, moduleRoot } from '../shared/frontend.js';
 import { addAppRoute } from '../shared/frontend-wiring.js';
+import { assertFileDoesNotExist } from '../../../lib/guards.js';
 import { camel, classify } from '../../../lib/names.js';
 import type { AngularPageGeneratorSchema } from './schema.js';
 

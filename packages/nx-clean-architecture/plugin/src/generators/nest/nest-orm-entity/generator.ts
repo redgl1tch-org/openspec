@@ -23,21 +23,14 @@ export default async function nestOrmEntityGenerator(tree: Tree, schema: NestOrm
   });
   const repoPath = joinPathFragments(root, 'infrastructure/persistence', `${schema.name}.mikro-orm-repository.ts`);
   if (tree.exists(repoPath)) {
-    ensureModuleImport(
-      tree,
-      schema.service,
-      schema.module,
-      backendSnippet('named-import.ts', { symbol: 'MikroOrmModule', from: '@mikro-orm/nestjs' })
-    );
-    ensureModuleImport(
-      tree,
-      schema.service,
-      schema.module,
-      backendSnippet('named-import.ts', {
-        symbol: `${entity}OrmEntity`,
-        from: `./infrastructure/persistence/${schema.name}.orm-entity`,
-      })
-    );
+    ensureModuleImport(tree, schema.service, schema.module, {
+      symbol: 'MikroOrmModule',
+      from: '@mikro-orm/nestjs',
+    });
+    ensureModuleImport(tree, schema.service, schema.module, {
+      symbol: `${entity}OrmEntity`,
+      from: `./infrastructure/persistence/${schema.name}.orm-entity`,
+    });
     addModuleImportItem(tree, schema.service, schema.module, backendSnippet('for-feature.ts', { entity }));
   }
   await formatFiles(tree);
